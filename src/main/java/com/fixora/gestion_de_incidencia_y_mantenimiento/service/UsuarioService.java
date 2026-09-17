@@ -27,6 +27,20 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
+    public Usuario actualizarUsuario(Long id, Usuario usuario) {
+
+        Usuario usuarioExistente = usuarioRepository.findById(id).orElse(null);
+
+        if (usuarioExistente == null) {
+            return null;
+        }
+
+        usuarioExistente.setNombre(usuario.getNombre());
+        usuarioExistente.setCorreo(usuario.getCorreo());
+
+        return usuarioRepository.save(usuarioExistente);
+    }
+
     public void eliminarUsuario(Long id) {
         usuarioRepository.deleteById(id);
     }

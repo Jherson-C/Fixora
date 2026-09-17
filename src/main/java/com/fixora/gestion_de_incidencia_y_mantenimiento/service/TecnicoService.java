@@ -27,6 +27,23 @@ public class TecnicoService {
         return tecnicoRepository.save(tecnico);
     }
 
+    public Tecnico actualizarTecnico(Long id, Tecnico tecnico) {
+
+        Tecnico tecnicoExistente = tecnicoRepository.findById(id).orElse(null);
+
+        if (tecnicoExistente == null) {
+            return null;
+        }
+
+        tecnicoExistente.setNombre(tecnico.getNombre());
+        tecnicoExistente.setApellido(tecnico.getApellido());
+        tecnicoExistente.setEspecialidad(tecnico.getEspecialidad());
+        tecnicoExistente.setCorreo(tecnico.getCorreo());
+        tecnicoExistente.setTelefono(tecnico.getTelefono());
+
+        return tecnicoRepository.save(tecnicoExistente);
+    }
+
     public void eliminarTecnico(Long id) {
         tecnicoRepository.deleteById(id);
     }

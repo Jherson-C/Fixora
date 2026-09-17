@@ -27,6 +27,24 @@ public class IncidenciaService {
         return incidenciaRepository.save(incidencia);
     }
 
+    public Incidencia actualizarIncidencia(Long id, Incidencia incidencia) {
+
+        Incidencia incidenciaExistente =
+                incidenciaRepository.findById(id).orElse(null);
+
+        if (incidenciaExistente == null) {
+            return null;
+        }
+
+        incidenciaExistente.setTitulo(incidencia.getTitulo());
+        incidenciaExistente.setDescripcion(incidencia.getDescripcion());
+        incidenciaExistente.setEstado(incidencia.getEstado());
+        incidenciaExistente.setUsuario(incidencia.getUsuario());
+        incidenciaExistente.setInfraestructura(incidencia.getInfraestructura());
+
+        return incidenciaRepository.save(incidenciaExistente);
+    }
+
     public void eliminarIncidencia(Long id) {
         incidenciaRepository.deleteById(id);
     }

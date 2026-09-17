@@ -27,6 +27,26 @@ public class MantenimientoService {
         return mantenimientoRepository.save(mantenimiento);
     }
 
+    public Mantenimiento actualizarMantenimiento(Long id, Mantenimiento mantenimiento) {
+
+        Mantenimiento mantenimientoExistente =
+                mantenimientoRepository.findById(id).orElse(null);
+
+        if (mantenimientoExistente == null) {
+            return null;
+        }
+
+        mantenimientoExistente.setDescripcion(mantenimiento.getDescripcion());
+        mantenimientoExistente.setFechaInicio(mantenimiento.getFechaInicio());
+        mantenimientoExistente.setFechaFin(mantenimiento.getFechaFin());
+        mantenimientoExistente.setEstado(mantenimiento.getEstado());
+        mantenimientoExistente.setObservaciones(mantenimiento.getObservaciones());
+        mantenimientoExistente.setIncidencia(mantenimiento.getIncidencia());
+        mantenimientoExistente.setTecnico(mantenimiento.getTecnico());
+
+        return mantenimientoRepository.save(mantenimientoExistente);
+    }
+
     public void eliminarMantenimiento(Long id) {
         mantenimientoRepository.deleteById(id);
     }

@@ -27,6 +27,24 @@ public class InfraestructuraService {
         return infraestructuraRepository.save(infraestructura);
     }
 
+    public Infraestructura actualizarInfraestructura(Long id, Infraestructura infraestructura) {
+
+        Infraestructura infraestructuraExistente =
+                infraestructuraRepository.findById(id).orElse(null);
+
+        if (infraestructuraExistente == null) {
+            return null;
+        }
+
+        infraestructuraExistente.setNombre(infraestructura.getNombre());
+        infraestructuraExistente.setTipo(infraestructura.getTipo());
+        infraestructuraExistente.setUbicacion(infraestructura.getUbicacion());
+        infraestructuraExistente.setDescripcion(infraestructura.getDescripcion());
+        infraestructuraExistente.setEstado(infraestructura.getEstado());
+
+        return infraestructuraRepository.save(infraestructuraExistente);
+    }
+
     public void eliminarInfraestructura(Long id) {
         infraestructuraRepository.deleteById(id);
     }
