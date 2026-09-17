@@ -1,0 +1,33 @@
+package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
+
+import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Tecnico;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.TecnicoRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class TecnicoService {
+
+    private final TecnicoRepository tecnicoRepository;
+
+    public TecnicoService(TecnicoRepository tecnicoRepository) {
+        this.tecnicoRepository = tecnicoRepository;
+    }
+
+    public List<Tecnico> listarTecnicos() {
+        return tecnicoRepository.findAll();
+    }
+
+    public Tecnico buscarTecnicoPorId(Long id) {
+        return tecnicoRepository.findById(id).orElse(null);
+    }
+
+    public Tecnico guardarTecnico(Tecnico tecnico) {
+        return tecnicoRepository.save(tecnico);
+    }
+
+    public void eliminarTecnico(Long id) {
+        tecnicoRepository.deleteById(id);
+    }
+}
