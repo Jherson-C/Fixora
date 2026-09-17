@@ -18,21 +18,29 @@ public class Incidencia {
     private Long id;
 
     private String titulo;
+
     private String descripcion;
+
     private String estado;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "infraestructura_id")
+    private Infraestructura infraestructura;
 
     public Incidencia() {
     }
 
-    public Incidencia(String titulo, String descripcion, String estado, Usuario usuario) {
+    public Incidencia(String titulo, String descripcion, String estado,
+                      Usuario usuario, Infraestructura infraestructura) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.estado = estado;
         this.usuario = usuario;
+        this.infraestructura = infraestructura;
     }
 
     public Long getId() {
@@ -69,5 +77,13 @@ public class Incidencia {
 
     public void setUsuario(Usuario usuario) {
         this.usuario = usuario;
+    }
+
+    public Infraestructura getInfraestructura() {
+        return infraestructura;
+    }
+
+    public void setInfraestructura(Infraestructura infraestructura) {
+        this.infraestructura = infraestructura;
     }
 }
