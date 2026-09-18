@@ -2,6 +2,8 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.UsuarioService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
@@ -18,29 +20,30 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<Usuario> listarUsuarios() {
-        return usuarioService.listarUsuarios();
+    public ResponseEntity<List<Usuario>> listarUsuarios() {
+        return ResponseEntity.ok(usuarioService.listarUsuarios());
     }
 
     @GetMapping("/{id}")
-    public Usuario buscarUsuarioPorId(@PathVariable Long id) {
-        return usuarioService.buscarUsuarioPorId(id);
+    public ResponseEntity<Usuario> buscarUsuarioPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(usuarioService.buscarUsuarioPorId(id));
     }
 
     @PostMapping
-    public Usuario guardarUsuario(@Valid @RequestBody Usuario usuario) {
-        return usuarioService.guardarUsuario(usuario);
-}
+    public ResponseEntity<Usuario> guardarUsuario(@Valid @RequestBody Usuario usuario) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.guardarUsuario(usuario));
+    }
 
     @PutMapping("/{id}")
-    public Usuario actualizarUsuario(
-        @PathVariable Long id,
-        @Valid @RequestBody Usuario usuario) {
-        return usuarioService.actualizarUsuario(id, usuario);
-}
+    public ResponseEntity<Usuario> actualizarUsuario(
+            @PathVariable Long id,
+            @Valid @RequestBody Usuario usuario) {
+        return ResponseEntity.ok(usuarioService.actualizarUsuario(id, usuario));
+    }
 
     @DeleteMapping("/{id}")
-    public void eliminarUsuario(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id) {
         usuarioService.eliminarUsuario(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -2,6 +2,8 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Tecnico;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.TecnicoService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
@@ -18,32 +20,31 @@ public class TecnicoController {
     }
 
     @GetMapping
-    public List<Tecnico> listarTecnicos() {
-        return tecnicoService.listarTecnicos();
+    public ResponseEntity<List<Tecnico>> listarTecnicos() {
+        return ResponseEntity.ok(tecnicoService.listarTecnicos());
     }
 
     @GetMapping("/{id}")
-    public Tecnico buscarTecnicoPorId(@PathVariable Long id) {
-        return tecnicoService.buscarTecnicoPorId(id);
+    public ResponseEntity<Tecnico> buscarTecnicoPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(tecnicoService.buscarTecnicoPorId(id));
     }
 
     @PostMapping
-    public Tecnico guardarTecnico(
-        @Valid @RequestBody Tecnico tecnico) {
-
-        return tecnicoService.guardarTecnico(tecnico);
-}
+    public ResponseEntity<Tecnico> guardarTecnico(
+            @Valid @RequestBody Tecnico tecnico) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(tecnicoService.guardarTecnico(tecnico));
+    }
 
     @PutMapping("/{id}")
-    public Tecnico actualizarTecnico(
-        @PathVariable Long id,
-        @Valid @RequestBody Tecnico tecnico) {
-
-        return tecnicoService.actualizarTecnico(id, tecnico);
-}
+    public ResponseEntity<Tecnico> actualizarTecnico(
+            @PathVariable Long id,
+            @Valid @RequestBody Tecnico tecnico) {
+        return ResponseEntity.ok(tecnicoService.actualizarTecnico(id, tecnico));
+    }
 
     @DeleteMapping("/{id}")
-    public void eliminarTecnico(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarTecnico(@PathVariable Long id) {
         tecnicoService.eliminarTecnico(id);
+        return ResponseEntity.noContent().build();
     }
 }

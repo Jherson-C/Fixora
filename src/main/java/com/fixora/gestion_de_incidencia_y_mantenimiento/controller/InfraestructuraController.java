@@ -2,6 +2,8 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Infraestructura;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.InfraestructuraService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
@@ -18,31 +20,31 @@ public class InfraestructuraController {
     }
 
     @GetMapping
-    public List<Infraestructura> listarInfraestructuras() {
-        return infraestructuraService.listarInfraestructuras();
+    public ResponseEntity<List<Infraestructura>> listarInfraestructuras() {
+        return ResponseEntity.ok(infraestructuraService.listarInfraestructuras());
     }
 
     @GetMapping("/{id}")
-    public Infraestructura buscarInfraestructuraPorId(@PathVariable Long id) {
-        return infraestructuraService.buscarInfraestructuraPorId(id);
+    public ResponseEntity<Infraestructura> buscarInfraestructuraPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(infraestructuraService.buscarInfraestructuraPorId(id));
     }
 
     @PostMapping
-    public Infraestructura guardarInfraestructura(
-        @Valid @RequestBody Infraestructura infraestructura) {
-        return infraestructuraService.guardarInfraestructura(infraestructura);
-}
+    public ResponseEntity<Infraestructura> guardarInfraestructura(
+            @Valid @RequestBody Infraestructura infraestructura) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(infraestructuraService.guardarInfraestructura(infraestructura));
+    }
 
     @PutMapping("/{id}")
-    public Infraestructura actualizarInfraestructura(
-        @PathVariable Long id,
-        @Valid @RequestBody Infraestructura infraestructura) {
-
-        return infraestructuraService.actualizarInfraestructura(id, infraestructura);
-}
+    public ResponseEntity<Infraestructura> actualizarInfraestructura(
+            @PathVariable Long id,
+            @Valid @RequestBody Infraestructura infraestructura) {
+        return ResponseEntity.ok(infraestructuraService.actualizarInfraestructura(id, infraestructura));
+    }
 
     @DeleteMapping("/{id}")
-    public void eliminarInfraestructura(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarInfraestructura(@PathVariable Long id) {
         infraestructuraService.eliminarInfraestructura(id);
+        return ResponseEntity.noContent().build();
     }
 }
