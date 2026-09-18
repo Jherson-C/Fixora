@@ -2,6 +2,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Mantenimiento;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.MantenimientoRepository;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,7 +21,8 @@ public class MantenimientoService {
     }
 
     public Mantenimiento buscarMantenimientoPorId(Long id) {
-        return mantenimientoRepository.findById(id).orElse(null);
+        return mantenimientoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Mantenimiento no encontrado con ID: " + id));
     }
 
     public Mantenimiento guardarMantenimiento(Mantenimiento mantenimiento) {
@@ -30,11 +32,8 @@ public class MantenimientoService {
     public Mantenimiento actualizarMantenimiento(Long id, Mantenimiento mantenimiento) {
 
         Mantenimiento mantenimientoExistente =
-                mantenimientoRepository.findById(id).orElse(null);
-
-        if (mantenimientoExistente == null) {
-            return null;
-        }
+                mantenimientoRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Mantenimiento no encontrado con ID: " + id));
 
         mantenimientoExistente.setDescripcion(mantenimiento.getDescripcion());
         mantenimientoExistente.setFechaInicio(mantenimiento.getFechaInicio());
@@ -48,6 +47,9 @@ public class MantenimientoService {
     }
 
     public void eliminarMantenimiento(Long id) {
+        if (!mantenimientoRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Mantenimiento no encontrado con ID: " + id);
+        }
         mantenimientoRepository.deleteById(id);
     }
 }

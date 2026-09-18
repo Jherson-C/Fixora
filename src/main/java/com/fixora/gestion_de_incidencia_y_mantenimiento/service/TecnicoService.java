@@ -2,6 +2,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Tecnico;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.TecnicoRepository;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,7 +21,8 @@ public class TecnicoService {
     }
 
     public Tecnico buscarTecnicoPorId(Long id) {
-        return tecnicoRepository.findById(id).orElse(null);
+        return tecnicoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Técnico no encontrado con ID: " + id));
     }
 
     public Tecnico guardarTecnico(Tecnico tecnico) {
@@ -29,11 +31,8 @@ public class TecnicoService {
 
     public Tecnico actualizarTecnico(Long id, Tecnico tecnico) {
 
-        Tecnico tecnicoExistente = tecnicoRepository.findById(id).orElse(null);
-
-        if (tecnicoExistente == null) {
-            return null;
-        }
+        Tecnico tecnicoExistente = tecnicoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Técnico no encontrado con ID: " + id));
 
         tecnicoExistente.setNombre(tecnico.getNombre());
         tecnicoExistente.setApellido(tecnico.getApellido());
@@ -45,6 +44,9 @@ public class TecnicoService {
     }
 
     public void eliminarTecnico(Long id) {
+        if (!tecnicoRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Técnico no encontrado con ID: " + id);
+        }
         tecnicoRepository.deleteById(id);
     }
 }

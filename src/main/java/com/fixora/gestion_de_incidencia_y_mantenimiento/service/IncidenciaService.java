@@ -2,6 +2,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Incidencia;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.IncidenciaRepository;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,7 +21,8 @@ public class IncidenciaService {
     }
 
     public Incidencia buscarIncidenciaPorId(Long id) {
-        return incidenciaRepository.findById(id).orElse(null);
+        return incidenciaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Incidencia no encontrada con ID: " + id));
     }
 
     public Incidencia guardarIncidencia(Incidencia incidencia) {
@@ -30,11 +32,8 @@ public class IncidenciaService {
     public Incidencia actualizarIncidencia(Long id, Incidencia incidencia) {
 
         Incidencia incidenciaExistente =
-                incidenciaRepository.findById(id).orElse(null);
-
-        if (incidenciaExistente == null) {
-            return null;
-        }
+                incidenciaRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Incidencia no encontrada con ID: " + id));
 
         incidenciaExistente.setTitulo(incidencia.getTitulo());
         incidenciaExistente.setDescripcion(incidencia.getDescripcion());
@@ -46,6 +45,9 @@ public class IncidenciaService {
     }
 
     public void eliminarIncidencia(Long id) {
+        if (!incidenciaRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Incidencia no encontrada con ID: " + id);
+        }
         incidenciaRepository.deleteById(id);
     }
 }

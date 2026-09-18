@@ -2,6 +2,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Infraestructura;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.InfraestructuraRepository;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,7 +21,8 @@ public class InfraestructuraService {
     }
 
     public Infraestructura buscarInfraestructuraPorId(Long id) {
-        return infraestructuraRepository.findById(id).orElse(null);
+        return infraestructuraRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Infraestructura no encontrada con ID: " + id));
     }
 
     public Infraestructura guardarInfraestructura(Infraestructura infraestructura) {
@@ -30,11 +32,8 @@ public class InfraestructuraService {
     public Infraestructura actualizarInfraestructura(Long id, Infraestructura infraestructura) {
 
         Infraestructura infraestructuraExistente =
-                infraestructuraRepository.findById(id).orElse(null);
-
-        if (infraestructuraExistente == null) {
-            return null;
-        }
+                infraestructuraRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Infraestructura no encontrada con ID: " + id));
 
         infraestructuraExistente.setNombre(infraestructura.getNombre());
         infraestructuraExistente.setTipo(infraestructura.getTipo());
@@ -46,6 +45,9 @@ public class InfraestructuraService {
     }
 
     public void eliminarInfraestructura(Long id) {
+        if (!infraestructuraRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Infraestructura no encontrada con ID: " + id);
+        }
         infraestructuraRepository.deleteById(id);
     }
 }
