@@ -3,6 +3,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.UsuarioService;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -27,14 +28,16 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public Usuario guardarUsuario(@RequestBody Usuario usuario) {
+    public Usuario guardarUsuario(@Valid @RequestBody Usuario usuario) {
         return usuarioService.guardarUsuario(usuario);
-    }
+}
 
     @PutMapping("/{id}")
-    public Usuario actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
+    public Usuario actualizarUsuario(
+        @PathVariable Long id,
+        @Valid @RequestBody Usuario usuario) {
         return usuarioService.actualizarUsuario(id, usuario);
-    }
+}
 
     @DeleteMapping("/{id}")
     public void eliminarUsuario(@PathVariable Long id) {

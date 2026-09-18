@@ -8,6 +8,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "mantenimientos")
@@ -17,20 +20,27 @@ public class Mantenimiento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "La descripción del mantenimiento es obligatoria")
+    @Size(max = 1000, message = "La descripción no puede superar los 1000 caracteres")
     private String descripcion;
 
+    @NotBlank(message = "La fecha de inicio es obligatoria")
     private String fechaInicio;
 
     private String fechaFin;
 
+    @NotBlank(message = "El estado del mantenimiento es obligatorio")
     private String estado;
 
+    @Size(max = 500, message = "Las observaciones no pueden superar los 500 caracteres")
     private String observaciones;
 
+    @NotNull(message = "La incidencia es obligatoria")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "incidencia_id")
     private Incidencia incidencia;
 
+    @NotNull(message = "El técnico es obligatorio")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tecnico_id")
     private Tecnico tecnico;

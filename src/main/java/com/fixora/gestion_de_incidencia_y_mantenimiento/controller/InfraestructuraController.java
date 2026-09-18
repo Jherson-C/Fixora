@@ -3,6 +3,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Infraestructura;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.InfraestructuraService;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -27,14 +28,15 @@ public class InfraestructuraController {
     }
 
     @PostMapping
-    public Infraestructura guardarInfraestructura(@RequestBody Infraestructura infraestructura) {
+    public Infraestructura guardarInfraestructura(
+        @Valid @RequestBody Infraestructura infraestructura) {
         return infraestructuraService.guardarInfraestructura(infraestructura);
-    }
+}
 
     @PutMapping("/{id}")
     public Infraestructura actualizarInfraestructura(
         @PathVariable Long id,
-        @RequestBody Infraestructura infraestructura) {
+        @Valid @RequestBody Infraestructura infraestructura) {
 
         return infraestructuraService.actualizarInfraestructura(id, infraestructura);
 }

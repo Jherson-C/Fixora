@@ -3,6 +3,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Tecnico;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.TecnicoService;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -27,14 +28,16 @@ public class TecnicoController {
     }
 
     @PostMapping
-    public Tecnico guardarTecnico(@RequestBody Tecnico tecnico) {
+    public Tecnico guardarTecnico(
+        @Valid @RequestBody Tecnico tecnico) {
+
         return tecnicoService.guardarTecnico(tecnico);
-    }
+}
 
     @PutMapping("/{id}")
     public Tecnico actualizarTecnico(
         @PathVariable Long id,
-        @RequestBody Tecnico tecnico) {
+        @Valid @RequestBody Tecnico tecnico) {
 
         return tecnicoService.actualizarTecnico(id, tecnico);
 }

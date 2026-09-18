@@ -3,6 +3,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Incidencia;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.IncidenciaService;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -27,14 +28,16 @@ public class IncidenciaController {
     }
 
     @PostMapping
-    public Incidencia guardarIncidencia(@RequestBody Incidencia incidencia) {
+    public Incidencia guardarIncidencia(
+        @Valid @RequestBody Incidencia incidencia) {
+
         return incidenciaService.guardarIncidencia(incidencia);
-    }
+}
 
     @PutMapping("/{id}")
     public Incidencia actualizarIncidencia(
         @PathVariable Long id,
-        @RequestBody Incidencia incidencia) {
+        @Valid @RequestBody Incidencia incidencia) {
 
         return incidenciaService.actualizarIncidencia(id, incidencia);
 }
