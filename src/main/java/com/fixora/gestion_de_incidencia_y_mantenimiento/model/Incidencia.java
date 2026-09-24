@@ -1,16 +1,22 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "incidencias")
@@ -22,24 +28,34 @@ public class Incidencia {
 
     @NotBlank(message = "El título de la incidencia es obligatorio")
     @Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    @Column(name = "titulo", length = 150, nullable = false)
     private String titulo;
 
     @NotBlank(message = "La descripción de la incidencia es obligatoria")
     @Size(max = 1000, message = "La descripción no puede superar los 1000 caracteres")
+    @Column(name = "descripcion", length = 1000, nullable = false)
     private String descripcion;
 
     @NotBlank(message = "El estado de la incidencia es obligatorio")
+    @Column(name = "estado", length = 50, nullable = false)
     private String estado;
 
     @NotNull(message = "El usuario es obligatorio")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id")
+    @JoinColumn(name = "usuario_id", nullable = false, foreignKey = @ForeignKey(name = "fk_incidencia_usuario"))
     private Usuario usuario;
 
     @NotNull(message = "La infraestructura es obligatoria")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "infraestructura_id")
+    @JoinColumn(name = "infraestructura_id", nullable = false, foreignKey = @ForeignKey(name = "fk_incidencia_infraestructura"))
     private Infraestructura infraestructura;
+
+    // Relaciones bidireccionales en cascada
+    @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HistorialEstado> historiales = new ArrayList<>();
+
+    @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ComentarioIncidencia> comentarios = new ArrayList<>();
 
     public Incidencia() {
     }
@@ -53,47 +69,26 @@ public class Incidencia {
         this.infraestructura = infraestructura;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
 
-    public String getTitulo() {
-        return titulo;
-    }
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
 
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
-    }
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
 
-    public String getDescripcion() {
-        return descripcion;
-    }
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
 
-    public String getEstado() {
-        return estado;
-    }
+    public Infraestructura getInfraestructura() { return infraestructura; }
+    public void setInfraestructura(Infraestructura infraestructura) { this.infraestructura = infraestructura; }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
+    public List<HistorialEstado> getHistoriales() { return historiales; }
+    public void setHistoriales(List<HistorialEstado> historiales) { this.historiales = historiales; }
 
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
-
-    public Infraestructura getInfraestructura() {
-        return infraestructura;
-    }
-
-    public void setInfraestructura(Infraestructura infraestructura) {
-        this.infraestructura = infraestructura;
-    }
+    public List<ComentarioIncidencia> getComentarios() { return comentarios; }
+    public void setComentarios(List<ComentarioIncidencia> comentarios) { this.comentarios = comentarios; }
 }

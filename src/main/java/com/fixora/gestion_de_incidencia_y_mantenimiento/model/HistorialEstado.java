@@ -1,7 +1,9 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -22,21 +24,24 @@ public class HistorialEstado {
 
     @NotNull(message = "La incidencia es obligatoria")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "incidencia_id")
+    @JoinColumn(name = "incidencia_id", nullable = false, foreignKey = @ForeignKey(name = "fk_historial_incidencia"))
     private Incidencia incidencia;
 
     @NotBlank(message = "El estado anterior es obligatorio")
+    @Column(name = "estado_anterior", length = 50, nullable = false)
     private String estadoAnterior;
 
     @NotBlank(message = "El estado nuevo es obligatorio")
+    @Column(name = "estado_nuevo", length = 50, nullable = false)
     private String estadoNuevo;
 
     @NotNull(message = "La fecha de cambio es obligatoria")
+    @Column(name = "fecha_cambio", nullable = false)
     private LocalDateTime fechaCambio;
 
     @NotNull(message = "El usuario que realizó el cambio es obligatorio")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_que_cambio_id")
+    @JoinColumn(name = "usuario_que_cambio_id", nullable = false, foreignKey = @ForeignKey(name = "fk_historial_usuario"))
     private Usuario usuarioQueCambio;
 
     public HistorialEstado() {
@@ -51,20 +56,51 @@ public class HistorialEstado {
         this.usuarioQueCambio = usuarioQueCambio;
     }
 
-    public Long getId() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public Incidencia getIncidencia() { return incidencia; }
-    public void setIncidencia(Incidencia incidencia) { this.incidencia = incidencia; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getEstadoAnterior() { return estadoAnterior; }
-    public void setEstadoAnterior(String estadoAnterior) { this.estadoAnterior = estadoAnterior; }
+    public Incidencia getIncidencia() {
+        return incidencia;
+    }
 
-    public String getEstadoNuevo() { return estadoNuevo; }
-    public void setEstadoNuevo(String estadoNuevo) { this.estadoNuevo = estadoNuevo; }
+    public void setIncidencia(Incidencia incidencia) {
+        this.incidencia = incidencia;
+    }
 
-    public LocalDateTime getFechaCambio() { return fechaCambio; }
-    public void setFechaCambio(LocalDateTime fechaCambio) { this.fechaCambio = fechaCambio; }
+    public String getEstadoAnterior() {
+        return estadoAnterior;
+    }
 
-    public Usuario getUsuarioQueCambio() { return usuarioQueCambio; }
-    public void setUsuarioQueCambio(Usuario usuarioQueCambio) { this.usuarioQueCambio = usuarioQueCambio; }
+    public void setEstadoAnterior(String estadoAnterior) {
+        this.estadoAnterior = estadoAnterior;
+    }
+
+    public String getEstadoNuevo() {
+        return estadoNuevo;
+    }
+
+    public void setEstadoNuevo(String estadoNuevo) {
+        this.estadoNuevo = estadoNuevo;
+    }
+
+    public LocalDateTime getFechaCambio() {
+        return fechaCambio;
+    }
+
+    public void setFechaCambio(LocalDateTime fechaCambio) {
+        this.fechaCambio = fechaCambio;
+    }
+
+    public Usuario getUsuarioQueCambio() {
+        return usuarioQueCambio;
+    }
+
+    public void setUsuarioQueCambio(Usuario usuarioQueCambio) {
+        this.usuarioQueCambio = usuarioQueCambio;
+    }
 }

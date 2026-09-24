@@ -1,7 +1,9 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -23,19 +25,21 @@ public class ComentarioIncidencia {
 
     @NotNull(message = "La incidencia es obligatoria")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "incidencia_id")
+    @JoinColumn(name = "incidencia_id", nullable = false, foreignKey = @ForeignKey(name = "fk_comentario_incidencia"))
     private Incidencia incidencia;
 
     @NotNull(message = "El autor del comentario es obligatorio")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "autor_id")
+    @JoinColumn(name = "autor_id", nullable = false, foreignKey = @ForeignKey(name = "fk_comentario_autor"))
     private Usuario autor;
 
     @NotBlank(message = "El contenido no puede estar vacío")
     @Size(max = 2000, message = "El comentario no puede superar los 2000 caracteres")
+    @Column(name = "contenido_texto", length = 2000, nullable = false)
     private String contenidoTexto;
 
     @NotNull(message = "La fecha de creación es obligatoria")
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
     public ComentarioIncidencia() {
@@ -48,17 +52,43 @@ public class ComentarioIncidencia {
         this.fechaCreacion = fechaCreacion;
     }
 
-    public Long getId() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public Incidencia getIncidencia() { return incidencia; }
-    public void setIncidencia(Incidencia incidencia) { this.incidencia = incidencia; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public Usuario getAutor() { return autor; }
-    public void setAutor(Usuario autor) { this.autor = autor; }
+    public Incidencia getIncidencia() {
+        return incidencia;
+    }
 
-    public String getContenidoTexto() { return contenidoTexto; }
-    public void setContenidoTexto(String contenidoTexto) { this.contenidoTexto = contenidoTexto; }
+    public void setIncidencia(Incidencia incidencia) {
+        this.incidencia = incidencia;
+    }
 
-    public LocalDateTime getFechaCreacion() { return fechaCreacion; }
-    public void setFechaCreacion(LocalDateTime fechaCreacion) { this.fechaCreacion = fechaCreacion; }
+    public Usuario getAutor() {
+        return autor;
+    }
+
+    public void setAutor(Usuario autor) {
+        this.autor = autor;
+    }
+
+    public String getContenidoTexto() {
+        return contenidoTexto;
+    }
+
+    public void setContenidoTexto(String contenidoTexto) {
+        this.contenidoTexto = contenidoTexto;
+    }
+
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
+
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
 }

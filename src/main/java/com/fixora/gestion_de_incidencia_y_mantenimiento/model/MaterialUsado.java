@@ -1,7 +1,9 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,17 +26,20 @@ public class MaterialUsado {
 
     @NotNull(message = "El mantenimiento es obligatorio")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mantenimiento_id")
+    @JoinColumn(name = "mantenimiento_id", nullable = false, foreignKey = @ForeignKey(name = "fk_material_mantenimiento"))
     private Mantenimiento mantenimiento;
 
     @NotBlank(message = "El nombre del material es obligatorio")
     @Size(max = 150, message = "El nombre del material no puede superar los 150 caracteres")
+    @Column(name = "nombre_material", length = 150, nullable = false)
     private String nombreMaterial;
 
     @NotNull(message = "La cantidad es obligatoria")
     @Min(value = 1, message = "La cantidad mínima debe ser 1")
+    @Column(name = "cantidad", nullable = false)
     private Integer cantidad;
 
+    @Column(name = "costo_unitario", precision = 10, scale = 2)
     private BigDecimal costoUnitario;
 
     public MaterialUsado() {
@@ -47,17 +52,43 @@ public class MaterialUsado {
         this.costoUnitario = costoUnitario;
     }
 
-    public Long getId() { return id; }
+    public Long getId() {
+        return id;
+    }
 
-    public Mantenimiento getMantenimiento() { return mantenimiento; }
-    public void setMantenimiento(Mantenimiento mantenimiento) { this.mantenimiento = mantenimiento; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getNombreMaterial() { return nombreMaterial; }
-    public void setNombreMaterial(String nombreMaterial) { this.nombreMaterial = nombreMaterial; }
+    public Mantenimiento getMantenimiento() {
+        return mantenimiento;
+    }
 
-    public Integer getCantidad() { return cantidad; }
-    public void setCantidad(Integer cantidad) { this.cantidad = cantidad; }
+    public void setMantenimiento(Mantenimiento mantenimiento) {
+        this.mantenimiento = mantenimiento;
+    }
 
-    public BigDecimal getCostoUnitario() { return costoUnitario; }
-    public void setCostoUnitario(BigDecimal costoUnitario) { this.costoUnitario = costoUnitario; }
+    public String getNombreMaterial() {
+        return nombreMaterial;
+    }
+
+    public void setNombreMaterial(String nombreMaterial) {
+        this.nombreMaterial = nombreMaterial;
+    }
+
+    public Integer getCantidad() {
+        return cantidad;
+    }
+
+    public void setCantidad(Integer cantidad) {
+        this.cantidad = cantidad;
+    }
+
+    public BigDecimal getCostoUnitario() {
+        return costoUnitario;
+    }
+
+    public void setCostoUnitario(BigDecimal costoUnitario) {
+        this.costoUnitario = costoUnitario;
+    }
 }
