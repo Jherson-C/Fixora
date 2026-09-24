@@ -191,6 +191,98 @@ http://localhost:8080
 
 ---
 
+## 🔐 Probar la autenticación y las tablas
+
+Las rutas `/api/...` están protegidas con JWT de Supabase. Para probarlas desde
+Postman, sigue siempre este orden:
+
+### 1. Crear o verificar un usuario de prueba
+
+En Supabase, ve a **Authentication → Users** y crea un usuario con correo y
+contraseña, o utiliza uno que ya exista.
+
+### 2. Obtener un `access_token`
+
+En Postman crea una petición `POST` a la siguiente URL. Reemplaza únicamente
+`TU_PROJECT_REF` por el identificador de tu proyecto Supabase:
+
+```text
+https://TU_PROJECT_REF.supabase.co/auth/v1/token?grant_type=password
+```
+
+Agrega estos headers:
+
+```text
+apikey: TU_SUPABASE_ANON_KEY
+Content-Type: application/json
+```
+
+La clave se obtiene en **Supabase → Project Settings → API → Project API
+keys**. No la escribas directamente en este README ni en el código.
+
+En **Body → raw → JSON**, envía las credenciales del usuario de prueba:
+
+```json
+{
+  "email": "correo-del-usuario-de-prueba",
+  "password": "contraseña-del-usuario-de-prueba"
+}
+```
+
+La respuesta contiene un campo llamado `access_token`. Copia su valor; no
+utilices la `anon key` como token de autenticación.
+
+### 3. Probar un endpoint protegido
+
+Inicia el backend y envía una petición, por ejemplo:
+
+```text
+GET http://localhost:8080/api/usuarios
+```
+
+Agrega el siguiente header, reemplazando `TU_ACCESS_TOKEN` por el valor
+obtenido en el paso anterior:
+
+```text
+Authorization: Bearer TU_ACCESS_TOKEN
+```
+
+Este header debe enviarse en cada petición a `/api/usuarios`,
+`/api/infraestructuras`, `/api/incidencias`, `/api/mantenimientos` o
+`/api/tecnicos`.
+
+Para probar un registro completo, utiliza el mismo token y ejecuta las
+operaciones `GET`, `POST`, `PUT` y `DELETE` desde Postman. Los cuerpos JSON
+deben respetar los campos y validaciones definidos por cada entidad.
+
+### 4. Consultar las tablas directamente
+
+Si solo necesitas confirmar que Hibernate creó las tablas o revisar sus datos,
+abre **Supabase → Table Editor**. También puedes utilizar **SQL Editor** con
+consultas como:
+
+```sql
+select * from usuario;
+select * from infraestructura;
+select * from incidencia;
+select * from mantenimiento;
+select * from tecnico;
+```
+
+Los nombres pueden variar según la configuración de Hibernate; si una consulta
+no encuentra la tabla, utiliza el nombre mostrado en **Table Editor**.
+
+### Errores frecuentes
+
+- `401 Unauthorized`: falta el header `Authorization`, el token expiró o no
+  es válido.
+- `403 Forbidden`: el usuario autenticado no tiene permiso para la operación.
+- `404 Not Found`: la URL o el endpoint no existe.
+- Error de hostname: la URL debe usar `TU_PROJECT_REF`, no el nombre de la
+  aplicación Spring.
+
+---
+
 ## 🧪 Endpoints principales
 
 El backend expone rutas REST bajo el prefijo `/api`.
@@ -244,4 +336,3 @@ FIXORA es un proyecto desarrollado con fines académicos y de aprendizaje, enfoc
 ## 👤 Autor
 
 - Rodrigo AC
-
