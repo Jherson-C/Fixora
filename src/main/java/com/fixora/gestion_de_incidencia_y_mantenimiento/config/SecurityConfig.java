@@ -2,10 +2,11 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.config.Customizer;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -18,41 +19,62 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         http
-            .csrf(csrf -> csrf.disable()) // Deshabilitar CSRF porque usamos API REST sin sesiones de navegador
-            .cors(Customizer.withDefaults()) // 1. Habilitamos CORS para que use nuestra configuración de abajo
+            // API REST con JWT: no utilizamos sesiones ni CSRF tradicional
             .csrf(csrf -> csrf.disable())
+
+            // Habilitamos CORS
+            .cors(Customizer.withDefaults())
+
+            // La API será stateless: cada petición debe llevar su JWT
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
+            // Reglas de acceso
             .authorizeHttpRequests(auth -> auth
-                // Rutas públicas (Si tuvieras alguna que no requiere token, se pone aquí)
-                // .requestMatchers("/api/ruta-publica").permitAll()
-                
-                // Todas las demás rutas requerirán que el usuario envíe un Token JWT válido
+
+                // El login es público porque precisamente obtiene el JWT
+                .requestMatchers("/api/auth/login").permitAll()
+
+                // Cualquier otra ruta requiere autenticación
                 .anyRequest().authenticated()
             )
-            // Configurar Spring Security para que funcione como servidor de recursos esperando un JWT de Supabase
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+
+            // Spring Security validará los JWT emitidos por Supabase
+            .oauth2ResourceServer(oauth2 ->
+                oauth2.jwt(Customizer.withDefaults())
+            );
 
         return http.build();
     }
 
-    // 2. Definimos las reglas de quién puede entrar
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration configuration = new CorsConfiguration();
-        
-        // Le damos permiso exclusivo al puerto de Angular (4200)
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200"));
-        
-        // Le decimos qué operaciones puede hacer (GET, POST, etc.)
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        
-        // Le permitimos enviar el token de seguridad y datos JSON
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
-        
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // Aplica para todas las rutas (/api/**)
-        
+
+        // Angular
+        configuration.setAllowedOrigins(
+            Arrays.asList("http://localhost:4200")
+        );
+
+        // Métodos permitidos
+        configuration.setAllowedMethods(
+            Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        );
+
+        // Headers permitidos
+        configuration.setAllowedHeaders(
+            Arrays.asList("Authorization", "Content-Type")
+        );
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
         return source;
     }
 }
-
