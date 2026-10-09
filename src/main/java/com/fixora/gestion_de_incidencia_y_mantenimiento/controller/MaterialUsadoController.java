@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -29,12 +30,14 @@ public class MaterialUsadoController {
         return ResponseEntity.ok(materialService.buscarMaterialPorId(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
     @PostMapping
     public ResponseEntity<MaterialUsado> guardarMaterial(
             @Valid @RequestBody MaterialUsado material) {
         return ResponseEntity.status(HttpStatus.CREATED).body(materialService.guardarMaterial(material));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECNICO')")
     @PutMapping("/{id}")
     public ResponseEntity<MaterialUsado> actualizarMaterial(
             @PathVariable Long id,
@@ -42,6 +45,7 @@ public class MaterialUsadoController {
         return ResponseEntity.ok(materialService.actualizarMaterial(id, material));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarMaterial(@PathVariable Long id) {
         materialService.eliminarMaterial(id);

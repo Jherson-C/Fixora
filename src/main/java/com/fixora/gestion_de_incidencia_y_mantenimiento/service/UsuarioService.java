@@ -46,8 +46,14 @@ public class UsuarioService {
             throw new ResourceConflictException("Conflicto: El correo ya se encuentra registrado en otro usuario (" + usuario.getCorreo() + ")");
         }
 
+        List<String> rolesValidos = List.of("USER", "TECNICO", "ADMIN");
+        if (!rolesValidos.contains(usuario.getRol())) {
+            throw new IllegalArgumentException("Rol invalido (" + usuario.getRol() + "). Roles permitidos: USER, TECNICO, ADMIN");
+        }
+
         usuarioExistente.setNombre(usuario.getNombre());
         usuarioExistente.setCorreo(usuario.getCorreo());
+        usuarioExistente.setRol(usuario.getRol());
 
         return usuarioRepository.save(usuarioExistente);
     }

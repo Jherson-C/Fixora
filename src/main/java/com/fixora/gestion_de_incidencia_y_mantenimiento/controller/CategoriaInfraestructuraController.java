@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -29,12 +30,14 @@ public class CategoriaInfraestructuraController {
         return ResponseEntity.ok(categoriaService.buscarCategoriaPorId(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<CategoriaInfraestructura> guardarCategoria(
             @Valid @RequestBody CategoriaInfraestructura categoria) {
         return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.guardarCategoria(categoria));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<CategoriaInfraestructura> actualizarCategoria(
             @PathVariable Long id,
@@ -42,6 +45,7 @@ public class CategoriaInfraestructuraController {
         return ResponseEntity.ok(categoriaService.actualizarCategoria(id, categoria));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarCategoria(@PathVariable Long id) {
         categoriaService.eliminarCategoria(id);

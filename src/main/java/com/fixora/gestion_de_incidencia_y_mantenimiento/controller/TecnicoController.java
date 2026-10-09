@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -29,12 +30,14 @@ public class TecnicoController {
         return ResponseEntity.ok(tecnicoService.buscarTecnicoPorId(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Tecnico> guardarTecnico(
             @Valid @RequestBody Tecnico tecnico) {
         return ResponseEntity.status(HttpStatus.CREATED).body(tecnicoService.guardarTecnico(tecnico));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Tecnico> actualizarTecnico(
             @PathVariable Long id,
@@ -42,6 +45,7 @@ public class TecnicoController {
         return ResponseEntity.ok(tecnicoService.actualizarTecnico(id, tecnico));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarTecnico(@PathVariable Long id) {
         tecnicoService.eliminarTecnico(id);

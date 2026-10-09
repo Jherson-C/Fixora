@@ -1,5 +1,7 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,6 +38,7 @@ public class CategoriaInfraestructura {
     private Boolean estadoActivo;
 
     // Relación bidireccional: Una categoría tiene muchas infraestructuras
+    @JsonIgnore
     @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL)
     private List<Infraestructura> infraestructuras = new ArrayList<>();
 

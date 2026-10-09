@@ -1,5 +1,7 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -46,6 +48,7 @@ public class Tecnico {
     @Column(name = "telefono", length = 9, nullable = false)
     private String telefono;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "tecnico", cascade = CascadeType.ALL)
     private List<Mantenimiento> mantenimientosAsignados = new ArrayList<>();
 

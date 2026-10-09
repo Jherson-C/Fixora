@@ -33,10 +33,7 @@ public class ComentarioIncidenciaService {
         ComentarioIncidencia comentarioExistente = comentarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Comentario no encontrado con ID: " + id));
 
-        comentarioExistente.setIncidencia(comentario.getIncidencia());
-        comentarioExistente.setAutor(comentario.getAutor());
         comentarioExistente.setContenidoTexto(comentario.getContenidoTexto());
-        comentarioExistente.setFechaCreacion(comentario.getFechaCreacion());
 
         return comentarioRepository.save(comentarioExistente);
     }

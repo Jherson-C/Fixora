@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -29,12 +30,14 @@ public class InfraestructuraController {
         return ResponseEntity.ok(infraestructuraService.buscarInfraestructuraPorId(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<Infraestructura> guardarInfraestructura(
             @Valid @RequestBody Infraestructura infraestructura) {
         return ResponseEntity.status(HttpStatus.CREATED).body(infraestructuraService.guardarInfraestructura(infraestructura));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Infraestructura> actualizarInfraestructura(
             @PathVariable Long id,
@@ -42,6 +45,7 @@ public class InfraestructuraController {
         return ResponseEntity.ok(infraestructuraService.actualizarInfraestructura(id, infraestructura));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarInfraestructura(@PathVariable Long id) {
         infraestructuraService.eliminarInfraestructura(id);

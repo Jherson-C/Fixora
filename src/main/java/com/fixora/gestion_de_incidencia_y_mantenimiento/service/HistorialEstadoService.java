@@ -37,7 +37,6 @@ public class HistorialEstadoService {
         historialExistente.setEstadoAnterior(historial.getEstadoAnterior());
         historialExistente.setEstadoNuevo(historial.getEstadoNuevo());
         historialExistente.setFechaCambio(historial.getFechaCambio());
-        historialExistente.setUsuarioQueCambio(historial.getUsuarioQueCambio());
 
         return historialRepository.save(historialExistente);
     }

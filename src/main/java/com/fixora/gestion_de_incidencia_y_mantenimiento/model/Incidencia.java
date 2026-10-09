@@ -1,5 +1,7 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -51,9 +53,11 @@ public class Incidencia {
     private Infraestructura infraestructura;
 
     // Relaciones bidireccionales en cascada
+    @JsonIgnore
     @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<HistorialEstado> historiales = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ComentarioIncidencia> comentarios = new ArrayList<>();
 
@@ -70,6 +74,7 @@ public class Incidencia {
     }
 
     public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getTitulo() { return titulo; }
     public void setTitulo(String titulo) { this.titulo = titulo; }

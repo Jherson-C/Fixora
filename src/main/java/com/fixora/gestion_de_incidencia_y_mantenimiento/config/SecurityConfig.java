@@ -3,6 +3,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -15,7 +16,14 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
+
+    private final RolJwtConverter rolJwtConverter;
+
+    public SecurityConfig(RolJwtConverter rolJwtConverter) {
+        this.rolJwtConverter = rolJwtConverter;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -41,13 +49,17 @@ public class SecurityConfig {
                 // El registro es público: crea la cuenta en Supabase y en la tabla local
                 .requestMatchers("/api/auth/register").permitAll()
 
+                // Documentacion Swagger UI (solo lectura, sin datos)
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
                 // Cualquier otra ruta requiere autenticación
                 .anyRequest().authenticated()
             )
 
             // Spring Security validará los JWT emitidos por Supabase
+            // y RolJwtConverter agrega ROLE_ADMIN / ROLE_USER desde la tabla local
             .oauth2ResourceServer(oauth2 ->
-                oauth2.jwt(Customizer.withDefaults())
+                oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(rolJwtConverter))
             );
 
         return http.build();

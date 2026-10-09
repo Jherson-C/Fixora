@@ -38,7 +38,6 @@ public class IncidenciaService {
         incidenciaExistente.setTitulo(incidencia.getTitulo());
         incidenciaExistente.setDescripcion(incidencia.getDescripcion());
         incidenciaExistente.setEstado(incidencia.getEstado());
-        incidenciaExistente.setUsuario(incidencia.getUsuario());
         incidenciaExistente.setInfraestructura(incidencia.getInfraestructura());
 
         return incidenciaRepository.save(incidenciaExistente);
