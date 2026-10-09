@@ -11,7 +11,7 @@ FIXORA es una plataforma diseñada para centralizar el registro de infraestructu
 FIXORA permite:
 
 - Registrar usuarios, técnicos e infraestructura.
-- Registrar incidencias con estado, prioridad y observaciones.
+- Registrar incidencias con estado y trazabilidad de cambios (historial y comentarios).
 - Gestionar mantenimientos preventivos y correctivos.
 - Visualizar la trazabilidad de los servicios y activos.
 - Exponer una API REST segura con autenticación basada en JWT.
@@ -108,6 +108,7 @@ FIXORA/
 │  │  ├─ java/com/fixora/gestion_de_incidencia_y_mantenimiento/
 │  │  │  ├─ config/
 │  │  │  ├─ controller/
+│  │  │  ├─ dto/
 │  │  │  ├─ exception/
 │  │  │  ├─ model/
 │  │  │  ├─ repository/
@@ -120,7 +121,7 @@ FIXORA/
 ├─ pom.xml
 ├─ mvnw
 ├─ mvnw.cmd
-├─ package.json
+├─ .env.example
 ├─ .gitignore
 └─ .gitattributes
 ```
@@ -131,7 +132,8 @@ FIXORA/
 
 Antes de ejecutar el proyecto, asegúrate de tener instalado:
 
-- Java 25+
+- Java 17 o superior (el `pom.xml` apunta a Java 25; con un JDK 17 agrega
+  `-Dmaven.compiler.release=17` a los comandos de Maven)
 - Maven
 - PostgreSQL
 - Git
@@ -173,6 +175,8 @@ Las conexiones (URL, usuario, JWT issuer) quedan en `src/main/resources/applicat
 
 ```bash
 ./mvnw clean install
+# Con JDK 17:
+./mvnw clean install -Dmaven.compiler.release=17
 ```
 
 ---
@@ -181,6 +185,8 @@ Las conexiones (URL, usuario, JWT issuer) quedan en `src/main/resources/applicat
 
 ```bash
 ./mvnw spring-boot:run
+# Con JDK 17:
+./mvnw spring-boot:run -Dmaven.compiler.release=17
 ```
 
 La API quedará disponible en:
@@ -191,127 +197,141 @@ http://localhost:8080
 
 ---
 
-## 🔐 Probar la autenticación y las tablas
+## 🔐 Autenticación, roles y permisos
 
-Las rutas `/api/...` están protegidas con JWT de Supabase. Para probarlas desde
-Postman, sigue siempre este orden:
+Las rutas `/api/...` están protegidas con JWT (Supabase). El backend no usa
+sesiones: cada petición debe llevar el token en el header
+`Authorization: Bearer TU_ACCESS_TOKEN`.
 
-### 1. Crear o verificar un usuario de prueba
+### 1. Registrarse
 
-En Supabase, ve a **Authentication → Users** y crea un usuario con correo y
-contraseña, o utiliza uno que ya exista.
-
-### 2. Obtener un `access_token`
-
-En Postman crea una petición `POST` a la siguiente URL. Reemplaza únicamente
-`TU_PROJECT_REF` por el identificador de tu proyecto Supabase:
-
-```text
-https://TU_PROJECT_REF.supabase.co/auth/v1/token?grant_type=password
-```
-
-Agrega estos headers:
-
-```text
-apikey: TU_SUPABASE_ANON_KEY
-Content-Type: application/json
-```
-
-La clave se obtiene en **Supabase → Project Settings → API → Project API
-keys**. No la escribas directamente en este README ni en el código.
-
-En **Body → raw → JSON**, envía las credenciales del usuario de prueba:
+`POST /api/auth/register` con body:
 
 ```json
 {
-  "email": "correo-del-usuario-de-prueba",
-  "password": "contraseña-del-usuario-de-prueba"
+  "nombre": "Nombre del usuario",
+  "email": "correo@ejemplo.com",
+  "password": "contraseña"
 }
 ```
 
-La respuesta contiene un campo llamado `access_token`. Copia su valor; no
-utilices la `anon key` como token de autenticación.
+Responde `201` con el `access_token` listo para usar. La cuenta se crea en
+Supabase **y** en la tabla local `usuarios` con rol `USER`.
 
-### 3. Probar un endpoint protegido
+### 2. Iniciar sesión
 
-Inicia el backend y envía una petición, por ejemplo:
+`POST /api/auth/login` con body:
 
-```text
-GET http://localhost:8080/api/usuarios
+```json
+{
+  "email": "correo@ejemplo.com",
+  "password": "contraseña"
+}
 ```
 
-Agrega el siguiente header, reemplazando `TU_ACCESS_TOKEN` por el valor
-obtenido en el paso anterior:
+La respuesta incluye el campo `access_token`; cópialo.
+
+### 3. Usar un endpoint protegido
+
+Agrega el header del token a cada petición, por ejemplo:
 
 ```text
+GET http://localhost:8080/api/incidencias
 Authorization: Bearer TU_ACCESS_TOKEN
 ```
 
-Este header debe enviarse en cada petición a `/api/usuarios`,
-`/api/infraestructuras`, `/api/incidencias`, `/api/mantenimientos` o
-`/api/tecnicos`.
+### 4. Alternativa: Swagger UI
 
-Para probar un registro completo, utiliza el mismo token y ejecuta las
-operaciones `GET`, `POST`, `PUT` y `DELETE` desde Postman. Los cuerpos JSON
-deben respetar los campos y validaciones definidos por cada entidad.
+Abre `http://localhost:8080/swagger-ui/index.html`, pulsa **Authorize**,
+escribe `Bearer TU_ACCESS_TOKEN` y podrás probar todos los endpoints desde el
+navegador sin usar Postman.
 
-### 4. Consultar las tablas directamente
+### Roles
 
-Si solo necesitas confirmar que Hibernate creó las tablas o revisar sus datos,
-abre **Supabase → Table Editor**. También puedes utilizar **SQL Editor** con
-consultas como:
+El rol vive en la tabla local `usuarios.rol` (no en el token de Supabase) y se
+resuelve en cada petición:
+
+| Rol | Cómo se obtiene | Permisos principales |
+|---|---|---|
+| `USER` | Registro normal (`/api/auth/register`) | Crear incidencias y comentarios; editar **solo lo suyo** (sin cambiar el estado). Lectura de todos los módulos. |
+| `TECNICO` | El ADMIN lo promueve con `PUT /api/usuarios/{id}` | Todo lo del USER + gestionar incidencias (incluye cambiar estado), registrar historial de estados, materiales usados y actualizar mantenimientos. |
+| `ADMIN` | Promoción desde `PUT /api/usuarios/{id}` | Todo: listar usuarios, CRUD de catálogos (técnicos, infraestructuras, categorías), crear mantenimientos, editar historial y cualquier DELETE. |
+
+> Para promover a alguien: `PUT /api/usuarios/{id}` enviando el rol completo en
+> el body (`USER`, `TECNICO` o `ADMIN`). Un rol distinto de esos tres responde
+> `400` y no se guarda.
+
+### Consultar las tablas directamente
+
+En **Supabase → SQL Editor**:
 
 ```sql
-select * from usuario;
-select * from infraestructura;
-select * from incidencia;
-select * from mantenimiento;
-select * from tecnico;
+select * from usuarios;
+select * from tecnicos;
+select * from incidencias;
+select * from mantenimientos;
+select * from infraestructuras;
+select * from categorias_infraestructura;
+select * from comentarios_incidencia;
+select * from historial_estados;
+select * from materiales_usados;
 ```
-
-Los nombres pueden variar según la configuración de Hibernate; si una consulta
-no encuentra la tabla, utiliza el nombre mostrado en **Table Editor**.
 
 ### Errores frecuentes
 
 - `401 Unauthorized`: falta el header `Authorization`, el token expiró o no
   es válido.
-- `403 Forbidden`: el usuario autenticado no tiene permiso para la operación.
-- `404 Not Found`: la URL o el endpoint no existe.
-- Error de hostname: la URL debe usar `TU_PROJECT_REF`, no el nombre de la
-  aplicación Spring.
+- `403 Forbidden`: el rol autenticado no tiene permiso (p. ej. un USER
+  listando usuarios) o intentó modificar recursos ajenos.
+- `400 Bad Request`: datos inválidos (campos mal validados o rol no permitido).
+- `404 Not Found`: la URL o el ID no existe.
 
 ---
 
 ## 🧪 Endpoints principales
 
-El backend expone rutas REST bajo el prefijo `/api`.
+Todos viven bajo `/api` y requieren JWT, excepto los de autenticación:
 
-Ejemplos:
+| Módulo | Rutas | Escritura |
+|---|---|---|
+| Auth | `/api/auth/register`, `/api/auth/login` | público |
+| Usuarios | `/api/usuarios` | lectura solo `ADMIN`; `PUT`/`DELETE` solo `ADMIN` |
+| Técnicos | `/api/tecnicos` | `POST`/`PUT` solo `ADMIN` |
+| Infraestructuras | `/api/infraestructuras` | `POST`/`PUT` solo `ADMIN` |
+| Categorías | `/api/categorias-infraestructura` | `POST`/`PUT` solo `ADMIN` |
+| Incidencias | `/api/incidencias` | `POST` cualquiera; `PUT` dueño/`TECNICO`/`ADMIN`; `DELETE` `ADMIN` |
+| Comentarios | `/api/comentarios-incidencia` | `POST` cualquiera; `PUT` dueño/`ADMIN`; `DELETE` `ADMIN` |
+| Historial | `/api/historial-estados` | `POST` `ADMIN`/`TECNICO`; `PUT`/`DELETE` `ADMIN` |
+| Mantenimientos | `/api/mantenimientos` | `POST` `ADMIN`; `PUT` `ADMIN`/`TECNICO`; `DELETE` `ADMIN` |
+| Materiales | `/api/materiales-usados` | `POST`/`PUT` `ADMIN`/`TECNICO`; `DELETE` `ADMIN` |
 
-- `/api/usuarios`
-- `/api/infraestructuras`
-- `/api/incidencias`
-- `/api/mantenimientos`
-- `/api/tecnicos`
+Cada módulo ofrece las operaciones CRUD básicas: listado, consulta por ID,
+creación, actualización y eliminación.
 
-Cada módulo cuenta con operaciones CRUD básicas: listado, consulta por ID, creación, actualización y eliminación.
+Documentación interactiva (Swagger UI): `http://localhost:8080/swagger-ui/index.html`
+— JSON abierto: `http://localhost:8080/v3/api-docs`
 
 ---
 
 ## 🚧 Estado del proyecto
 
-Actualmente el proyecto se encuentra en desarrollo activo, con el backend en implementación y estructura base ya definida.
+Backend en funcionamiento con seguridad, roles y documentación Swagger.
+
+### Completado
+
+- [x] Configuración de la base de datos (Supabase + `.env`)
+- [x] Creación de entidades
+- [x] Implementación de API REST
+- [x] CRUD de módulos principales
+- [x] Validaciones y manejo de excepciones
+- [x] Seguridad con Spring Security + JWT (roles `USER`, `TECNICO`, `ADMIN`)
+- [x] Registro e inicio de sesión (`/api/auth/register`, `/api/auth/login`)
+- [x] Autorización por rol y propiedad de los recursos
+- [x] Pruebas automatizadas (JUnit + MockMvc)
+- [x] Documentación Swagger (springdoc + botón Authorize)
 
 ### Próximamente
 
-- [ ] Configuración de la base de datos
-- [ ] Creación de entidades
-- [ ] Implementación de API REST
-- [ ] CRUD de módulos principales
-- [ ] Validaciones y manejo de excepciones
-- [ ] Seguridad con Spring Security + JWT
-- [ ] Pruebas con Postman
 - [ ] Desarrollo del frontend con Angular
 - [ ] Integración frontend + backend
 
