@@ -148,26 +148,26 @@ git clone https://github.com/RodrigoAC24/FIXORA.git
 cd FIXORA
 ```
 
-2. Configura la base de datos en `src/main/resources/application.properties`.
+2. Configura las credenciales en un archivo `.env` en la raíz del proyecto (Spring Boot lo carga automáticamente):
 
-Ejemplo:
-
-```properties
-spring.application.name=gestion_de_incidencia_y_mantenimiento
-
-spring.datasource.url=jdbc:postgresql://localhost:5432/fixora
-spring.datasource.username=postgres
-spring.datasource.password=tu_password
-spring.datasource.driver-class-name=org.postgresql.Driver
-
-spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-
-spring.security.oauth2.resourceserver.jwt.issuer-uri=https://tu-proveedor.supabase.co/auth/v1
+```bash
+cp .env.example .env
 ```
 
-> Si usas Supabase, reemplaza los valores por los de tu proyecto y asegúrate de mantener las credenciales fuera del control de versiones.
+Edita `.env` y completa tus valores:
+
+```properties
+DB_PASSWORD=tu_password_de_supabase
+SUPABASE_AUTH_API_KEY=tu_publishable_key_de_supabase
+```
+
+> ⚠️ **Nunca subas el archivo `.env` a git**: está en `.gitignore` y contiene credenciales reales. Cada desarrollador crea su propio `.env` local.
+>
+> **Para la API key:** Supabase Dashboard → Project Settings → API → Project API keys → copia la clave *publishable* (anon).
+>
+> Si ejecutas el JAR desde otra carpeta sin `.env`, define las mismas variables como variables de entorno del sistema (`setx DB_PASSWORD "..."` en Windows).
+
+Las conexiones (URL, usuario, JWT issuer) quedan en `src/main/resources/application.properties`, que sí se versiona — solo la contraseña y la API key viven fuera, en el `.env`.
 
 3. Descarga dependencias y compila el proyecto:
 

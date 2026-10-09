@@ -1,0 +1,14 @@
+{
+  "properties": [
+    {
+      "name": "supabase.auth.url",
+      "type": "java.lang.String",
+      "description": "URL base del proyecto de Supabase, por ejemplo https://xxxxxxxx.supabase.co. Usada por AuthService para llamar a la API de autenticacion."
+    },
+    {
+      "name": "supabase.auth.api-key",
+      "type": "java.lang.String",
+      "description": "Publishable (anon) API key de Supabase. Se define como ${SUPABASE_AUTH_API_KEY} y su valor real vive en el archivo .env."
+    }
+  ]
+}
