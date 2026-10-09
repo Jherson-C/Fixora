@@ -38,6 +38,9 @@ public class SecurityConfig {
                 // El login es público porque precisamente obtiene el JWT
                 .requestMatchers("/api/auth/login").permitAll()
 
+                // El registro es público: crea la cuenta en Supabase y en la tabla local
+                .requestMatchers("/api/auth/register").permitAll()
+
                 // Cualquier otra ruta requiere autenticación
                 .anyRequest().authenticated()
             )

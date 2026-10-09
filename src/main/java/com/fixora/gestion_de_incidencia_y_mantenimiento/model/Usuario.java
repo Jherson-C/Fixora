@@ -30,6 +30,9 @@ public class Usuario {
     @Column(name = "correo", length = 150, nullable = false, unique = true)
     private String correo;
 
+    @Column(name = "rol", length = 20)
+    private String rol;
+
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
     private List<Incidencia> incidenciasReportadas = new ArrayList<>();
 
@@ -55,6 +58,9 @@ public class Usuario {
 
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
+
+    public String getRol() { return rol == null ? "USER" : rol; }
+    public void setRol(String rol) { this.rol = rol; }
 
     public List<Incidencia> getIncidenciasReportadas() { return incidenciasReportadas; }
     public void setIncidenciasReportadas(List<Incidencia> incidenciasReportadas) { this.incidenciasReportadas = incidenciasReportadas; }

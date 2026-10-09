@@ -30,7 +30,12 @@ public class UsuarioService {
         if (usuarioRepository.existsByCorreo(usuario.getCorreo())) {
             throw new ResourceConflictException("Conflicto: El correo ya se encuentra registrado (" + usuario.getCorreo() + ")");
         }
+        usuario.setRol("USER");
         return usuarioRepository.save(usuario);
+    }
+
+    public boolean correoExiste(String correo) {
+        return usuarioRepository.existsByCorreo(correo);
     }
 
     public Usuario actualizarUsuario(Long id, Usuario usuario) {
