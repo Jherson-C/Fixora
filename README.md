@@ -41,46 +41,43 @@ Si acabas de clonar este repositorio, no necesitas instalar Bootstrap ni configu
 
 1. Clonar el repositorio
 Abre tu terminal y clona el proyecto:
-
 Bash
 git clone [https://github.com/RodrigoAC24/Fixora-Frontend.git](https://github.com/RodrigoAC24/Fixora-Frontend.git)
 cd Fixora-Frontend
+
 2. Instalar las dependencias
 Instala automáticamente todas las librerías necesarias (incluyendo Angular CLI y Bootstrap) ejecutando:
-
 Bash
 npm install
+
 3. Levantar el servidor de desarrollo
 Inicia la aplicación en tu entorno local:
-
 Bash
 npm start
 O alternativamente:
-
 Bash
 ng serve
+
 4. Abrir en el navegador
 Abre tu navegador web favorito y entra a la siguiente dirección:
-
 http://localhost:4200/
 
 🌿 Flujo de Trabajo con Git (Para el equipo)
 Para mantener el orden y evitar conflictos al programar en equipo, sigue estas recomendaciones antes de subir código:
 
 Asegúrate de estar en la rama principal o crea tu propia rama de trabajo:
-
 Bash
 git checkout main
 git pull origin main
-Realiza tus cambios, verifica que compile correctamente con npm start, y añade los archivos modificados:
 
+Realiza tus cambios, verifica que compile correctamente con npm start, y añade los archivos modificados:
 Bash
 git add .
-Realiza el commit con un mensaje descriptivo de lo que hiciste:
 
+Realiza el commit con un mensaje descriptivo de lo que hiciste:
 Bash
 git commit -m "feat: descripción de tu avance o componente"
-Sube los cambios al repositorio remoto:
 
+Sube los cambios al repositorio remoto:
 Bash
 git push
