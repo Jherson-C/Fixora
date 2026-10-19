@@ -1,0 +1,9 @@
+# Normaliza finales de linea en todo el repo.
+* text=auto
+
+# Scripts de shell: siempre LF (para que funcionen en macOS/Linux).
+*.sh   text eol=lf
+
+# Scripts de Windows: siempre CRLF.
+*.cmd  text eol=crlf
+*.bat  text eol=crlf

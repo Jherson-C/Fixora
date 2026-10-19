@@ -138,8 +138,9 @@ Fixora-Backend/
 
 Antes de ejecutar el proyecto, asegúrate de tener instalado:
 
-- **JDK 25** (obligatorio: el `pom.xml` compila con `release 25`). Verifica con
-  `java -version` y que `JAVA_HOME` apunte a ese JDK.
+- **JDK 25** (obligatorio: el `pom.xml` compila con `release 25`). El lanzador
+  `run.ps1` / `run.sh` lo detecta automáticamente; si arrancas con Maven a mano,
+  asegúrate de que `JAVA_HOME` apunte a ese JDK.
 - Maven (o usa el wrapper `mvnw` incluido)
 - PostgreSQL / Supabase
 - Git
@@ -191,15 +192,20 @@ Las conexiones (URL, usuario, JWT issuer) quedan en `src/main/resources/applicat
 
 ## ▶️ Ejecutar la aplicación
 
-Requiere **JDK 25** con `JAVA_HOME` apuntando a él.
+Requiere **JDK 25** instalado. El lanzador incluido lo detecta automáticamente:
+
+```powershell
+# Windows (PowerShell o CMD)
+.\run.cmd
+```
 
 ```bash
 # macOS / Linux
-./mvnw spring-boot:run
-
-# Windows (PowerShell)
-.\mvnw.cmd spring-boot:run
+./run.sh
 ```
+
+> Alternativa: `.\run.ps1` (PowerShell) o, manualmente con `JAVA_HOME` apuntando al
+> JDK 25, `.\mvnw.cmd spring-boot:run` (Windows) / `./mvnw spring-boot:run` (macOS/Linux).
 
 La API quedará disponible en:
 

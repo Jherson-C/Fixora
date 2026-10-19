@@ -49,15 +49,9 @@ Angular (frontend)  ──HTTP/REST (JWT)──►  Spring Boot (backend)  ─�
 | **Supabase** | proyecto/credenciales | cada integrante necesita `backend/.env` |
 
 > ⚠️ El backend de T1 se desarrolló con **Java 25**: no compila con JDK 17 ni 21.
-> Si tienes varios JDK instalados, apunta `JAVA_HOME` al 25 antes de ejecutar Maven.
->
-> En Windows puedes fijarlo de forma permanente con:
->
-> ```powershell
-> setx JAVA_HOME "C:\Program Files\Java\jdk-25.0.1"
-> ```
->
-> y luego abrir una terminal nueva.
+> El lanzador (`run.ps1` / `run.sh`) busca el JDK 25 por ti, así que basta con tenerlo
+> instalado. Si prefieres arrancar con Maven a mano, fija `JAVA_HOME` al JDK 25
+> (en Windows: `setx JAVA_HOME "C:\Program Files\Java\jdk-25.0.1"` y abrir una terminal nueva).
 
 ---
 
@@ -85,19 +79,25 @@ cp backend/.env.example backend/.env
 
 ### 1) Backend
 
-**Windows (PowerShell):**
+El proyecto incluye un **lanzador** que detecta el JDK 25 automáticamente, así no
+depende de cómo esté configurado `JAVA_HOME`:
+
+**Windows (PowerShell o CMD):**
 
 ```powershell
 cd backend
-.\mvnw.cmd spring-boot:run
+.\run.cmd
 ```
 
 **macOS / Linux:**
 
 ```bash
 cd backend
-./mvnw spring-boot:run
+./run.sh
 ```
+
+> Alternativa: `.\run.ps1` (PowerShell) o, manualmente con `JAVA_HOME` apuntando al
+> JDK 25, `.\mvnw.cmd spring-boot:run` (Windows) / `./mvnw spring-boot:run` (macOS/Linux).
 
 La API queda en `http://localhost:8080` y Swagger UI en
 `http://localhost:8080/swagger-ui/index.html`.
