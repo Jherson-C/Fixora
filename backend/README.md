@@ -201,6 +201,19 @@ La API quedará disponible en:
 http://localhost:8080
 ```
 
+> 🧹 **Si aparece `class file has wrong version 69.0, should be 61.0`**
+> significa que la carpeta `target/` tiene clases compiladas con otra versión de
+> Java (por ejemplo JDK 25) y Maven está usando JDK 17. Basta con limpiar y
+> volver a compilar:
+>
+> ```powershell
+> .\mvnw.cmd clean
+> .\mvnw.cmd spring-boot:run "-Dmaven.compiler.release=17"
+> ```
+>
+> En PowerShell el flag debe ir **entre comillas**; sin comillas PowerShell lo
+> interpreta mal.
+
 ---
 
 ## 🔐 Autenticación, roles y permisos
