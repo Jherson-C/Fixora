@@ -1,83 +1,102 @@
-# 🛠️ Fixora Frontend
+# 🛠️ FIXORA Frontend (Angular)
 
-Repositorio oficial del frontend para **Fixora**, una aplicación web desarrollada con **Angular** y estilizada con **Bootstrap** para la gestión y administración de incidencias y mantenimiento.
+Interfaz web de **FIXORA**, desarrollada con **Angular 22** (componentes *standalone*) y
+**Bootstrap 5**, que consume la API REST del backend Spring Boot.
 
----
-
-## 🚀 Tecnologías Utilizadas
-
-* **Framework:** [Angular](https://angular.dev/) (Última versión)
-* **Estilos y Componentes:** [Bootstrap 5](https://getbootstrap.com/) (Incluyendo Bootstrap Bundle con Popper)
-* **Control de Versiones:** Git y GitHub
+> Parte del monorepo `Fixora-Backend`. El backend está en `../backend`.
 
 ---
 
-## 📂 Estructura del Proyecto
+## 🚀 Tecnologías
 
-La arquitectura del proyecto sigue los estándares recomendados por Angular, organizada por componentes y módulos lógicos:
+- **Angular 22** (standalone components, signals, control flow `@if` / `@for`)
+- **TypeScript** + **RxJS**
+- **Reactive Forms** con validaciones
+- **HttpClient** + interceptores funcionales (JWT y manejo de errores)
+- **Bootstrap 5** (estilos y componentes)
+- **Routing** con *lazy loading* y guards
+
+---
+
+## 📂 Estructura
 
 ```text
-Fixora-Frontend/
-├── .angular/                # Archivos de caché y configuración interna de Angular
-├── .vscode/                 # Configuraciones recomendadas para Visual Studio Code
-├── node_modules/            # Dependencias del proyecto (generadas por npm)
-├── public/                  # Archivos estáticos públicos (imágenes, iconos, etc.)
-├── src/
-│   ├── app/                 # Componentes, vistas y rutas principales de la app
-│   │   ├── app.component.ts # Componente raíz
-│   │   ├── app.routes.ts    # Enrutamiento principal de la aplicación
-│   │   └── ...
-│   ├── assets/              # Recursos locales (hojas de estilo, imágenes multimedia)
-│   ├── index.html           # Página HTML principal
-│   ├── main.ts              # Punto de entrada de la aplicación Angular
-│   └── styles.css           # Estilos globales personalizados
-├── angular.json             # Configuración central de Angular (Estilos globales y Scripts)
-├── package.json             # Dependencias y scripts de ejecución del proyecto
-└── tsconfig.json            # Configuración de TypeScript
+frontend/src/
+├─ environments/
+│  └─ environment.ts              # apiBaseUrl = http://localhost:8080/api
+└─ app/
+   ├─ core/
+   │  ├─ models/                  # Interfaces de las 9 entidades
+   │  ├─ services/                # AuthService + un service CRUD por entidad
+   │  ├─ interceptors/            # auth.interceptor, error.interceptor
+   │  ├─ guards/                  # authGuard, guestGuard, adminGuard
+   │  └─ util/                    # Manejo de errores y catálogos de estados
+   ├─ shared/components/          # Componentes reutilizables
+   │  ├─ modal/                   # Modal genérico
+   │  ├─ confirm-dialog/          # Confirmación de eliminación
+   │  ├─ estado-badge/            # Badge de estado con colores
+   │  ├─ kpi-card/                # Tarjeta de indicador
+   │  ├─ page-header/             # Encabezado de página
+   │  ├─ sidebar/ · topbar/       # Navegación y barra superior
+   │  ├─ spinner/                 # Indicador de carga
+   │  └─ toast-container/         # Notificaciones
+   ├─ layout/main-layout.component.ts
+   ├─ features/
+   │  ├─ auth/login/              # Login + registro
+   │  ├─ dashboard/               # Centro de Mando Operativo
+   │  ├─ incidencias/             # CRUD de incidencias
+   │  ├─ infraestructura/         # CRUD de activos
+   │  ├─ mantenimientos/          # CRUD de mantenimientos
+   │  ├─ tecnicos/                # CRUD de técnicos
+   │  ├─ categorias/              # CRUD de categorías
+   │  └─ usuarios/                # CRUD de usuarios (ADMIN)
+   ├─ app.config.ts               # HttpClient + interceptores + router
+   ├─ app.routes.ts               # Rutas con guards y lazy loading
+   └─ app.ts / app.html
+```
 
+---
 
-⚙️ Guía de Instalación y Ejecución para el Equipo
-Si acabas de clonar este repositorio, no necesitas instalar Bootstrap ni configurar manualmente el angular.json, ya que todo viene preconfigurado. Sigue estos simples pasos para ponerlo a marchar en tu entorno local:
+## ⚙️ Instalación y ejecución
 
-1. Clonar el repositorio
-Abre tu terminal y clona el proyecto:
-Bash
-git clone [https://github.com/RodrigoAC24/Fixora-Frontend.git](https://github.com/RodrigoAC24/Fixora-Frontend.git)
-cd Fixora-Frontend
-
-2. Instalar las dependencias
-Instala automáticamente todas las librerías necesarias (incluyendo Angular CLI y Bootstrap) ejecutando:
-Bash
+```bash
 npm install
+npm start          # ng serve → http://localhost:4200
+```
 
-3. Levantar el servidor de desarrollo
-Inicia la aplicación en tu entorno local:
-Bash
-npm start
-O alternativamente:
-Bash
-ng serve
+> Requiere que el backend esté corriendo en `http://localhost:8080` (CORS ya configurado).
 
-4. Abrir en el navegador
-Abre tu navegador web favorito y entra a la siguiente dirección:
-http://localhost:4200/
+Build de producción:
 
-🌿 Flujo de Trabajo con Git (Para el equipo)
-Para mantener el orden y evitar conflictos al programar en equipo, sigue estas recomendaciones antes de subir código:
+```bash
+npm run build      # genera dist/fixora-frontend
+```
 
-Asegúrate de estar en la rama principal o crea tu propia rama de trabajo:
-Bash
-git checkout main
-git pull origin main
+---
 
-Realiza tus cambios, verifica que compile correctamente con npm start, y añade los archivos modificados:
-Bash
-git add .
+## 🔌 Integración con el backend
 
-Realiza el commit con un mensaje descriptivo de lo que hiciste:
-Bash
-git commit -m "feat: descripción de tu avance o componente"
+- **Autenticación:** `POST /api/auth/login`; el token se guarda y el `authInterceptor` lo
+  adjunta como `Authorization: Bearer <token>` en cada petición.
+- **Perfil y rol:** `GET /api/auth/me` (roles `USER`, `TECNICO`, `ADMIN`).
+- **CRUD:** cada entidad tiene su servicio (`IncidenciaService`, `InfraestructuraService`, …)
+  con `listar / obtener / crear / actualizar / eliminar`.
+- **Manejo de errores:** el `errorInterceptor` traduce las respuestas de error del backend a
+  notificaciones legibles y, ante un `401`, cierra la sesión y redirige al login.
 
-Sube los cambios al repositorio remoto:
-Bash
-git push
+---
+
+## ✅ Cobertura de la rúbrica (T2)
+
+| Requisito | Implementación |
+|---|---|
+| Estructura en componentes/servicios/modelos | `core/`, `shared/`, `features/` |
+| Navegación con Routing | `app.routes.ts` + sidebar, con lazy loading y guards |
+| Framework visual | Bootstrap 5 |
+| Formularios de registro/edición | Reactive Forms en todos los módulos |
+| Consumo REST con HttpClient | `provideHttpClient` + servicios por entidad |
+| Integración con ≥3 entidades | 7 entidades integradas |
+| Operaciones CRUD | Incidencias, Infraestructura, Mantenimientos, Técnicos, Categorías, Usuarios |
+| Validación en el frontend | Validators espejo de las reglas del backend |
+| Mensajes de error / feedback | Interceptor de errores + toasts + spinners + estados vacíos |
+| Componentes reutilizables | modal, confirm-dialog, badge, KPI, spinner, toast, tabla, header |

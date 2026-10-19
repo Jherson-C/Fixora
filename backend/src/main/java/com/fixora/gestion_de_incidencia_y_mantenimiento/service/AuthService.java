@@ -3,6 +3,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.LoginRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RegisterRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.AuthRegistrationException;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.CredencialesInvalidasException;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceConflictException;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
 
@@ -42,16 +43,20 @@ public class AuthService {
 
     public Map<String, Object> login(LoginRequest loginRequest) {
 
-        return restClient.post()
-                .uri("/auth/v1/token?grant_type=password")
-                .header("apikey", supabaseApiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of(
-                        "email", loginRequest.getEmail(),
-                        "password", loginRequest.getPassword()
-                ))
-                .retrieve()
-                .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+        try {
+            return restClient.post()
+                    .uri("/auth/v1/token?grant_type=password")
+                    .header("apikey", supabaseApiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of(
+                            "email", loginRequest.getEmail(),
+                            "password", loginRequest.getPassword()
+                    ))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+        } catch (RestClientResponseException ex) {
+            throw new CredencialesInvalidasException("Correo o contrasena incorrectos");
+        }
     }
 
     public Map<String, Object> register(RegisterRequest registerRequest) {

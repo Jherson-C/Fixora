@@ -1,6 +1,10 @@
-# FIXORA
+# FIXORA — Backend
 
 Sistema web para la gestión y seguimiento de incidencias y mantenimiento de infraestructura.
+
+> **Este backend forma parte del monorepo `Fixora-Backend`.** El código está en la carpeta
+> `backend/` y el frontend Angular en `frontend/`. Todos los comandos de Maven se ejecutan
+> desde `backend/`.
 
 FIXORA es una plataforma diseñada para centralizar el registro de infraestructuras, incidencias, mantenimientos y técnicos encargados de la atención de fallas. La idea principal es ofrecer una solución organizada y escalable para la administración operativa de activos y servicios de infraestructura.
 
@@ -102,28 +106,30 @@ Database
 ## 📁 Estructura del proyecto
 
 ```text
-FIXORA/
-├─ src/
-│  ├─ main/
-│  │  ├─ java/com/fixora/gestion_de_incidencia_y_mantenimiento/
-│  │  │  ├─ config/
-│  │  │  ├─ controller/
-│  │  │  ├─ dto/
-│  │  │  ├─ exception/
-│  │  │  ├─ model/
-│  │  │  ├─ repository/
-│  │  │  └─ service/
-│  │  └─ resources/
-│  │     └─ application.properties
-│  └─ test/
-├─ .mvn/
-├─ README.md
-├─ pom.xml
-├─ mvnw
-├─ mvnw.cmd
-├─ .env.example
-├─ .gitignore
-└─ .gitattributes
+Fixora-Backend/
+├─ backend/                  ← este proyecto (API REST)
+│  ├─ src/
+│  │  ├─ main/
+│  │  │  ├─ java/com/fixora/gestion_de_incidencia_y_mantenimiento/
+│  │  │  │  ├─ config/
+│  │  │  │  ├─ controller/
+│  │  │  │  ├─ dto/
+│  │  │  │  ├─ exception/
+│  │  │  │  ├─ model/
+│  │  │  │  ├─ repository/
+│  │  │  │  └─ service/
+│  │  │  └─ resources/
+│  │  │     └─ application.properties
+│  │  └─ test/
+│  ├─ .mvn/
+│  ├─ README.md
+│  ├─ pom.xml
+│  ├─ mvnw
+│  ├─ mvnw.cmd
+│  ├─ .env.example
+│  ├─ .gitignore
+│  └─ .gitattributes
+└─ frontend/                 ← aplicación Angular (T2)
 ```
 
 ---
