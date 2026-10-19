@@ -57,6 +57,18 @@ frontend/src/
 
 ---
 
+## ⚙️ Requisitos
+
+- **Node.js 22.22.3+ o 24.15+** (requisito de Angular 22). **Node 20 no funciona.**
+- **npm** 10+ (viene incluido con Node).
+
+Verifica con:
+
+```bash
+node -v
+npm -v
+```
+
 ## ⚙️ Instalación y ejecución
 
 ```bash
@@ -64,6 +76,8 @@ npm install
 npm start          # ng serve → http://localhost:4200
 ```
 
+> En Windows (PowerShell) los mismos comandos `npm install` y `npm start` funcionan igual.
+>
 > Requiere que el backend esté corriendo en `http://localhost:8080` (CORS ya configurado).
 
 Build de producción:

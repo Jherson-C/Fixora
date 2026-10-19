@@ -40,38 +40,82 @@ Angular (frontend)  ──HTTP/REST (JWT)──►  Spring Boot (backend)  ─�
 
 ## ✅ Requisitos previos
 
-- **JDK 17 o superior** (el `pom.xml` apunta a Java 25; con JDK 17 usa `-Dmaven.compiler.release=17`)
-- **Node.js 20+** y **npm**
-- Cuenta/credenciales de **Supabase** (o la base de datos configurada)
-- Git
+| Herramienta | Versión | Cómo verificar |
+|---|---|---|
+| **JDK** | **25 (obligatorio)** | `java -version` debe mostrar `25.x` y `JAVA_HOME` debe apuntar a ese JDK |
+| **Node.js** | **22.22.3+ o 24.15+** | `node -v` — Node 20 **no** es compatible con Angular 22 |
+| **npm** | 10+ (viene con Node) | `npm -v` |
+| **Git** | cualquiera | `git --version` |
+| **Supabase** | proyecto/credenciales | cada integrante necesita `backend/.env` |
+
+> ⚠️ El backend de T1 se desarrolló con **Java 25**: no compila con JDK 17 ni 21.
+> Si tienes varios JDK instalados, apunta `JAVA_HOME` al 25 antes de ejecutar Maven.
+>
+> En Windows puedes fijarlo de forma permanente con:
+>
+> ```powershell
+> setx JAVA_HOME "C:\Program Files\Java\jdk-25.0.1"
+> ```
+>
+> y luego abrir una terminal nueva.
 
 ---
 
 ## ▶️ Cómo ejecutar
 
+> Necesitas **dos terminales**: una para el backend y otra para el frontend.
+
+### 0) Credenciales de base de datos (solo la primera vez)
+
+Cada integrante debe crear `backend/.env` a partir de `backend/.env.example` con las
+credenciales del proyecto Supabase:
+
+```powershell
+# Windows (PowerShell)
+Copy-Item backend/.env.example backend/.env
+```
+
+```bash
+# macOS / Linux
+cp backend/.env.example backend/.env
+```
+
+> 🔒 El `.env` real **no está en Git** (contiene credenciales). Pídeselo al responsable
+> del equipo o usa las credenciales compartidas del proyecto.
+
 ### 1) Backend
+
+**Windows (PowerShell):**
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+**macOS / Linux:**
 
 ```bash
 cd backend
-# Con JDK 17:
-./mvnw spring-boot:run -Dmaven.compiler.release=17
-# Con JDK 25:
 ./mvnw spring-boot:run
 ```
 
-La API queda en `http://localhost:8080`.
-Swagger UI: `http://localhost:8080/swagger-ui/index.html`.
-Credenciales de BD: se leen desde `backend/.env` (ver `backend/.env.example`).
+La API queda en `http://localhost:8080` y Swagger UI en
+`http://localhost:8080/swagger-ui/index.html`.
 
 ### 2) Frontend
 
 ```bash
 cd frontend
 npm install
-npm start      # ng serve → http://localhost:4200
+npm start
 ```
 
-El frontend apunta a `http://localhost:8080/api` (configurable en `frontend/src/environments/environment.ts`).
+Abre `http://localhost:4200`. El frontend apunta a `http://localhost:8080/api`
+(configurable en `frontend/src/environments/environment.ts`).
+
+> 🧹 Si ves un error del tipo `class file has wrong version ...`, cambiaste de JDK y
+> quedó basura en `target/`. Ejecuta `.\mvnw.cmd clean` (Windows) o `./mvnw clean`
+> (macOS/Linux) y vuelve a arrancar.
 
 ---
 

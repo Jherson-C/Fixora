@@ -43,12 +43,12 @@ El proyecto está pensado como una solución completa para la gestión de manten
 - PostgreSQL
 - Supabase
 
-### Frontend (planeado)
+### Frontend
 
-- Angular
+- Angular 22
 - TypeScript
-- HTML
-- CSS
+- Bootstrap 5
+- HTML / CSS
 
 ### Herramientas
 
@@ -138,10 +138,10 @@ Fixora-Backend/
 
 Antes de ejecutar el proyecto, asegúrate de tener instalado:
 
-- Java 17 o superior (el `pom.xml` apunta a Java 25; con un JDK 17 agrega
-  `-Dmaven.compiler.release=17` a los comandos de Maven)
-- Maven
-- PostgreSQL
+- **JDK 25** (obligatorio: el `pom.xml` compila con `release 25`). Verifica con
+  `java -version` y que `JAVA_HOME` apunte a ese JDK.
+- Maven (o usa el wrapper `mvnw` incluido)
+- PostgreSQL / Supabase
 - Git
 - IDE recomendado: IntelliJ IDEA o VS Code
 
@@ -177,22 +177,28 @@ SUPABASE_AUTH_API_KEY=tu_publishable_key_de_supabase
 
 Las conexiones (URL, usuario, JWT issuer) quedan en `src/main/resources/application.properties`, que sí se versiona — solo la contraseña y la API key viven fuera, en el `.env`.
 
-3. Descarga dependencias y compila el proyecto:
+3. Descarga dependencias y compila el proyecto (requiere JDK 25):
 
 ```bash
+# macOS / Linux
 ./mvnw clean install
-# Con JDK 17:
-./mvnw clean install -Dmaven.compiler.release=17
+
+# Windows (PowerShell)
+.\mvnw.cmd clean install
 ```
 
 ---
 
 ## ▶️ Ejecutar la aplicación
 
+Requiere **JDK 25** con `JAVA_HOME` apuntando a él.
+
 ```bash
+# macOS / Linux
 ./mvnw spring-boot:run
-# Con JDK 17:
-./mvnw spring-boot:run -Dmaven.compiler.release=17
+
+# Windows (PowerShell)
+.\mvnw.cmd spring-boot:run
 ```
 
 La API quedará disponible en:
@@ -201,18 +207,19 @@ La API quedará disponible en:
 http://localhost:8080
 ```
 
-> 🧹 **Si aparece `class file has wrong version 69.0, should be 61.0`**
-> significa que la carpeta `target/` tiene clases compiladas con otra versión de
-> Java (por ejemplo JDK 25) y Maven está usando JDK 17. Basta con limpiar y
-> volver a compilar:
+> 🧹 **Si aparece `class file has wrong version ...`**
+> significa que la carpeta `target/` tiene clases compiladas con otro JDK. Limpia y
+> vuelve a compilar:
 >
 > ```powershell
 > .\mvnw.cmd clean
-> .\mvnw.cmd spring-boot:run "-Dmaven.compiler.release=17"
+> .\mvnw.cmd spring-boot:run
 > ```
 >
-> En PowerShell el flag debe ir **entre comillas**; sin comillas PowerShell lo
-> interpreta mal.
+> ```bash
+> ./mvnw clean
+> ./mvnw spring-boot:run
+> ```
 
 ---
 
@@ -348,11 +355,7 @@ Backend en funcionamiento con seguridad, roles y documentación Swagger.
 - [x] Autorización por rol y propiedad de los recursos
 - [x] Pruebas automatizadas (JUnit + MockMvc)
 - [x] Documentación Swagger (springdoc + botón Authorize)
-
-### Próximamente
-
-- [ ] Desarrollo del frontend con Angular
-- [ ] Integración frontend + backend
+- [x] Frontend Angular 22 integrado con la API (T2)
 
 ---
 
