@@ -1,37 +1,30 @@
-HELP.md
-target/
+# ===== Monorepo FIXORA (.gitignore raíz) =====
 
-# Credenciales locales - nunca subir a git
-.env
-application-local.properties
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# --- Backend (Spring Boot) ---
+backend/.env
+backend/target/
+backend/!.mvn/wrapper/maven-wrapper.jar
+backend/.mvn/wrapper/maven-wrapper.jar
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# --- Frontend (Angular) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+frontend/tmp/
+frontend/coverage/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
+# --- IDEs / editores ---
+.idea/
 *.iml
-*.ipr
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/mcp.json
+.history/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db

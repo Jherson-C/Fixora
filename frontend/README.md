@@ -1,0 +1,116 @@
+# 🛠️ FIXORA Frontend (Angular)
+
+Interfaz web de **FIXORA**, desarrollada con **Angular 22** (componentes *standalone*) y
+**Bootstrap 5**, que consume la API REST del backend Spring Boot.
+
+> Parte del monorepo `Fixora-Backend`. El backend está en `../backend`.
+
+---
+
+## 🚀 Tecnologías
+
+- **Angular 22** (standalone components, signals, control flow `@if` / `@for`)
+- **TypeScript** + **RxJS**
+- **Reactive Forms** con validaciones
+- **HttpClient** + interceptores funcionales (JWT y manejo de errores)
+- **Bootstrap 5** (estilos y componentes)
+- **Routing** con *lazy loading* y guards
+
+---
+
+## 📂 Estructura
+
+```text
+frontend/src/
+├─ environments/
+│  └─ environment.ts              # apiBaseUrl = http://localhost:8080/api
+└─ app/
+   ├─ core/
+   │  ├─ models/                  # Interfaces de las 9 entidades
+   │  ├─ services/                # AuthService + un service CRUD por entidad
+   │  ├─ interceptors/            # auth.interceptor, error.interceptor
+   │  ├─ guards/                  # authGuard, guestGuard, adminGuard
+   │  └─ util/                    # Manejo de errores y catálogos de estados
+   ├─ shared/components/          # Componentes reutilizables
+   │  ├─ modal/                   # Modal genérico
+   │  ├─ confirm-dialog/          # Confirmación de eliminación
+   │  ├─ estado-badge/            # Badge de estado con colores
+   │  ├─ kpi-card/                # Tarjeta de indicador
+   │  ├─ page-header/             # Encabezado de página
+   │  ├─ sidebar/ · topbar/       # Navegación y barra superior
+   │  ├─ spinner/                 # Indicador de carga
+   │  └─ toast-container/         # Notificaciones
+   ├─ layout/main-layout.component.ts
+   ├─ features/
+   │  ├─ auth/login/              # Login + registro
+   │  ├─ dashboard/               # Centro de Mando Operativo
+   │  ├─ incidencias/             # CRUD de incidencias
+   │  ├─ infraestructura/         # CRUD de activos
+   │  ├─ mantenimientos/          # CRUD de mantenimientos
+   │  ├─ tecnicos/                # CRUD de técnicos
+   │  ├─ categorias/              # CRUD de categorías
+   │  └─ usuarios/                # CRUD de usuarios (ADMIN)
+   ├─ app.config.ts               # HttpClient + interceptores + router
+   ├─ app.routes.ts               # Rutas con guards y lazy loading
+   └─ app.ts / app.html
+```
+
+---
+
+## ⚙️ Requisitos
+
+- **Node.js 22.22.3+ o 24.15+** (requisito de Angular 22). **Node 20 no funciona.**
+- **npm** 10+ (viene incluido con Node).
+
+Verifica con:
+
+```bash
+node -v
+npm -v
+```
+
+## ⚙️ Instalación y ejecución
+
+```bash
+npm install
+npm start          # ng serve → http://localhost:4200
+```
+
+> En Windows (PowerShell) los mismos comandos `npm install` y `npm start` funcionan igual.
+>
+> Requiere que el backend esté corriendo en `http://localhost:8080` (CORS ya configurado).
+
+Build de producción:
+
+```bash
+npm run build      # genera dist/fixora-frontend
+```
+
+---
+
+## 🔌 Integración con el backend
+
+- **Autenticación:** `POST /api/auth/login`; el token se guarda y el `authInterceptor` lo
+  adjunta como `Authorization: Bearer <token>` en cada petición.
+- **Perfil y rol:** `GET /api/auth/me` (roles `USER`, `TECNICO`, `ADMIN`).
+- **CRUD:** cada entidad tiene su servicio (`IncidenciaService`, `InfraestructuraService`, …)
+  con `listar / obtener / crear / actualizar / eliminar`.
+- **Manejo de errores:** el `errorInterceptor` traduce las respuestas de error del backend a
+  notificaciones legibles y, ante un `401`, cierra la sesión y redirige al login.
+
+---
+
+## ✅ Cobertura de la rúbrica (T2)
+
+| Requisito | Implementación |
+|---|---|
+| Estructura en componentes/servicios/modelos | `core/`, `shared/`, `features/` |
+| Navegación con Routing | `app.routes.ts` + sidebar, con lazy loading y guards |
+| Framework visual | Bootstrap 5 |
+| Formularios de registro/edición | Reactive Forms en todos los módulos |
+| Consumo REST con HttpClient | `provideHttpClient` + servicios por entidad |
+| Integración con ≥3 entidades | 7 entidades integradas |
+| Operaciones CRUD | Incidencias, Infraestructura, Mantenimientos, Técnicos, Categorías, Usuarios |
+| Validación en el frontend | Validators espejo de las reglas del backend |
+| Mensajes de error / feedback | Interceptor de errores + toasts + spinners + estados vacíos |
+| Componentes reutilizables | modal, confirm-dialog, badge, KPI, spinner, toast, tabla, header |

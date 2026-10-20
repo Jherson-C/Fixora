@@ -1,358 +1,178 @@
-# FIXORA
+# FIXORA — Gestión de Incidencias y Mantenimiento
 
-Sistema web para la gestión y seguimiento de incidencias y mantenimiento de infraestructura.
+Sistema web para la **gestión y seguimiento de incidencias y mantenimiento de infraestructura tecnológica**. Centraliza el registro de infraestructuras, incidencias, mantenimientos y técnicos, con una API REST segura y una interfaz web que consume esos servicios.
 
-FIXORA es una plataforma diseñada para centralizar el registro de infraestructuras, incidencias, mantenimientos y técnicos encargados de la atención de fallas. La idea principal es ofrecer una solución organizada y escalable para la administración operativa de activos y servicios de infraestructura.
-
----
-
-## 🧩 Descripción del proyecto
-
-FIXORA permite:
-
-- Registrar usuarios, técnicos e infraestructura.
-- Registrar incidencias con estado y trazabilidad de cambios (historial y comentarios).
-- Gestionar mantenimientos preventivos y correctivos.
-- Visualizar la trazabilidad de los servicios y activos.
-- Exponer una API REST segura con autenticación basada en JWT.
-- Integrarse con PostgreSQL/Supabase como capa de persistencia.
-
-El proyecto está pensado como una solución completa para la gestión de mantenimiento y soporte técnico, con un backend en Java + Spring Boot y una base de datos relacional.
+> **T2 · Soluciones Web** — Integración del frontend Angular con el backend Spring Boot (T1).
 
 ---
 
-## 🚀 Tecnologías
+## 📦 Estructura del repositorio (monorepo)
 
-### Backend
-
-- Java 25
-- Spring Boot 4
-- Spring Web MVC
-- Spring Data JPA
-- Spring Security
-- OAuth2 Resource Server
-- JWT
-- Maven
-
-### Base de datos
-
-- PostgreSQL
-- Supabase
-
-### Frontend (planeado)
-
-- Angular
-- TypeScript
-- HTML
-- CSS
-
-### Herramientas
-
-- Git
-- GitHub
-- Postman
-- Visual Studio Code
+```text
+Fixora-Backend/
+├─ backend/     → API REST (Java 25 + Spring Boot 4 + PostgreSQL/Supabase)
+├─ frontend/    → Aplicación web (Angular 22 + Bootstrap 5)
+├─ .gitignore
+└─ README.md
+```
 
 ---
 
 ## 🏗️ Arquitectura
 
-La aplicación sigue un modelo cliente-servidor con backend REST y base de datos relacional.
-
 ```text
-Angular / Cliente
-      │
-      │ HTTP / REST
-      ▼
-Spring Boot API
-      │
-      │ JPA / Hibernate
-      ▼
-PostgreSQL / Supabase
-```
-
-La estructura del backend está organizada por capas:
-
-```text
-Controller
-    ↓
-Service
-    ↓
-Repository
-    ↓
-Database
+Angular (frontend)  ──HTTP/REST (JWT)──►  Spring Boot (backend)  ──JPA──►  PostgreSQL / Supabase
 ```
 
 ---
 
-## ✨ Funcionalidades principales
+## 🚀 Tecnologías
 
-- 👤 Gestión de usuarios
-- 🏢 Gestión de infraestructuras
-- 🚨 Registro y seguimiento de incidencias
-- 🔧 Gestión de mantenimientos
-- 👨‍🔧 Gestión de técnicos
-- 🔐 Autenticación y autorización basada en JWT
-- ✅ Validación de datos de entrada
-- 🔌 API REST para consumo del frontend o terceros
-- 🧱 Manejo centralizado de excepciones
+| Capa | Tecnologías |
+|---|---|
+| Backend | Java, Spring Boot 4, Spring Web MVC, Spring Data JPA, Spring Security, OAuth2 Resource Server (JWT), Maven |
+| Frontend | Angular 22 (standalone), TypeScript, RxJS, Reactive Forms, Bootstrap 5 |
+| Base de datos | PostgreSQL (Supabase) |
+| Auth | Supabase Auth (JWT) + roles locales `USER` / `TECNICO` / `ADMIN` |
+| Herramientas | Git, GitHub, Postman, Swagger UI |
 
 ---
 
-## 📁 Estructura del proyecto
+## ✅ Requisitos previos
 
-```text
-FIXORA/
-├─ src/
-│  ├─ main/
-│  │  ├─ java/com/fixora/gestion_de_incidencia_y_mantenimiento/
-│  │  │  ├─ config/
-│  │  │  ├─ controller/
-│  │  │  ├─ dto/
-│  │  │  ├─ exception/
-│  │  │  ├─ model/
-│  │  │  ├─ repository/
-│  │  │  └─ service/
-│  │  └─ resources/
-│  │     └─ application.properties
-│  └─ test/
-├─ .mvn/
-├─ README.md
-├─ pom.xml
-├─ mvnw
-├─ mvnw.cmd
-├─ .env.example
-├─ .gitignore
-└─ .gitattributes
-```
-
----
-
-## ⚙️ Requisitos previos
-
-Antes de ejecutar el proyecto, asegúrate de tener instalado:
-
-- Java 17 o superior (el `pom.xml` apunta a Java 25; con un JDK 17 agrega
-  `-Dmaven.compiler.release=17` a los comandos de Maven)
-- Maven
-- PostgreSQL
-- Git
-- IDE recomendado: IntelliJ IDEA o VS Code
-
----
-
-## 🛠️ Configuración
-
-1. Clona el repositorio:
-
-```bash
-git clone https://github.com/RodrigoAC24/FIXORA.git
-cd FIXORA
-```
-
-2. Configura las credenciales en un archivo `.env` en la raíz del proyecto (Spring Boot lo carga automáticamente):
-
-```bash
-cp .env.example .env
-```
-
-Edita `.env` y completa tus valores:
-
-```properties
-DB_PASSWORD=tu_password_de_supabase
-SUPABASE_AUTH_API_KEY=tu_publishable_key_de_supabase
-```
-
-> ⚠️ **Nunca subas el archivo `.env` a git**: está en `.gitignore` y contiene credenciales reales. Cada desarrollador crea su propio `.env` local.
->
-> **Para la API key:** Supabase Dashboard → Project Settings → API → Project API keys → copia la clave *publishable* (anon).
->
-> Si ejecutas el JAR desde otra carpeta sin `.env`, define las mismas variables como variables de entorno del sistema (`setx DB_PASSWORD "..."` en Windows).
-
-Las conexiones (URL, usuario, JWT issuer) quedan en `src/main/resources/application.properties`, que sí se versiona — solo la contraseña y la API key viven fuera, en el `.env`.
-
-3. Descarga dependencias y compila el proyecto:
-
-```bash
-./mvnw clean install
-# Con JDK 17:
-./mvnw clean install -Dmaven.compiler.release=17
-```
-
----
-
-## ▶️ Ejecutar la aplicación
-
-```bash
-./mvnw spring-boot:run
-# Con JDK 17:
-./mvnw spring-boot:run -Dmaven.compiler.release=17
-```
-
-La API quedará disponible en:
-
-```text
-http://localhost:8080
-```
-
----
-
-## 🔐 Autenticación, roles y permisos
-
-Las rutas `/api/...` están protegidas con JWT (Supabase). El backend no usa
-sesiones: cada petición debe llevar el token en el header
-`Authorization: Bearer TU_ACCESS_TOKEN`.
-
-### 1. Registrarse
-
-`POST /api/auth/register` con body:
-
-```json
-{
-  "nombre": "Nombre del usuario",
-  "email": "correo@ejemplo.com",
-  "password": "contraseña"
-}
-```
-
-Responde `201` con el `access_token` listo para usar. La cuenta se crea en
-Supabase **y** en la tabla local `usuarios` con rol `USER`.
-
-### 2. Iniciar sesión
-
-`POST /api/auth/login` con body:
-
-```json
-{
-  "email": "correo@ejemplo.com",
-  "password": "contraseña"
-}
-```
-
-La respuesta incluye el campo `access_token`; cópialo.
-
-### 3. Usar un endpoint protegido
-
-Agrega el header del token a cada petición, por ejemplo:
-
-```text
-GET http://localhost:8080/api/incidencias
-Authorization: Bearer TU_ACCESS_TOKEN
-```
-
-### 4. Alternativa: Swagger UI
-
-Abre `http://localhost:8080/swagger-ui/index.html`, pulsa **Authorize**,
-escribe `Bearer TU_ACCESS_TOKEN` y podrás probar todos los endpoints desde el
-navegador sin usar Postman.
-
-### Roles
-
-El rol vive en la tabla local `usuarios.rol` (no en el token de Supabase) y se
-resuelve en cada petición:
-
-| Rol | Cómo se obtiene | Permisos principales |
+| Herramienta | Versión | Cómo verificar |
 |---|---|---|
-| `USER` | Registro normal (`/api/auth/register`) | Crear incidencias y comentarios; editar **solo lo suyo** (sin cambiar el estado). Lectura de todos los módulos. |
-| `TECNICO` | El ADMIN lo promueve con `PUT /api/usuarios/{id}` | Todo lo del USER + gestionar incidencias (incluye cambiar estado), registrar historial de estados, materiales usados y actualizar mantenimientos. |
-| `ADMIN` | Promoción desde `PUT /api/usuarios/{id}` | Todo: listar usuarios, CRUD de catálogos (técnicos, infraestructuras, categorías), crear mantenimientos, editar historial y cualquier DELETE. |
+| **JDK** | **25 (obligatorio)** | `java -version` debe mostrar `25.x` y `JAVA_HOME` debe apuntar a ese JDK |
+| **Node.js** | **22.22.3+ o 24.15+** | `node -v` — Node 20 **no** es compatible con Angular 22 |
+| **npm** | 10+ (viene con Node) | `npm -v` |
+| **Git** | cualquiera | `git --version` |
+| **Supabase** | proyecto/credenciales | cada integrante necesita `backend/.env` |
 
-> Para promover a alguien: `PUT /api/usuarios/{id}` enviando el rol completo en
-> el body (`USER`, `TECNICO` o `ADMIN`). Un rol distinto de esos tres responde
-> `400` y no se guarda.
-
-### Consultar las tablas directamente
-
-En **Supabase → SQL Editor**:
-
-```sql
-select * from usuarios;
-select * from tecnicos;
-select * from incidencias;
-select * from mantenimientos;
-select * from infraestructuras;
-select * from categorias_infraestructura;
-select * from comentarios_incidencia;
-select * from historial_estados;
-select * from materiales_usados;
-```
-
-### Errores frecuentes
-
-- `401 Unauthorized`: falta el header `Authorization`, el token expiró o no
-  es válido.
-- `403 Forbidden`: el rol autenticado no tiene permiso (p. ej. un USER
-  listando usuarios) o intentó modificar recursos ajenos.
-- `400 Bad Request`: datos inválidos (campos mal validados o rol no permitido).
-- `404 Not Found`: la URL o el ID no existe.
+> ⚠️ El backend de T1 se desarrolló con **Java 25**: no compila con JDK 17 ni 21.
+> El lanzador (`run.ps1` / `run.sh`) busca el JDK 25 por ti, así que basta con tenerlo
+> instalado. Si prefieres arrancar con Maven a mano, fija `JAVA_HOME` al JDK 25
+> (en Windows: `setx JAVA_HOME "C:\Program Files\Java\jdk-25.0.1"` y abrir una terminal nueva).
 
 ---
 
-## 🧪 Endpoints principales
+## ▶️ Cómo ejecutar
 
-Todos viven bajo `/api` y requieren JWT, excepto los de autenticación:
+> Necesitas **dos terminales**: una para el backend y otra para el frontend.
 
-| Módulo | Rutas | Escritura |
+### 0) Credenciales de base de datos (solo la primera vez)
+
+Cada integrante debe crear `backend/.env` a partir de `backend/.env.example` con las
+credenciales del proyecto Supabase:
+
+```powershell
+# Windows (PowerShell)
+Copy-Item backend/.env.example backend/.env
+```
+
+```bash
+# macOS / Linux
+cp backend/.env.example backend/.env
+```
+
+> 🔒 El `.env` real **no está en Git** (contiene credenciales). Pídeselo al responsable
+> del equipo o usa las credenciales compartidas del proyecto.
+
+### 1) Backend
+
+El proyecto incluye un **lanzador** que detecta el JDK 25 automáticamente, así no
+depende de cómo esté configurado `JAVA_HOME`:
+
+**Windows (PowerShell o CMD):**
+
+```powershell
+cd backend
+.\run.cmd
+```
+
+**macOS / Linux:**
+
+```bash
+cd backend
+./run.sh
+```
+
+> Alternativa: `.\run.ps1` (PowerShell) o, manualmente con `JAVA_HOME` apuntando al
+> JDK 25, `.\mvnw.cmd spring-boot:run` (Windows) / `./mvnw spring-boot:run` (macOS/Linux).
+
+La API queda en `http://localhost:8080` y Swagger UI en
+`http://localhost:8080/swagger-ui/index.html`.
+
+### 2) Frontend
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Abre `http://localhost:4200`. El frontend apunta a `http://localhost:8080/api`
+(configurable en `frontend/src/environments/environment.ts`).
+
+> 🧹 Si ves un error del tipo `class file has wrong version ...`, cambiaste de JDK y
+> quedó basura en `target/`. Ejecuta `.\mvnw.cmd clean` (Windows) o `./mvnw clean`
+> (macOS/Linux) y vuelve a arrancar.
+
+---
+
+## 🔐 Autenticación y roles
+
+El login se realiza vía `POST /api/auth/login` (Supabase Auth). El token JWT se adjunta
+automáticamente a cada petición con un *interceptor* de Angular.
+
+| Rol | Permisos principales |
+|---|---|
+| `USER` | Crear incidencias y comentarios; editar solo lo suyo (sin cambiar estado). Lectura general. |
+| `TECNICO` | Todo lo del USER + gestionar incidencias (cambiar estado), mantenimientos e historial. |
+| `ADMIN` | Control total: catálogos (técnicos, infraestructuras, categorías), usuarios y eliminaciones. |
+
+---
+
+## 🌐 Endpoints principales
+
+Todos bajo `/api` (requieren JWT), excepto `/api/auth/*`:
+
+| Módulo | Ruta | Escritura |
 |---|---|---|
-| Auth | `/api/auth/register`, `/api/auth/login` | público |
-| Usuarios | `/api/usuarios` | lectura solo `ADMIN`; `PUT`/`DELETE` solo `ADMIN` |
-| Técnicos | `/api/tecnicos` | `POST`/`PUT` solo `ADMIN` |
-| Infraestructuras | `/api/infraestructuras` | `POST`/`PUT` solo `ADMIN` |
-| Categorías | `/api/categorias-infraestructura` | `POST`/`PUT` solo `ADMIN` |
+| Auth | `/api/auth/register`, `/api/auth/login`, `/api/auth/me` | público / autenticado (`me`) |
+| Usuarios | `/api/usuarios` | `ADMIN` |
+| Técnicos | `/api/tecnicos` | `ADMIN` |
+| Infraestructuras | `/api/infraestructuras` | `ADMIN` |
+| Categorías | `/api/categorias-infraestructura` | `ADMIN` |
 | Incidencias | `/api/incidencias` | `POST` cualquiera; `PUT` dueño/`TECNICO`/`ADMIN`; `DELETE` `ADMIN` |
 | Comentarios | `/api/comentarios-incidencia` | `POST` cualquiera; `PUT` dueño/`ADMIN`; `DELETE` `ADMIN` |
 | Historial | `/api/historial-estados` | `POST` `ADMIN`/`TECNICO`; `PUT`/`DELETE` `ADMIN` |
 | Mantenimientos | `/api/mantenimientos` | `POST` `ADMIN`; `PUT` `ADMIN`/`TECNICO`; `DELETE` `ADMIN` |
 | Materiales | `/api/materiales-usados` | `POST`/`PUT` `ADMIN`/`TECNICO`; `DELETE` `ADMIN` |
 
-Cada módulo ofrece las operaciones CRUD básicas: listado, consulta por ID,
-creación, actualización y eliminación.
+---
 
-Documentación interactiva (Swagger UI): `http://localhost:8080/swagger-ui/index.html`
-— JSON abierto: `http://localhost:8080/v3/api-docs`
+## 🖥️ Módulos de la interfaz web
+
+- **Login / Registro** con validación y manejo de errores.
+- **Dashboard** (Centro de Mando Operativo): KPIs, incidencias en curso, estado de servicios,
+  distribución de incidencias y bitácora de eventos.
+- **Incidencias**: listado, búsqueda y CRUD con formulario modal.
+- **Infraestructura**: inventario de activos con KPIs, filtros y CRUD.
+- **Mantenimientos**: gestión y CRUD con asignación de técnico e incidencia.
+- **Técnicos**, **Categorías** y **Usuarios**: CRUD de catálogos (según rol).
+
+Incluye componentes reutilizables (tabla, modal, badge de estado, tarjeta KPI, diálogo de
+confirmación, notificaciones/toasts, spinner) y validación de formularios en el frontend.
 
 ---
 
-## 🚧 Estado del proyecto
+## 🌿 Ramas
 
-Backend en funcionamiento con seguridad, roles y documentación Swagger.
-
-### Completado
-
-- [x] Configuración de la base de datos (Supabase + `.env`)
-- [x] Creación de entidades
-- [x] Implementación de API REST
-- [x] CRUD de módulos principales
-- [x] Validaciones y manejo de excepciones
-- [x] Seguridad con Spring Security + JWT (roles `USER`, `TECNICO`, `ADMIN`)
-- [x] Registro e inicio de sesión (`/api/auth/register`, `/api/auth/login`)
-- [x] Autorización por rol y propiedad de los recursos
-- [x] Pruebas automatizadas (JUnit + MockMvc)
-- [x] Documentación Swagger (springdoc + botón Authorize)
-
-### Próximamente
-
-- [ ] Desarrollo del frontend con Angular
-- [ ] Integración frontend + backend
-
----
-
-## 🌿 Rama principal
-
-La rama principal del desarrollo es:
-
-```text
-develop
-```
+- `develop` — rama principal del backend.
+- `prueba-frontend` — integración del frontend Angular (T2) sobre el monorepo.
 
 ---
 
 ## 🎓 Proyecto académico
 
-FIXORA es un proyecto desarrollado con fines académicos y de aprendizaje, enfocado en la construcción de una aplicación web moderna con tecnologías backend y base de datos actuales.
-
----
-
-## 👤 Autor
-
-- Rodrigo AC
+Desarrollado con fines académicos para el curso de Soluciones Web.

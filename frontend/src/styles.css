@@ -1,0 +1,288 @@
+/* ===== FIXORA · Estilos globales ===== */
+
+:root {
+  --fixora-navy: #0b1220;
+  --fixora-navy-soft: #111c31;
+  --fixora-azul: #2563eb;
+  --fixora-verde: #22c55e;
+  --fixora-ambar: #f59e0b;
+  --fixora-rojo: #ef4444;
+  --fixora-fondo: #f4f6fb;
+  --fixora-borde: #e5e9f2;
+}
+
+body {
+  background: var(--fixora-fondo);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  color: #1e293b;
+}
+
+/* ---------- Layout general ---------- */
+.fixora-layout {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.fixora-sidebar-wrap {
+  flex: 0 0 260px;
+  width: 260px;
+  background: linear-gradient(180deg, var(--fixora-navy) 0%, #0e1a2f 100%);
+}
+
+.fixora-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  color: #cbd5e1;
+  overflow-y: auto;
+}
+
+.fixora-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.fixora-brand-logo {
+  color: #34d399;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.fixora-brand-logo--lg {
+  font-size: 2rem;
+}
+
+.fixora-nav-seccion {
+  display: block;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: #64748b;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.fixora-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.65rem;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fixora-nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+
+.fixora-nav-link.active {
+  background: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+.fixora-contenido {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fixora-main {
+  background: var(--fixora-fondo);
+}
+
+.fixora-topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--fixora-borde);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.fixora-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.fixora-live {
+  gap: 0.4rem;
+  align-items: center;
+  color: #16a34a;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.fixora-live-punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.fixora-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1030;
+}
+
+/* ---------- Tarjetas KPI ---------- */
+.fixora-kpi {
+  border-left: 4px solid var(--fixora-azul);
+}
+
+.fixora-kpi.acento-verde {
+  border-left-color: var(--fixora-verde);
+}
+.fixora-kpi.acento-ambar {
+  border-left-color: var(--fixora-ambar);
+}
+.fixora-kpi.acento-rojo {
+  border-left-color: var(--fixora-rojo);
+}
+.fixora-kpi.acento-violeta {
+  border-left-color: #7c3aed;
+}
+
+.fixora-kpi-icono {
+  font-size: 1.7rem;
+  opacity: 0.9;
+}
+
+/* ---------- Tablas ---------- */
+.fixora-tabla thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  background: #fafbfe;
+  border-bottom: 1px solid var(--fixora-borde);
+  white-space: nowrap;
+}
+
+.fixora-tabla tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* ---------- Gráfico de barras ---------- */
+.fixora-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  height: 220px;
+  padding-top: 1.5rem;
+}
+
+.fixora-barra-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.fixora-barra {
+  width: 100%;
+  max-width: 56px;
+  min-height: 12px;
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+  border-radius: 0.45rem 0.45rem 0 0;
+  position: relative;
+  transition: height 0.3s ease;
+}
+
+.fixora-barra span {
+  position: absolute;
+  top: -1.35rem;
+  width: 100%;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+/* ---------- Login ---------- */
+.fixora-login {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.fixora-login-marca {
+  flex: 1 1 55%;
+  padding: 3rem;
+  color: #fff;
+  background: radial-gradient(circle at 20% 15%, #16233d 0%, #0b1220 55%, #070d18 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.fixora-login-marca::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.fixora-login-form {
+  flex: 1 1 45%;
+  background: #fff;
+  padding: 2.5rem;
+}
+
+.fixora-pill {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  font-weight: 500;
+}
+
+.fixora-metrica {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.8rem;
+  padding: 0.85rem;
+  color: #fff;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+  .fixora-sidebar-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .fixora-sidebar-wrap.abierto {
+    transform: translateX(0);
+  }
+
+  .fixora-login {
+    flex-direction: column;
+  }
+
+  .fixora-login-form {
+    flex: 1 1 auto;
+  }
+}
