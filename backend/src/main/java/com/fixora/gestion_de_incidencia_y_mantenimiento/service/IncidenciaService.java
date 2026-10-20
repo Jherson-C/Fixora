@@ -26,6 +26,10 @@ public class IncidenciaService {
     }
 
     public Incidencia guardarIncidencia(Incidencia incidencia) {
+        // Red de seguridad: el controlador siempre lo asigna desde el JWT.
+        if (incidencia.getUsuario() == null) {
+            throw new IllegalArgumentException("El usuario es obligatorio");
+        }
         return incidenciaRepository.save(incidencia);
     }
 

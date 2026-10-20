@@ -67,13 +67,12 @@ const rangoFechasValidator: ValidatorFn = (
     @if (!cargando()) {
       <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
-          <app-kpi-card etiqueta="Total órdenes" [valor]="mantenimientos().length" icono="📋" />
+          <app-kpi-card etiqueta="Total órdenes" [valor]="mantenimientos().length" />
         </div>
         <div class="col-6 col-xl-3">
           <app-kpi-card
             etiqueta="Programados"
             [valor]="contarPorEstado('PROGRAMADO')"
-            icono="📅"
             acento="ambar"
           />
         </div>
@@ -81,7 +80,6 @@ const rangoFechasValidator: ValidatorFn = (
           <app-kpi-card
             etiqueta="En ejecución"
             [valor]="enEjecucion()"
-            icono="⚙️"
             acento="azul"
           />
         </div>
@@ -89,7 +87,6 @@ const rangoFechasValidator: ValidatorFn = (
           <app-kpi-card
             etiqueta="Completados"
             [valor]="contarPorEstado('COMPLETADO')"
-            icono="✅"
             acento="verde"
           />
         </div>

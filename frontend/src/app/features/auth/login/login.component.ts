@@ -20,50 +20,50 @@ type Modo = 'login' | 'registro';
       <section class="fixora-login-marca d-none d-lg-flex flex-column justify-content-between">
         <div>
           <div class="d-flex align-items-center gap-2 mb-5">
-            <span class="fixora-brand-logo fixora-brand-logo--lg">◈</span>
+            <span class="fixora-brand-logo fixora-brand-logo--lg">F</span>
             <div>
               <div class="fw-bold fs-5 lh-1">FIXORA</div>
               <small class="text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.14em">
-                Enterprise Cloud
+                Plataforma de operaciones
               </small>
             </div>
           </div>
 
-          <span class="badge fixora-pill mb-3">◈ FIXORA ENTERPRISE INCIDENT ENGINE v2.4</span>
+          <span class="badge fixora-pill mb-3">Gestión de incidencias y mantenimiento</span>
           <h1 class="display-5 fw-bold lh-1 mb-3">
-            Supervisión total y<br />respuesta a incidentes en<br />tiempo real.
+            Supervisión y control de<br />incidencias y mantenimiento<br />de infraestructura.
           </h1>
           <p class="text-white-50 mb-4" style="max-width: 30rem">
-            Centraliza el monitoreo de infraestructura crítica, coordina equipos de guardia y
-            resuelve fallos con observabilidad impulsada por automatizaciones en milisegundos.
+            Centraliza el registro de incidencias, la asignación de técnicos y el seguimiento de
+            los mantenimientos de la infraestructura tecnológica de tu organización.
           </p>
 
           <div class="row g-3" style="max-width: 34rem">
             <div class="col-4">
               <div class="fixora-metrica">
-                <small class="text-white-50">Latencia Global</small>
-                <div class="h4 mb-0 fw-bold">14.2 ms</div>
+                <small class="text-white-50">Inventario</small>
+                <div class="h4 mb-0 fw-bold">Centralizado</div>
               </div>
             </div>
             <div class="col-4">
               <div class="fixora-metrica">
-                <small class="text-white-50">Uptime 30D</small>
-                <div class="h4 mb-0 fw-bold">99.994%</div>
+                <small class="text-white-50">Incidencias</small>
+                <div class="h4 mb-0 fw-bold">Trazables</div>
               </div>
             </div>
             <div class="col-4">
               <div class="fixora-metrica">
-                <small class="text-white-50">Auto-Mitigados</small>
-                <div class="h4 mb-0 fw-bold">12.4k</div>
+                <small class="text-white-50">Accesos</small>
+                <div class="h4 mb-0 fw-bold">Por roles</div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="d-flex flex-wrap gap-4 small text-white-50 pt-4">
-          <span>◉ Certificado ISO 27001</span>
-          <span>◉ Cifrado E2E TLS 1.3</span>
-          <span>◉ SAML 2.0 / FIDO2</span>
+          <span>• Autenticación con token</span>
+          <span>• Roles y permisos</span>
+          <span>• Historial de cambios</span>
         </div>
       </section>
 
@@ -71,7 +71,7 @@ type Modo = 'login' | 'registro';
       <section class="fixora-login-form d-flex align-items-center justify-content-center">
         <div class="w-100" style="max-width: 26rem">
           <div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
-            <span class="fixora-brand-logo">◈</span>
+            <span class="fixora-brand-logo">F</span>
             <span class="fw-bold fs-5">FIXORA</span>
           </div>
 
@@ -142,7 +142,7 @@ type Modo = 'login' | 'registro';
                   (click)="verClave.set(!verClave())"
                   [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
                 >
-                  {{ verClave() ? '🙈' : '👁' }}
+                  {{ verClave() ? 'Ocultar' : 'Mostrar' }}
                 </button>
               </div>
               @if (campoInvalido('password')) {
@@ -173,7 +173,7 @@ type Modo = 'login' | 'registro';
           </div>
 
           <p class="text-center text-muted small mt-4 mb-0">
-            🔒 Acceso protegido por política Zero-Trust · FIXORA Cloud Sentry Engine
+            Acceso protegido con autenticación y control por roles.
           </p>
         </div>
       </section>

@@ -44,13 +44,12 @@ import { TablaComponent } from '../../shared/components/tabla/tabla.component';
     @if (!cargando()) {
       <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
-          <app-kpi-card etiqueta="Total activos" [valor]="infraestructuras().length" icono="🗄️" />
+          <app-kpi-card etiqueta="Total activos" [valor]="infraestructuras().length" />
         </div>
         <div class="col-6 col-xl-3">
           <app-kpi-card
             etiqueta="Operativos"
             [valor]="contarPorEstado('ACTIVO')"
-            icono="✅"
             acento="verde"
           />
         </div>
@@ -58,7 +57,6 @@ import { TablaComponent } from '../../shared/components/tabla/tabla.component';
           <app-kpi-card
             etiqueta="En mantenimiento"
             [valor]="contarPorEstado('MANTENIMIENTO')"
-            icono="🛠️"
             acento="ambar"
           />
         </div>
@@ -66,7 +64,6 @@ import { TablaComponent } from '../../shared/components/tabla/tabla.component';
           <app-kpi-card
             etiqueta="Críticos"
             [valor]="contarPorEstado('CRITICO')"
-            icono="⚠️"
             acento="rojo"
           />
         </div>

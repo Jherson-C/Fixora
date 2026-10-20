@@ -23,7 +23,7 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
           <router-outlet />
         </main>
         <footer class="text-center text-muted small py-3 border-top bg-white">
-          FIXORA · Gestión de Incidencias y Mantenimiento — T2 Soluciones Web
+          FIXORA · Gestión de Incidencias y Mantenimiento
         </footer>
       </div>
     </div>

@@ -16,11 +16,11 @@ interface Enlace {
     <aside class="fixora-sidebar d-flex flex-column h-100">
       <div class="fixora-brand px-3 py-3">
         <div class="d-flex align-items-center gap-2">
-          <span class="fixora-brand-logo">◈</span>
+          <span class="fixora-brand-logo">F</span>
           <div>
             <div class="fw-bold lh-1">FIXORA</div>
             <small class="text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.12em">
-              Operations Platform
+              Plataforma de operaciones
             </small>
           </div>
         </div>
@@ -46,12 +46,6 @@ interface Enlace {
         }
       </nav>
 
-      <div class="mt-auto px-3 py-3 border-top border-secondary border-opacity-25">
-        <small class="text-uppercase text-white-50" style="font-size: 0.65rem">
-          T2 · Soluciones Web
-        </small>
-        <div class="small text-white-50">Angular + Spring Boot</div>
-      </div>
     </aside>
   `,
 })

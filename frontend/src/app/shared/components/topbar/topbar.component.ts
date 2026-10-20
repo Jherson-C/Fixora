@@ -15,7 +15,15 @@ import { AuthService } from '../../../core/services/auth.service';
           aria-label="Abrir menú"
           (click)="toggleMenu.emit()"
         >
-          ☰
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 6h18M3 12h18M3 18h18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
         </button>
         <div>
           <div class="fw-semibold">Centro de Mando Operativo</div>
@@ -24,10 +32,6 @@ import { AuthService } from '../../../core/services/auth.service';
       </div>
 
       <div class="d-flex align-items-center gap-3">
-        <span class="fixora-live d-none d-sm-inline-flex">
-          <span class="fixora-live-punto"></span> En vivo
-        </span>
-
         <div class="d-flex align-items-center gap-2">
           <span class="fixora-avatar">{{ iniciales() }}</span>
           <div class="d-none d-md-block lh-1">

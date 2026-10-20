@@ -42,7 +42,9 @@ public class Incidencia {
     @Column(name = "estado", length = 50, nullable = false)
     private String estado;
 
-    @NotNull(message = "El usuario es obligatorio")
+    // El usuario no se valida con @NotNull: el controlador lo asigna desde el
+    // JWT después de que @Valid procese el cuerpo, así que en ese momento
+    // todavía sería nulo. La columna sigue siendo NOT NULL en la base de datos.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false, foreignKey = @ForeignKey(name = "fk_incidencia_usuario"))
     private Usuario usuario;

@@ -20,18 +20,21 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
   template: `
     <app-page-header
       titulo="Centro de Mando Operativo"
-      subtitulo="Supervisión de infraestructura crítica, incidencias y mantenimiento en tiempo real."
+      subtitulo="Supervisión de infraestructura, incidencias y mantenimiento."
     >
-      <span class="badge text-bg-light border align-self-center px-3 py-2">
-        <span class="fixora-live-punto me-1"></span> En vivo · US East
-      </span>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary align-self-center"
+        (click)="cargar()"
+      >
+        Actualizar
+      </button>
     </app-page-header>
 
     <app-spinner [cargando]="cargando()" />
 
     @if (error()) {
       <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
-        <span aria-hidden="true">⚠️</span>
         <span class="flex-grow-1">
           No se pudieron cargar todos los datos. Verifica la conexión con el backend.
         </span>
@@ -47,7 +50,6 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
           <app-kpi-card
             etiqueta="Activos de infraestructura"
             [valor]="totalActivos()"
-            icono="🗄️"
             detalle="nodos registrados"
           />
         </div>
@@ -55,7 +57,6 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
           <app-kpi-card
             etiqueta="Incidencias activas"
             [valor]="incidenciasActivas().length"
-            icono="🚨"
             [detalle]="criticas() + ' en riesgo'"
             acento="rojo"
           />
@@ -64,7 +65,6 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
           <app-kpi-card
             etiqueta="Mantenimientos programados"
             [valor]="mantenimientosProgramados().length"
-            icono="🛠️"
             [detalle]="mantenimientos().length + ' en total'"
             acento="ambar"
           />
@@ -73,7 +73,6 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
           <app-kpi-card
             etiqueta="Activos operativos"
             [valor]="activosOperativos()"
-            icono="✅"
             [detalle]="disponibilidad() + '% disponibilidad'"
             acento="verde"
           />
@@ -85,7 +84,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
         <div class="col-12 col-xl-8">
           <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
-              <span class="fw-semibold">⚠️ Incidencias en curso</span>
+              <span class="fw-semibold">Incidencias en curso</span>
               <span class="badge text-bg-light border">{{ incidenciasActivas().length }} activas</span>
             </div>
             <div class="table-responsive">
@@ -111,7 +110,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
                   } @empty {
                     <tr>
                       <td colspan="5" class="text-center text-muted py-4">
-                        No hay incidencias activas. 🎉
+                        No hay incidencias activas.
                       </td>
                     </tr>
                   }
@@ -124,7 +123,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
         <!-- Estado de servicios -->
         <div class="col-12 col-xl-4">
           <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold">🩺 Estado de servicios críticos</div>
+            <div class="card-header bg-white fw-semibold">Estado de servicios críticos</div>
             <ul class="list-group list-group-flush">
               @for (infra of serviciosDestacados(); track infra.id) {
                 <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -147,7 +146,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
         <div class="col-12 col-xl-8">
           <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white fw-semibold">
-              📡 Distribución de incidencias por estado
+              Distribución de incidencias por estado
             </div>
             <div class="card-body">
               @if (barras().length) {
@@ -173,7 +172,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
         <!-- Bitácora -->
         <div class="col-12 col-xl-4">
           <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold">📝 Bitácora de eventos recientes</div>
+            <div class="card-header bg-white fw-semibold">Bitácora de eventos recientes</div>
             <ul class="list-group list-group-flush">
               @for (evento of bitacora(); track evento.id) {
                 <li class="list-group-item">
