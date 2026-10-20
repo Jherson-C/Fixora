@@ -2,8 +2,6 @@
 
 Sistema web para la **gestión y seguimiento de incidencias y mantenimiento de infraestructura tecnológica**. Centraliza el registro de infraestructuras, incidencias, mantenimientos y técnicos, con una API REST segura y una interfaz web que consume esos servicios.
 
-> **T2 · Soluciones Web** — Integración del frontend Angular con el backend Spring Boot (T1).
-
 ---
 
 ## 📦 Estructura del repositorio (monorepo)
@@ -163,13 +161,6 @@ Todos bajo `/api` (requieren JWT), excepto `/api/auth/*`:
 
 Incluye componentes reutilizables (tabla, modal, badge de estado, tarjeta KPI, diálogo de
 confirmación, notificaciones/toasts, spinner) y validación de formularios en el frontend.
-
----
-
-## 🌿 Ramas
-
-- `develop` — rama principal del backend.
-- `prueba-frontend` — integración del frontend Angular (T2) sobre el monorepo.
 
 ---
 
