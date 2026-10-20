@@ -7,12 +7,12 @@ import { IncidenciaService } from '../../core/services/incidencia.service';
 import { InfraestructuraService } from '../../core/services/infraestructura.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ESTADOS_INCIDENCIA } from '../../core/util/constantes';
-import { extraerMensajeError } from '../../core/util/error.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { EstadoBadgeComponent } from '../../shared/components/estado-badge/estado-badge.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner.component';
+import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 
 @Component({
   selector: 'app-incidencias',
@@ -23,6 +23,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
     ConfirmDialogComponent,
     EstadoBadgeComponent,
     SpinnerComponent,
+    TablaComponent,
   ],
   template: `
     <app-page-header
@@ -37,68 +38,60 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
-      <div class="card border-0 shadow-sm">
-        <div
-          class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2"
-        >
-          <input
-            type="search"
-            class="form-control"
-            style="max-width: 22rem"
-            placeholder="Buscar por título, estado o infraestructura..."
-            [value]="filtro()"
-            (input)="filtro.set($any($event.target).value)"
-          />
-          <span class="badge text-bg-light border">{{ filtradas().length }} registros</span>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table align-middle mb-0 fixora-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Título</th>
-                <th>Infraestructura</th>
-                <th>Reportado por</th>
-                <th>Estado</th>
-                <th class="text-end">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (incidencia of filtradas(); track incidencia.id) {
-                <tr>
-                  <td class="text-muted">INC-{{ incidencia.id }}</td>
-                  <td>
-                    <div class="fw-medium">{{ incidencia.titulo }}</div>
-                    <small class="text-muted d-inline-block text-truncate" style="max-width: 24rem">
-                      {{ incidencia.descripcion }}
-                    </small>
-                  </td>
-                  <td>{{ incidencia.infraestructura?.nombre || '—' }}</td>
-                  <td>{{ incidencia.usuario?.nombre || '—' }}</td>
-                  <td><app-estado-badge [estado]="incidencia.estado" /></td>
-                  <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(incidencia)">
-                      Editar
-                    </button>
-                    @if (auth.esAdmin()) {
-                      <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(incidencia)">
-                        Eliminar
-                      </button>
-                    }
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="6" class="text-center text-muted py-5">
-                    No hay incidencias que coincidan con la búsqueda.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-tabla
+        [filtro]="filtro()"
+        (filtroChange)="filtro.set($event)"
+        [total]="filtradas().length"
+        placeholder="Buscar por título, estado o infraestructura..."
+      >
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Infraestructura</th>
+            <th>Reportado por</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (incidencia of filtradas(); track incidencia.id) {
+            <tr>
+              <td class="text-muted">INC-{{ incidencia.id }}</td>
+              <td>
+                <div class="fw-medium">{{ incidencia.titulo }}</div>
+                <small class="text-muted d-inline-block text-truncate" style="max-width: 24rem">
+                  {{ incidencia.descripcion }}
+                </small>
+              </td>
+              <td>{{ incidencia.infraestructura.nombre || '—' }}</td>
+              <td>{{ incidencia.usuario?.nombre || '—' }}</td>
+              <td><app-estado-badge [estado]="incidencia.estado" /></td>
+              <td class="text-end text-nowrap">
+                @if (puedeEditar(incidencia)) {
+                  <button
+                    class="btn btn-sm btn-outline-primary me-1"
+                    (click)="abrirEditar(incidencia)"
+                  >
+                    Editar
+                  </button>
+                }
+                @if (auth.esAdmin()) {
+                  <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(incidencia)">
+                    Eliminar
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-muted py-5">
+                No hay incidencias que coincidan con la búsqueda.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </app-tabla>
     }
 
     <app-modal
@@ -261,7 +254,19 @@ export class IncidenciasComponent implements OnInit {
     this.modalAbierto.set(true);
   }
 
+  /** Un USER solo puede editar sus propias incidencias; TECNICO/ADMIN, todas. */
+  puedeEditar(incidencia: Incidencia): boolean {
+    if (this.auth.esGestor()) {
+      return true;
+    }
+    const actual = this.auth.usuario();
+    return actual?.id != null && incidencia.usuario?.id === actual.id;
+  }
+
   abrirEditar(incidencia: Incidencia): void {
+    if (!this.puedeEditar(incidencia)) {
+      return;
+    }
     this.editando.set(incidencia);
     this.formulario.reset({
       titulo: incidencia.titulo,
@@ -310,9 +315,9 @@ export class IncidenciasComponent implements OnInit {
         this.cerrarModal();
         this.cargar();
       },
-      error: (err) => {
+      error: () => {
+        // El errorInterceptor ya muestra el mensaje; aquí solo restauramos el estado.
         this.guardando.set(false);
-        this.toast.error(extraerMensajeError(err));
       },
     });
   }

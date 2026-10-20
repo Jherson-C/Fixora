@@ -4,7 +4,6 @@ import { CategoriaInfraestructura } from '../../core/models/categoria-infraestru
 import { AuthService } from '../../core/services/auth.service';
 import { CategoriaInfraestructuraService } from '../../core/services/categoria-infraestructura.service';
 import { ToastService } from '../../core/services/toast.service';
-import { extraerMensajeError } from '../../core/util/error.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -203,9 +202,9 @@ export class CategoriasComponent implements OnInit {
         this.cerrarModal();
         this.cargar();
       },
-      error: (err) => {
+      error: () => {
+        // El errorInterceptor ya muestra el mensaje; aquí solo restauramos el estado.
         this.guardando.set(false);
-        this.toast.error(extraerMensajeError(err));
       },
     });
   }

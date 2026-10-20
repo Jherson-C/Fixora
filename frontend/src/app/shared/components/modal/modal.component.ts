@@ -1,14 +1,26 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 
 /** Modal reutilizable basado en las clases de Bootstrap (sin JS de Bootstrap). */
 @Component({
   selector: 'app-modal',
+  host: {
+    '(document:keydown.escape)': 'alPresionarEscape()',
+  },
   template: `
     @if (abierto()) {
       <div class="modal-backdrop fade show"></div>
-      <div class="modal fade show d-block" tabindex="-1" (click)="onBackdrop($event)">
+      <div
+        class="modal fade show d-block"
+        tabindex="-1"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="titulo()"
+        (click)="onBackdrop($event)"
+      >
         <div
+          #dialogo
           class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
+          tabindex="-1"
           [class.modal-lg]="grande()"
           [class.modal-xl]="extraGrande()"
         >
@@ -44,8 +56,26 @@ export class ModalComponent {
   readonly extraGrande = input(false);
   readonly cerrar = output<void>();
 
+  private readonly dialogo = viewChild<ElementRef<HTMLDivElement>>('dialogo');
+
+  constructor() {
+    // Al abrir, movemos el foco al diálogo para que Esc y la lectura por
+    // teclado funcionen sin tener que tabular por toda la página.
+    effect(() => {
+      if (this.abierto()) {
+        this.dialogo()?.nativeElement.focus();
+      }
+    });
+  }
+
   onBackdrop(evento: MouseEvent): void {
     if (evento.target === evento.currentTarget) {
+      this.cerrar.emit();
+    }
+  }
+
+  alPresionarEscape(): void {
+    if (this.abierto()) {
       this.cerrar.emit();
     }
   }

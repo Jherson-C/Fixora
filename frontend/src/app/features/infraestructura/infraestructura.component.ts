@@ -7,13 +7,13 @@ import { CategoriaInfraestructuraService } from '../../core/services/categoria-i
 import { InfraestructuraService } from '../../core/services/infraestructura.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ESTADOS_INFRAESTRUCTURA } from '../../core/util/constantes';
-import { extraerMensajeError } from '../../core/util/error.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { EstadoBadgeComponent } from '../../shared/components/estado-badge/estado-badge.component';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner.component';
+import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 
 @Component({
   selector: 'app-infraestructura',
@@ -25,6 +25,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
     EstadoBadgeComponent,
     KpiCardComponent,
     SpinnerComponent,
+    TablaComponent,
   ],
   template: `
     <app-page-header
@@ -71,70 +72,57 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm">
-        <div
-          class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2"
-        >
-          <input
-            type="search"
-            class="form-control"
-            style="max-width: 22rem"
-            placeholder="Buscar por nombre, categoría o ubicación..."
-            [value]="filtro()"
-            (input)="filtro.set($any($event.target).value)"
-          />
-          <span class="badge text-bg-light border">{{ filtradas().length }} registros</span>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table align-middle mb-0 fixora-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Activo</th>
-                <th>Categoría</th>
-                <th>Ubicación</th>
-                <th>Estado</th>
-                <th class="text-end">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (infra of filtradas(); track infra.id) {
-                <tr>
-                  <td class="text-muted">ACT-{{ infra.id }}</td>
-                  <td>
-                    <div class="fw-medium">{{ infra.nombre }}</div>
-                    <small class="text-muted d-inline-block text-truncate" style="max-width: 20rem">
-                      {{ infra.descripcion || 'Sin descripción' }}
-                    </small>
-                  </td>
-                  <td>{{ infra.categoria?.nombre || '—' }}</td>
-                  <td>{{ infra.ubicacion }}</td>
-                  <td><app-estado-badge [estado]="infra.estado" /></td>
-                  <td class="text-end text-nowrap">
-                    @if (auth.esAdmin()) {
-                      <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(infra)">
-                        Editar
-                      </button>
-                      <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(infra)">
-                        Eliminar
-                      </button>
-                    } @else {
-                      <span class="text-muted small">Solo lectura</span>
-                    }
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="6" class="text-center text-muted py-5">
-                    No hay activos que coincidan con la búsqueda.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-tabla
+        [filtro]="filtro()"
+        (filtroChange)="filtro.set($event)"
+        [total]="filtradas().length"
+        placeholder="Buscar por nombre, categoría o ubicación..."
+      >
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Activo</th>
+            <th>Categoría</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (infra of filtradas(); track infra.id) {
+            <tr>
+              <td class="text-muted">ACT-{{ infra.id }}</td>
+              <td>
+                <div class="fw-medium">{{ infra.nombre }}</div>
+                <small class="text-muted d-inline-block text-truncate" style="max-width: 20rem">
+                  {{ infra.descripcion || 'Sin descripción' }}
+                </small>
+              </td>
+              <td>{{ infra.categoria.nombre || '—' }}</td>
+              <td>{{ infra.ubicacion }}</td>
+              <td><app-estado-badge [estado]="infra.estado" /></td>
+              <td class="text-end text-nowrap">
+                @if (auth.esAdmin()) {
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(infra)">
+                    Editar
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(infra)">
+                    Eliminar
+                  </button>
+                } @else {
+                  <span class="text-muted small">Solo lectura</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-muted py-5">
+                No hay activos que coincidan con la búsqueda.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </app-tabla>
     }
 
     <app-modal
@@ -347,9 +335,9 @@ export class InfraestructuraComponent implements OnInit {
         this.cerrarModal();
         this.cargar();
       },
-      error: (err) => {
+      error: () => {
+        // El errorInterceptor ya muestra el mensaje; aquí solo restauramos el estado.
         this.guardando.set(false);
-        this.toast.error(extraerMensajeError(err));
       },
     });
   }

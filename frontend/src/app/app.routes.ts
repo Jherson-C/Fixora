@@ -5,6 +5,7 @@ import { MainLayoutComponent } from './layout/main-layout.component';
 export const routes: Routes = [
   {
     path: 'login',
+    title: 'Iniciar sesión · FIXORA',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/login/login.component').then((m) => m.LoginComponent),
@@ -17,11 +18,13 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
+        title: 'Dashboard · FIXORA',
         loadComponent: () =>
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
         path: 'incidencias',
+        title: 'Incidencias · FIXORA',
         loadComponent: () =>
           import('./features/incidencias/incidencias.component').then(
             (m) => m.IncidenciasComponent,
@@ -29,6 +32,7 @@ export const routes: Routes = [
       },
       {
         path: 'infraestructura',
+        title: 'Infraestructura · FIXORA',
         loadComponent: () =>
           import('./features/infraestructura/infraestructura.component').then(
             (m) => m.InfraestructuraComponent,
@@ -36,6 +40,7 @@ export const routes: Routes = [
       },
       {
         path: 'mantenimientos',
+        title: 'Mantenimientos · FIXORA',
         loadComponent: () =>
           import('./features/mantenimientos/mantenimientos.component').then(
             (m) => m.MantenimientosComponent,
@@ -43,16 +48,19 @@ export const routes: Routes = [
       },
       {
         path: 'tecnicos',
+        title: 'Técnicos · FIXORA',
         loadComponent: () =>
           import('./features/tecnicos/tecnicos.component').then((m) => m.TecnicosComponent),
       },
       {
         path: 'categorias',
+        title: 'Categorías · FIXORA',
         loadComponent: () =>
           import('./features/categorias/categorias.component').then((m) => m.CategoriasComponent),
       },
       {
         path: 'usuarios',
+        title: 'Usuarios · FIXORA',
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/usuarios/usuarios.component').then((m) => m.UsuariosComponent),

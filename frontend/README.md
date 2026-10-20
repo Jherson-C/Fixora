@@ -23,7 +23,8 @@ Interfaz web de **FIXORA**, desarrollada con **Angular 22** (componentes *standa
 ```text
 frontend/src/
 ├─ environments/
-│  └─ environment.ts              # apiBaseUrl = http://localhost:8080/api
+│  ├─ environment.ts              # desarrollo: apiBaseUrl = http://localhost:8080/api
+│  └─ environment.prod.ts         # producción: apiBaseUrl = /api (mismo origen)
 └─ app/
    ├─ core/
    │  ├─ models/                  # Interfaces de las 9 entidades
@@ -32,8 +33,9 @@ frontend/src/
    │  ├─ guards/                  # authGuard, guestGuard, adminGuard
    │  └─ util/                    # Manejo de errores y catálogos de estados
    ├─ shared/components/          # Componentes reutilizables
-   │  ├─ modal/                   # Modal genérico
+   │  ├─ modal/                   # Modal genérico (accesible, cierra con Esc)
    │  ├─ confirm-dialog/          # Confirmación de eliminación
+   │  ├─ tabla/                   # Listado reutilizable: buscador, contador y tabla
    │  ├─ estado-badge/            # Badge de estado con colores
    │  ├─ kpi-card/                # Tarjeta de indicador
    │  ├─ page-header/             # Encabezado de página
@@ -96,7 +98,10 @@ npm run build      # genera dist/fixora-frontend
 - **CRUD:** cada entidad tiene su servicio (`IncidenciaService`, `InfraestructuraService`, …)
   con `listar / obtener / crear / actualizar / eliminar`.
 - **Manejo de errores:** el `errorInterceptor` traduce las respuestas de error del backend a
-  notificaciones legibles y, ante un `401`, cierra la sesión y redirige al login.
+  notificaciones legibles y, ante un `401`, cierra la sesión y redirige al login. Es el único
+  responsable de mostrar errores HTTP, para evitar avisos duplicados.
+- **Alta de usuarios:** el módulo de Usuarios crea la cuenta con `POST /api/auth/register`
+  y después aplica el rol con `PUT /api/usuarios/{id}`.
 
 ---
 
@@ -111,6 +116,9 @@ npm run build      # genera dist/fixora-frontend
 | Consumo REST con HttpClient | `provideHttpClient` + servicios por entidad |
 | Integración con ≥3 entidades | 7 entidades integradas |
 | Operaciones CRUD | Incidencias, Infraestructura, Mantenimientos, Técnicos, Categorías, Usuarios |
-| Validación en el frontend | Validators espejo de las reglas del backend |
-| Mensajes de error / feedback | Interceptor de errores + toasts + spinners + estados vacíos |
-| Componentes reutilizables | modal, confirm-dialog, badge, KPI, spinner, toast, tabla, header |
+| Validación en el frontend | Validators espejo de las reglas del backend + validador cruzado de fechas |
+| Mensajes de error / feedback | Interceptor de errores (único responsable del aviso) + toasts + spinners + estados vacíos |
+| Componentes reutilizables | `app-tabla`, modal, confirm-dialog, badge, KPI, spinner, toast, header |
+| Tipo estricto | `strict` y `strictTemplates` activos en `tsconfig.json` |
+| Entornos | `environment.ts` (dev) y `environment.prod.ts` con `fileReplacements` |
+| Pruebas | `npm run test:ci` (Vitest): utilidades, servicio REST y rutas/guards |

@@ -1,6 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { Incidencia } from '../../core/models/incidencia.model';
 import { Mantenimiento } from '../../core/models/mantenimiento.model';
 import { Tecnico } from '../../core/models/tecnico.model';
@@ -10,13 +17,25 @@ import { MantenimientoService } from '../../core/services/mantenimiento.service'
 import { TecnicoService } from '../../core/services/tecnico.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ESTADOS_MANTENIMIENTO } from '../../core/util/constantes';
-import { extraerMensajeError } from '../../core/util/error.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { EstadoBadgeComponent } from '../../shared/components/estado-badge/estado-badge.component';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner.component';
+import { TablaComponent } from '../../shared/components/tabla/tabla.component';
+
+/** La fecha de fin no puede ser anterior a la de inicio. */
+const rangoFechasValidator: ValidatorFn = (
+  grupo: AbstractControl,
+): ValidationErrors | null => {
+  const inicio = grupo.get('fechaInicio')?.value;
+  const fin = grupo.get('fechaFin')?.value;
+  if (!inicio || !fin) {
+    return null;
+  }
+  return new Date(fin) < new Date(inicio) ? { rangoFechas: true } : null;
+};
 
 @Component({
   selector: 'app-mantenimientos',
@@ -29,6 +48,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
     EstadoBadgeComponent,
     KpiCardComponent,
     SpinnerComponent,
+    TablaComponent,
   ],
   template: `
     <app-page-header
@@ -75,70 +95,57 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm">
-        <div
-          class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2"
-        >
-          <input
-            type="search"
-            class="form-control"
-            style="max-width: 22rem"
-            placeholder="Buscar por descripción, técnico o estado..."
-            [value]="filtro()"
-            (input)="filtro.set($any($event.target).value)"
-          />
-          <span class="badge text-bg-light border">{{ filtrados().length }} registros</span>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table align-middle mb-0 fixora-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Descripción</th>
-                <th>Incidencia</th>
-                <th>Técnico</th>
-                <th>Inicio</th>
-                <th>Estado</th>
-                <th class="text-end">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (mant of filtrados(); track mant.id) {
-                <tr>
-                  <td class="text-muted">MNT-{{ mant.id }}</td>
-                  <td class="fw-medium">{{ mant.descripcion }}</td>
-                  <td>INC-{{ mant.incidencia?.id ?? '—' }}</td>
-                  <td>{{ mant.tecnico?.nombre }} {{ mant.tecnico?.apellido }}</td>
-                  <td>{{ mant.fechaInicio | date: 'dd/MM/yy HH:mm' }}</td>
-                  <td><app-estado-badge [estado]="mant.estado" /></td>
-                  <td class="text-end text-nowrap">
-                    @if (auth.esGestor()) {
-                      <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(mant)">
-                        Editar
-                      </button>
-                    }
-                    @if (auth.esAdmin()) {
-                      <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(mant)">
-                        Eliminar
-                      </button>
-                    }
-                    @if (!auth.esGestor()) {
-                      <span class="text-muted small">Solo lectura</span>
-                    }
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="7" class="text-center text-muted py-5">
-                    No hay mantenimientos que coincidan con la búsqueda.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-tabla
+        [filtro]="filtro()"
+        (filtroChange)="filtro.set($event)"
+        [total]="filtrados().length"
+        placeholder="Buscar por descripción, técnico o estado..."
+      >
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Descripción</th>
+            <th>Incidencia</th>
+            <th>Técnico</th>
+            <th>Inicio</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (mant of filtrados(); track mant.id) {
+            <tr>
+              <td class="text-muted">MNT-{{ mant.id }}</td>
+              <td class="fw-medium">{{ mant.descripcion }}</td>
+              <td>INC-{{ mant.incidencia.id ?? '—' }}</td>
+              <td>{{ mant.tecnico.nombre }} {{ mant.tecnico.apellido }}</td>
+              <td>{{ mant.fechaInicio | date: 'dd/MM/yy HH:mm' }}</td>
+              <td><app-estado-badge [estado]="mant.estado" /></td>
+              <td class="text-end text-nowrap">
+                @if (auth.esGestor()) {
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(mant)">
+                    Editar
+                  </button>
+                }
+                @if (auth.esAdmin()) {
+                  <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(mant)">
+                    Eliminar
+                  </button>
+                }
+                @if (!auth.esGestor()) {
+                  <span class="text-muted small">Solo lectura</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">
+                No hay mantenimientos que coincidan con la búsqueda.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </app-tabla>
     }
 
     <app-modal
@@ -203,6 +210,9 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
           <div class="col-md-4">
             <label class="form-label fw-semibold" for="fechaFin">Fecha de fin</label>
             <input id="fechaFin" type="datetime-local" class="form-control" formControlName="fechaFin" />
+            @if (formulario.hasError('rangoFechas') && formulario.get('fechaFin')?.dirty) {
+              <small class="text-danger">La fecha de fin no puede ser anterior al inicio.</small>
+            }
           </div>
           <div class="col-md-4">
             <label class="form-label fw-semibold" for="estado">Estado *</label>
@@ -267,15 +277,18 @@ export class MantenimientosComponent implements OnInit {
   readonly editando = signal<Mantenimiento | null>(null);
   readonly seleccionado = signal<Mantenimiento | null>(null);
 
-  readonly formulario = this.fb.nonNullable.group({
-    descripcion: ['', [Validators.required, Validators.maxLength(1000)]],
-    incidenciaId: [null as number | null, [Validators.required]],
-    tecnicoId: [null as number | null, [Validators.required]],
-    fechaInicio: ['', [Validators.required]],
-    fechaFin: [''],
-    estado: ['PROGRAMADO', [Validators.required]],
-    observaciones: ['', [Validators.maxLength(500)]],
-  });
+  readonly formulario = this.fb.nonNullable.group(
+    {
+      descripcion: ['', [Validators.required, Validators.maxLength(1000)]],
+      incidenciaId: [null as number | null, [Validators.required]],
+      tecnicoId: [null as number | null, [Validators.required]],
+      fechaInicio: ['', [Validators.required]],
+      fechaFin: [''],
+      estado: ['PROGRAMADO', [Validators.required]],
+      observaciones: ['', [Validators.maxLength(500)]],
+    },
+    { validators: [rangoFechasValidator] },
+  );
 
   readonly enEjecucion = computed(
     () =>
@@ -379,9 +392,9 @@ export class MantenimientosComponent implements OnInit {
         this.cerrarModal();
         this.cargar();
       },
-      error: (err) => {
+      error: () => {
+        // El errorInterceptor ya muestra el mensaje; aquí solo restauramos el estado.
         this.guardando.set(false);
-        this.toast.error(extraerMensajeError(err));
       },
     });
   }

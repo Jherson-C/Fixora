@@ -1,12 +1,22 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 
 @Component({
   selector: 'app-confirm-dialog',
+  host: {
+    '(document:keydown.escape)': 'alPresionarEscape()',
+  },
   template: `
     @if (abierto()) {
       <div class="modal-backdrop fade show"></div>
-      <div class="modal fade show d-block" tabindex="-1" (click)="onBackdrop($event)">
-        <div class="modal-dialog modal-dialog-centered">
+      <div
+        class="modal fade show d-block"
+        tabindex="-1"
+        role="alertdialog"
+        aria-modal="true"
+        [attr.aria-label]="titulo()"
+        (click)="onBackdrop($event)"
+      >
+        <div #dialogo class="modal-dialog modal-dialog-centered" tabindex="-1">
           <div class="modal-content">
             <div class="modal-header border-0 pb-0">
               <h5 class="modal-title">{{ titulo() }}</h5>
@@ -42,8 +52,24 @@ export class ConfirmDialogComponent {
   readonly confirmar = output<void>();
   readonly cancelar = output<void>();
 
+  private readonly dialogo = viewChild<ElementRef<HTMLDivElement>>('dialogo');
+
+  constructor() {
+    effect(() => {
+      if (this.abierto()) {
+        this.dialogo()?.nativeElement.focus();
+      }
+    });
+  }
+
   onBackdrop(evento: MouseEvent): void {
     if (evento.target === evento.currentTarget) {
+      this.cancelar.emit();
+    }
+  }
+
+  alPresionarEscape(): void {
+    if (this.abierto()) {
       this.cancelar.emit();
     }
   }

@@ -8,6 +8,7 @@ import {
   RegisterRequest,
 } from '../models/auth.model';
 import { Usuario } from '../models/usuario.model';
+import { normalizarCorreo } from '../util/correo.util';
 
 const TOKEN_KEY = 'fixora.token';
 const USER_KEY = 'fixora.usuario';
@@ -31,12 +32,18 @@ export class AuthService {
 
   login(credenciales: LoginRequest): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${this.base}/login`, credenciales)
+      .post<AuthResponse>(`${this.base}/login`, {
+        ...credenciales,
+        email: normalizarCorreo(credenciales.email),
+      })
       .pipe(tap((respuesta) => this.guardarToken(respuesta)));
   }
 
   register(datos: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.base}/register`, datos);
+    return this.http.post<AuthResponse>(`${this.base}/register`, {
+      ...datos,
+      email: normalizarCorreo(datos.email),
+    });
   }
 
   /** Obtiene el usuario local (rol incluido) asociado al token actual. */

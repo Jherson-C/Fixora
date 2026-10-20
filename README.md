@@ -157,10 +157,26 @@ Todos bajo `/api` (requieren JWT), excepto `/api/auth/*`:
 - **Incidencias**: listado, búsqueda y CRUD con formulario modal.
 - **Infraestructura**: inventario de activos con KPIs, filtros y CRUD.
 - **Mantenimientos**: gestión y CRUD con asignación de técnico e incidencia.
-- **Técnicos**, **Categorías** y **Usuarios**: CRUD de catálogos (según rol).
+- **Técnicos**, **Categorías** y **Usuarios**: CRUD de catálogos (según rol). El alta de
+  usuarios crea la credencial en Supabase y luego aplica el rol seleccionado.
 
-Incluye componentes reutilizables (tabla, modal, badge de estado, tarjeta KPI, diálogo de
-confirmación, notificaciones/toasts, spinner) y validación de formularios en el frontend.
+Incluye componentes reutilizables (`app-tabla`, modal accesible, badge de estado, tarjeta
+KPI, diálogo de confirmación, notificaciones/toasts, spinner) y validación de formularios en
+el frontend, incluido un validador cruzado de fechas.
+
+---
+
+## 🧪 Calidad y verificación
+
+```bash
+cd frontend
+npm run build      # compilación de producción (strict + strictTemplates)
+npm run test:ci    # pruebas unitarias/de rutas con Vitest (una pasada)
+```
+
+- TypeScript en modo `strict` y plantillas con `strictTemplates`.
+- Build de producción con `fileReplacements` (`environment.prod.ts`).
+- Los errores HTTP se muestran una sola vez desde el `errorInterceptor`.
 
 ---
 

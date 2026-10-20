@@ -29,6 +29,18 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
 
     <app-spinner [cargando]="cargando()" />
 
+    @if (error()) {
+      <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+        <span aria-hidden="true">⚠️</span>
+        <span class="flex-grow-1">
+          No se pudieron cargar todos los datos. Verifica la conexión con el backend.
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-dark" (click)="cargar()">
+          Reintentar
+        </button>
+      </div>
+    }
+
     @if (!cargando()) {
       <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
@@ -92,7 +104,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
                     <tr>
                       <td class="text-muted">INC-{{ incidencia.id }}</td>
                       <td class="fw-medium">{{ incidencia.titulo }}</td>
-                      <td>{{ incidencia.infraestructura?.nombre || '—' }}</td>
+                      <td>{{ incidencia.infraestructura.nombre || '—' }}</td>
                       <td>{{ incidencia.usuario?.nombre || '—' }}</td>
                       <td><app-estado-badge [estado]="incidencia.estado" /></td>
                     </tr>
@@ -170,7 +182,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
                     <strong>{{ evento.estadoNuevo }}</strong>
                   </div>
                   <small class="text-muted">
-                    Incidencia #{{ evento.incidencia?.id }} ·
+                    Incidencia #{{ evento.incidencia.id }} ·
                     {{ evento.usuarioQueCambio?.nombre || 'sistema' }}
                   </small>
                 </li>
@@ -193,6 +205,7 @@ export class DashboardComponent implements OnInit {
   private readonly historialService = inject(HistorialEstadoService);
 
   readonly cargando = signal(true);
+  readonly error = signal(false);
   readonly incidencias = signal<Incidencia[]>([]);
   readonly infraestructuras = signal<Infraestructura[]>([]);
   readonly mantenimientos = signal<Mantenimiento[]>([]);
@@ -253,16 +266,26 @@ export class DashboardComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.cargando.set(true);
+    this.error.set(false);
+
     forkJoin({
-      incidencias: this.incidenciaService.listar().pipe(catchError(() => of([]))),
-      infraestructuras: this.infraestructuraService.listar().pipe(catchError(() => of([]))),
-      mantenimientos: this.mantenimientoService.listar().pipe(catchError(() => of([]))),
-      historial: this.historialService.listar().pipe(catchError(() => of([]))),
+      incidencias: this.incidenciaService.listar().pipe(catchError(() => of(null))),
+      infraestructuras: this.infraestructuraService.listar().pipe(catchError(() => of(null))),
+      mantenimientos: this.mantenimientoService.listar().pipe(catchError(() => of(null))),
+      historial: this.historialService.listar().pipe(catchError(() => of(null))),
     }).subscribe(({ incidencias, infraestructuras, mantenimientos, historial }) => {
-      this.incidencias.set(incidencias);
-      this.infraestructuras.set(infraestructuras);
-      this.mantenimientos.set(mantenimientos);
-      this.historial.set(historial);
+      // Si alguna petición falló conservamos las demás y avisamos al usuario
+      // en lugar de mostrar ceros como si la carga hubiera sido correcta.
+      this.error.set(!incidencias || !infraestructuras || !mantenimientos || !historial);
+      this.incidencias.set(incidencias ?? []);
+      this.infraestructuras.set(infraestructuras ?? []);
+      this.mantenimientos.set(mantenimientos ?? []);
+      this.historial.set(historial ?? []);
       this.cargando.set(false);
     });
   }

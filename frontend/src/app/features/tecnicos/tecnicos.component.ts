@@ -4,11 +4,11 @@ import { Tecnico } from '../../core/models/tecnico.model';
 import { AuthService } from '../../core/services/auth.service';
 import { TecnicoService } from '../../core/services/tecnico.service';
 import { ToastService } from '../../core/services/toast.service';
-import { extraerMensajeError } from '../../core/util/error.util';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { SpinnerComponent } from '../../shared/components/spinner/spinner.component';
+import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 
 @Component({
   selector: 'app-tecnicos',
@@ -18,6 +18,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
     ModalComponent,
     ConfirmDialogComponent,
     SpinnerComponent,
+    TablaComponent,
   ],
   template: `
     <app-page-header
@@ -34,65 +35,53 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
-      <div class="card border-0 shadow-sm">
-        <div
-          class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2"
-        >
-          <input
-            type="search"
-            class="form-control"
-            style="max-width: 22rem"
-            placeholder="Buscar por nombre, especialidad o correo..."
-            [value]="filtro()"
-            (input)="filtro.set($any($event.target).value)"
-          />
-          <span class="badge text-bg-light border">{{ filtrados().length }} técnicos</span>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table align-middle mb-0 fixora-tabla">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Técnico</th>
-                <th>Especialidad</th>
-                <th>Correo</th>
-                <th>Teléfono</th>
-                <th class="text-end">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (tecnico of filtrados(); track tecnico.id) {
-                <tr>
-                  <td class="text-muted">TEC-{{ tecnico.id }}</td>
-                  <td class="fw-medium">{{ tecnico.nombre }} {{ tecnico.apellido }}</td>
-                  <td>{{ tecnico.especialidad }}</td>
-                  <td>{{ tecnico.correo }}</td>
-                  <td>{{ tecnico.telefono }}</td>
-                  <td class="text-end text-nowrap">
-                    @if (auth.esAdmin()) {
-                      <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(tecnico)">
-                        Editar
-                      </button>
-                      <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(tecnico)">
-                        Eliminar
-                      </button>
-                    } @else {
-                      <span class="text-muted small">Solo lectura</span>
-                    }
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="6" class="text-center text-muted py-5">
-                    No hay técnicos que coincidan con la búsqueda.
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-tabla
+        [filtro]="filtro()"
+        (filtroChange)="filtro.set($event)"
+        [total]="filtrados().length"
+        etiquetaTotal="técnicos"
+        placeholder="Buscar por nombre, especialidad o correo..."
+      >
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Técnico</th>
+            <th>Especialidad</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tecnico of filtrados(); track tecnico.id) {
+            <tr>
+              <td class="text-muted">TEC-{{ tecnico.id }}</td>
+              <td class="fw-medium">{{ tecnico.nombre }} {{ tecnico.apellido }}</td>
+              <td>{{ tecnico.especialidad }}</td>
+              <td>{{ tecnico.correo }}</td>
+              <td>{{ tecnico.telefono }}</td>
+              <td class="text-end text-nowrap">
+                @if (auth.esAdmin()) {
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(tecnico)">
+                    Editar
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="pedirEliminar(tecnico)">
+                    Eliminar
+                  </button>
+                } @else {
+                  <span class="text-muted small">Solo lectura</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-muted py-5">
+                No hay técnicos que coincidan con la búsqueda.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </app-tabla>
     }
 
     <app-modal
@@ -270,9 +259,9 @@ export class TecnicosComponent implements OnInit {
         this.cerrarModal();
         this.cargar();
       },
-      error: (err) => {
+      error: () => {
+        // El errorInterceptor ya muestra el mensaje; aquí solo restauramos el estado.
         this.guardando.set(false);
-        this.toast.error(extraerMensajeError(err));
       },
     });
   }
