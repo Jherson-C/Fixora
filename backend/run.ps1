@@ -14,8 +14,12 @@ function Test-Jdk25 {
     if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
     $javac = Join-Path $Path 'bin\javac.exe'
     if (-not (Test-Path $javac)) { return $false }
-    $ver = & $javac -version 2>&1
-    return ($ver -join ' ' -match 'javac 25')
+    try {
+        $ver = (& $javac -version 2>&1 | Out-String)
+    } catch {
+        return $false
+    }
+    return ($ver -match 'javac 25\b')
 }
 
 function Find-Jdk25 {
@@ -43,11 +47,24 @@ function Find-Jdk25 {
         }
     }
 
-    # 3) El java del PATH (si es 25)
+    # 3) javac del PATH (evita depender de JAVA_HOME)
+    $javacCmd = Get-Command javac -ErrorAction SilentlyContinue
+    if ($javacCmd -and $javacCmd.Source) {
+        $jdkPath = Split-Path (Split-Path $javacCmd.Source -Parent) -Parent
+        if (Test-Jdk25 $jdkPath) { return $jdkPath }
+    }
+
+    # 4) El java del PATH (si es 25).
+    #    OJO: la variable se llama $jdkPath y NO $home porque $HOME es una
+    #    variable automatica de PowerShell de solo lectura.
     $javaCmd = Get-Command java -ErrorAction SilentlyContinue
-    if ($javaCmd) {
-        $home = Split-Path (Split-Path $javaCmd.Source -Parent) -Parent
-        if (Test-Jdk25 $home) { return $home }
+    if ($javaCmd -and $javaCmd.Source) {
+        try {
+            $jdkPath = Split-Path (Split-Path $javaCmd.Source -Parent) -Parent
+        } catch {
+            $jdkPath = $null
+        }
+        if ($jdkPath -and (Test-Jdk25 $jdkPath)) { return $jdkPath }
     }
 
     return $null
@@ -66,5 +83,21 @@ if (-not $jdk) {
 
 $env:JAVA_HOME = $jdk
 Write-Host "JDK 25: $jdk" -ForegroundColor Green
+
+$envFile = Join-Path $PSScriptRoot '.env'
+if (-not (Test-Path $envFile)) {
+    Write-Host ''
+    Write-Host 'Aviso: no existe backend\.env (contiene las credenciales de Supabase).' -ForegroundColor Yellow
+    Write-Host 'Crealo antes de arrancar:  Copy-Item .env.example .env' -ForegroundColor Yellow
+    Write-Host 'Luego pide DB_PASSWORD y SUPABASE_AUTH_API_KEY al responsable del equipo.' -ForegroundColor Yellow
+    Write-Host ''
+} elseif ((Get-Content $envFile -Raw) -match 'tu_password_de_supabase|tu_publishable_key_de_supabase') {
+    Write-Host ''
+    Write-Host 'Aviso: backend\.env todavia tiene los valores de ejemplo.' -ForegroundColor Yellow
+    Write-Host 'Reemplaza DB_PASSWORD y SUPABASE_AUTH_API_KEY por las credenciales reales.' -ForegroundColor Yellow
+    Write-Host ''
+}
+
 Write-Host 'Arrancando backend en http://localhost:8080 ...' -ForegroundColor Green
 & "$PSScriptRoot\mvnw.cmd" spring-boot:run
+exit $LASTEXITCODE

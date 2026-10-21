@@ -115,6 +115,12 @@ Abre `http://localhost:4200`. El frontend apunta a `http://localhost:8080/api`
 > quedó basura en `target/`. Ejecuta `.\mvnw.cmd clean` (Windows) o `./mvnw clean`
 > (macOS/Linux) y vuelve a arrancar.
 
+> 🧨 Si en Windows aparece `No se puede sobrescribir la variable HOME`, tu copia de
+> `backend/run.ps1` es anterior al arreglo: usaba `$home`, una variable reservada y de
+> solo lectura de PowerShell. Actualiza con `git pull` o cambia `$home` por `$jdkPath`
+> en ese archivo. Si luego dice `No se encontro un JDK 25`, instálalo desde
+> https://adoptium.net/temurin/releases/?version=25 (el proyecto no compila con JDK 17/21).
+
 ---
 
 ## 🔐 Autenticación y roles

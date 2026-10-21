@@ -227,6 +227,31 @@ http://localhost:8080
 > ./mvnw spring-boot:run
 > ```
 
+> 🧨 **Si aparece `No se puede sobrescribir la variable HOME`**
+> era un bug del lanzador: usaba `$home`, que en PowerShell es una variable
+> automática de **solo lectura**. Ya está corregido en `run.ps1` (variable
+> `$jdkPath`). Si tu copia es vieja, actualiza el repo con `git pull` o cambia
+> `$home` por `$jdkPath` en las líneas 49–50. También puedes arrancar a mano:
+>
+> ```powershell
+> $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.1"
+> .\mvnw.cmd spring-boot:run
+> ```
+>
+> Si después de corregirlo ves `No se encontro un JDK 25 en esta maquina`, es que
+> falta instalarlo (no es un error del código):
+> [Temurin 25](https://adoptium.net/temurin/releases/?version=25) o
+> `winget install EclipseAdoptium.Temurin.25.JDK`.
+
+> 📄 **Si falla la conexión a la base de datos**, revisa que exista `backend/.env`:
+>
+> ```powershell
+> Copy-Item .env.example .env
+> ```
+>
+> y que tenga `DB_PASSWORD` y `SUPABASE_AUTH_API_KEY`. El `.env` real no viaja en
+> Git; pídelo al responsable del equipo.
+
 ---
 
 ## 🔐 Autenticación, roles y permisos
