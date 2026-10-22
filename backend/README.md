@@ -286,9 +286,27 @@ Supabase **y** en la tabla local `usuarios` con rol `USER`.
 }
 ```
 
-La respuesta incluye el campo `access_token`; cópialo.
+La respuesta incluye `access_token` y `refresh_token`. Guarda ambos: el
+primero se usa en cada petición y el segundo permite renovar la sesión.
 
-### 3. Usar un endpoint protegido
+### 3. Renovar la sesión
+
+Cuando el `access_token` expira (Supabase lo emite con una duración corta), el
+frontend llama a:
+
+`POST /api/auth/refresh` con body:
+
+```json
+{
+  "refresh_token": "TU_REFRESH_TOKEN"
+}
+```
+
+El backend lo reenvía a Supabase y devuelve un nuevo par
+`access_token` + `refresh_token`. El `authInterceptor` de Angular hace esto
+automáticamente ante un `401` y repite la petición original una sola vez.
+
+### 4. Usar un endpoint protegido
 
 Agrega el header del token a cada petición, por ejemplo:
 
@@ -297,7 +315,7 @@ GET http://localhost:8080/api/incidencias
 Authorization: Bearer TU_ACCESS_TOKEN
 ```
 
-### 4. Alternativa: Swagger UI
+### 5. Alternativa: Swagger UI
 
 Abre `http://localhost:8080/swagger-ui/index.html`, pulsa **Authorize**,
 escribe `Bearer TU_ACCESS_TOKEN` y podrás probar todos los endpoints desde el
@@ -317,6 +335,23 @@ resuelve en cada petición:
 > Para promover a alguien: `PUT /api/usuarios/{id}` enviando el rol completo en
 > el body (`USER`, `TECNICO` o `ADMIN`). Un rol distinto de esos tres responde
 > `400` y no se guarda.
+
+### Crear el primer administrador
+
+El registro público siempre crea usuarios con rol `USER`. Para tener la primera
+cuenta `ADMIN`:
+
+1. En **Supabase Dashboard → Authentication → Users → Add user**, crea el
+   correo del administrador y marca **Auto Confirm User**.
+2. En **Supabase Dashboard → SQL Editor**, ejecuta
+   [`scripts/seed-admin.sql`](scripts/seed-admin.sql) cambiando el correo por el
+   del administrador.
+3. Inicia sesión en FIXORA con esa cuenta.
+
+El script inserta o actualiza la fila en `usuarios` con `rol = 'ADMIN'`. Es
+necesario porque el backend resuelve el rol desde esa tabla local, no desde el
+token de Supabase. Si solo creas el usuario en Supabase Auth, `/api/auth/me`
+responderá que el usuario no existe en la tabla local.
 
 ### Consultar las tablas directamente
 
@@ -351,7 +386,7 @@ Todos viven bajo `/api` y requieren JWT, excepto los de autenticación:
 
 | Módulo | Rutas | Escritura |
 |---|---|---|
-| Auth | `/api/auth/register`, `/api/auth/login` | público |
+| Auth | `/api/auth/register`, `/api/auth/login`, `/api/auth/refresh` | público |
 | Usuarios | `/api/usuarios` | lectura solo `ADMIN`; `PUT`/`DELETE` solo `ADMIN` |
 | Técnicos | `/api/tecnicos` | `POST`/`PUT` solo `ADMIN` |
 | Infraestructuras | `/api/infraestructuras` | `POST`/`PUT` solo `ADMIN` |
@@ -383,6 +418,8 @@ Backend en funcionamiento con seguridad, roles y documentación Swagger.
 - [x] Validaciones y manejo de excepciones
 - [x] Seguridad con Spring Security + JWT (roles `USER`, `TECNICO`, `ADMIN`)
 - [x] Registro e inicio de sesión (`/api/auth/register`, `/api/auth/login`)
+- [x] Renovación de sesión con refresh token (`/api/auth/refresh`)
+- [x] Guía para crear el primer administrador (`scripts/seed-admin.sql`)
 - [x] Autorización por rol y propiedad de los recursos
 - [x] Pruebas automatizadas (JUnit + MockMvc)
 - [x] Documentación Swagger (springdoc + botón Authorize)

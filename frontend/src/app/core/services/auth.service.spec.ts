@@ -37,4 +37,47 @@ describe('AuthService', () => {
     expect(peticion.request.body.email).toBe('juan@empresa.com');
     peticion.flush({ access_token: 'token' });
   });
+
+  it('guarda el access token y el refresh token al iniciar sesión', () => {
+    servicio.login({ email: 'juan@empresa.com', password: 'secreta' }).subscribe();
+
+    http
+      .expectOne(`${environment.apiBaseUrl}/auth/login`)
+      .flush({ access_token: 'access-1', refresh_token: 'refresh-1' });
+
+    expect(localStorage.getItem('fixora.token')).toBe('access-1');
+    expect(localStorage.getItem('fixora.refresh')).toBe('refresh-1');
+  });
+
+  it('renueva el token enviando el refresh token', () => {
+    servicio.login({ email: 'juan@empresa.com', password: 'secreta' }).subscribe();
+    http
+      .expectOne(`${environment.apiBaseUrl}/auth/login`)
+      .flush({ access_token: 'access-1', refresh_token: 'refresh-1' });
+
+    servicio.refrescarToken().subscribe((respuesta) => {
+      expect(respuesta.access_token).toBe('access-2');
+    });
+
+    const peticion = http.expectOne(`${environment.apiBaseUrl}/auth/refresh`);
+    expect(peticion.request.method).toBe('POST');
+    expect(peticion.request.body).toEqual({ refresh_token: 'refresh-1' });
+    peticion.flush({ access_token: 'access-2', refresh_token: 'refresh-2' });
+
+    expect(localStorage.getItem('fixora.token')).toBe('access-2');
+    expect(localStorage.getItem('fixora.refresh')).toBe('refresh-2');
+  });
+
+  it('elimina los tokens y el usuario al cerrar sesión', () => {
+    servicio.login({ email: 'juan@empresa.com', password: 'secreta' }).subscribe();
+    http
+      .expectOne(`${environment.apiBaseUrl}/auth/login`)
+      .flush({ access_token: 'access-1', refresh_token: 'refresh-1' });
+
+    servicio.logout();
+
+    expect(localStorage.getItem('fixora.token')).toBeNull();
+    expect(localStorage.getItem('fixora.refresh')).toBeNull();
+    expect(servicio.autenticado()).toBe(false);
+  });
 });

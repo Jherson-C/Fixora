@@ -12,6 +12,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    // El interceptor de errores va primero para que el de autenticación pueda
+    // renovar el token antes de que un 401 cierre la sesión.
+    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor])),
   ],
 };

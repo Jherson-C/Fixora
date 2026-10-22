@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Incidencia } from '../../core/models/incidencia.model';
@@ -16,7 +17,7 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
 
 @Component({
   selector: 'app-dashboard',
-  imports: [PageHeaderComponent, KpiCardComponent, EstadoBadgeComponent, SpinnerComponent],
+  imports: [PageHeaderComponent, KpiCardComponent, EstadoBadgeComponent, SpinnerComponent, RouterLink],
   template: `
     <app-page-header
       titulo="Centro de Mando Operativo"
@@ -152,14 +153,19 @@ import { SpinnerComponent } from '../../shared/components/spinner/spinner.compon
               @if (barras().length) {
                 <div class="fixora-barras">
                   @for (barra of barras(); track barra.estado) {
-                    <div class="fixora-barra-col">
+                    <a
+                      class="fixora-barra-col text-decoration-none"
+                      [routerLink]="['/incidencias']"
+                      [queryParams]="{ estado: barra.estado }"
+                      [attr.title]="'Ver incidencias en estado ' + barra.estado"
+                    >
                       <div class="fixora-barra" [style.height.%]="barra.alto">
                         <span>{{ barra.valor }}</span>
                       </div>
                       <small class="text-muted text-truncate d-block mt-2" style="max-width: 6rem">
                         {{ barra.estado.replaceAll('_', ' ') }}
                       </small>
-                    </div>
+                    </a>
                   }
                 </div>
               } @else {

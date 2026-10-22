@@ -17,7 +17,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       const esAuthPublica =
-        req.url.includes('/auth/login') || req.url.includes('/auth/register');
+        req.url.includes('/auth/login') ||
+        req.url.includes('/auth/register') ||
+        req.url.includes('/auth/refresh');
 
       if (!esAuthPublica) {
         if (error.status === 401) {

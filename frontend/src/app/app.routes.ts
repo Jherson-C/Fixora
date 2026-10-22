@@ -49,12 +49,16 @@ export const routes: Routes = [
       {
         path: 'tecnicos',
         title: 'Técnicos · FIXORA',
+        // Catálogo de administración: el backend exige ADMIN para escribir
+        canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/tecnicos/tecnicos.component').then((m) => m.TecnicosComponent),
       },
       {
         path: 'categorias',
         title: 'Categorías · FIXORA',
+        // Catálogo de administración: el backend exige ADMIN para escribir
+        canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/categorias/categorias.component').then((m) => m.CategoriasComponent),
       },

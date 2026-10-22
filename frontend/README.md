@@ -92,8 +92,10 @@ npm run build      # genera dist/fixora-frontend
 
 ## 🔌 Integración con el backend
 
-- **Autenticación:** `POST /api/auth/login`; el token se guarda y el `authInterceptor` lo
-  adjunta como `Authorization: Bearer <token>` en cada petición.
+- **Autenticación:** `POST /api/auth/login`; se guardan `access_token` y `refresh_token`.
+  El `authInterceptor` adjunta el access token como `Authorization: Bearer <token>` y,
+  ante un `401`, llama a `POST /api/auth/refresh`, guarda los tokens nuevos y repite la
+  petición original una sola vez.
 - **Perfil y rol:** `GET /api/auth/me` (roles `USER`, `TECNICO`, `ADMIN`).
 - **CRUD:** cada entidad tiene su servicio (`IncidenciaService`, `InfraestructuraService`, …)
   con `listar / obtener / crear / actualizar / eliminar`.

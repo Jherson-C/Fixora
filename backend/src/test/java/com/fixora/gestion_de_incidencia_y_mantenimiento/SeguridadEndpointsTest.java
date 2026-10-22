@@ -144,6 +144,19 @@ class SeguridadEndpointsTest {
                 .andExpect(status().isOk());
     }
 
+    // --- Auth público ---
+
+    @Test
+    void authRefresh_sinToken_noResponde401() throws Exception {
+        // Es un endpoint público: con un body vacío la validación responde 400
+        // antes de llamar a Supabase. Un 401 aquí indicaría que la regla
+        // permitAll de /api/auth/refresh dejó de aplicar.
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
     // --- Incidencias: propiedad + estado ---
 
     @Test

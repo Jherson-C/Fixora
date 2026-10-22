@@ -1,4 +1,13 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Incidencia } from '../../core/models/incidencia.model';
 import { Infraestructura } from '../../core/models/infraestructura.model';
@@ -38,9 +47,32 @@ import { TablaComponent } from '../../shared/components/tabla/tabla.component';
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <label class="form-label small fw-semibold mb-1" for="filtroEstado">Filtrar por estado</label>
+          <select
+            id="filtroEstado"
+            class="form-select"
+            style="max-width: 14rem"
+            [value]="estadoFiltro()"
+            (change)="alCambiarEstado($any($event.target).value)"
+          >
+            <option value="">Todos los estados</option>
+            @for (estado of estados; track estado) {
+              <option [value]="estado">{{ estado.replaceAll('_', ' ') }}</option>
+            }
+          </select>
+        </div>
+        @if (filtro() || estadoFiltro()) {
+          <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">
+            Limpiar filtros
+          </button>
+        }
+      </div>
+
       <app-tabla
         [filtro]="filtro()"
-        (filtroChange)="filtro.set($event)"
+        (filtroChange)="alFiltrar($event)"
         [total]="filtradas().length"
         placeholder="Buscar por título, estado o infraestructura..."
       >
@@ -200,6 +232,9 @@ export class IncidenciasComponent implements OnInit {
   private readonly infraestructuraService = inject(InfraestructuraService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly estados = ESTADOS_INCIDENCIA;
 
@@ -208,6 +243,8 @@ export class IncidenciasComponent implements OnInit {
   readonly incidencias = signal<Incidencia[]>([]);
   readonly infraestructuras = signal<Infraestructura[]>([]);
   readonly filtro = signal('');
+  /** Estado seleccionado para filtrar; se refleja en la URL (`?estado=`). */
+  readonly estadoFiltro = signal('');
   readonly modalAbierto = signal(false);
   readonly confirmarAbierto = signal(false);
   readonly editando = signal<Incidencia | null>(null);
@@ -222,19 +259,75 @@ export class IncidenciasComponent implements OnInit {
 
   readonly filtradas = computed(() => {
     const texto = this.filtro().trim().toLowerCase();
-    if (!texto) {
-      return this.incidencias();
+    const estado = this.estadoFiltro();
+
+    let datos = this.incidencias();
+
+    if (texto) {
+      datos = datos.filter((i) =>
+        [i.titulo, i.estado, i.infraestructura?.nombre ?? '', i.usuario?.nombre ?? '']
+          .join(' ')
+          .toLowerCase()
+          .includes(texto),
+      );
     }
-    return this.incidencias().filter((i) =>
-      [i.titulo, i.estado, i.infraestructura?.nombre ?? '', i.usuario?.nombre ?? '']
-        .join(' ')
-        .toLowerCase()
-        .includes(texto),
-    );
+
+    if (estado) {
+      datos = datos.filter((i) => (i.estado || '').toUpperCase() === estado);
+    }
+
+    return datos;
   });
 
   ngOnInit(): void {
+    // Los filtros viven en la URL (?q=texto&estado=ABIERTA), así la vista
+    // filtrada se puede compartir con un enlace directo y el historial es
+    // navegable. La URL es la fuente de verdad; los cambios del usuario
+    // se escriben de vuelta con `Router.navigate`.
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        this.filtro.set(params.get('q') ?? '');
+
+        const estado = (params.get('estado') ?? '').toUpperCase();
+        const esValido = (ESTADOS_INCIDENCIA as readonly string[]).includes(estado);
+        this.estadoFiltro.set(esValido ? estado : '');
+      });
+
     this.cargar();
+  }
+
+  /** Sincroniza los filtros actuales con los query params de la URL. */
+  private sincronizarQueryParams(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        q: this.filtro().trim() || null,
+        estado: this.estadoFiltro() || null,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  alFiltrar(texto: string): void {
+    this.filtro.set(texto);
+    this.sincronizarQueryParams();
+  }
+
+  alCambiarEstado(estado: string): void {
+    this.estadoFiltro.set(estado);
+    this.sincronizarQueryParams();
+  }
+
+  /** Quita ?q y ?estado de la URL; el `queryParamMap` restaura los signals. */
+  limpiarFiltros(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: null, estado: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   invalido(campo: 'titulo' | 'infraestructuraId' | 'descripcion'): boolean {

@@ -1,5 +1,6 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -13,6 +14,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -49,6 +51,9 @@ public class SecurityConfig {
                 // El registro es público: crea la cuenta en Supabase y en la tabla local
                 .requestMatchers("/api/auth/register").permitAll()
 
+                // La renovación es pública: se usa cuando el access token ya expiró
+                .requestMatchers("/api/auth/refresh").permitAll()
+
                 // Documentacion Swagger UI (solo lectura, sin datos)
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
@@ -66,14 +71,20 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:4200}") String allowedOrigins) {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Angular
-        configuration.setAllowedOrigins(
-            Arrays.asList("http://localhost:4200")
-        );
+        // Lista de orígenes separados por coma. En desarrollo el default es el
+        // Angular de localhost; en produccion se define con la variable
+        // APP_CORS_ALLOWED_ORIGINS en el .env o en el entorno del servidor.
+        List<String> origenes = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origen -> !origen.isEmpty())
+                .toList();
+
+        configuration.setAllowedOrigins(origenes);
 
         // Métodos permitidos
         configuration.setAllowedMethods(
