@@ -86,6 +86,19 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
 
     <app-spinner [cargando]="cargando()" />
 
+    @if (!cargando() && errorCarga()) {
+      <div role="alert" class="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-red-50 px-4 py-3 text-[13px] text-red-800 ring-1 ring-red-200">
+        <app-icon nombre="alerta" [tamano]="18" class="shrink-0 text-red-600" />
+        <p class="min-w-0 flex-1">
+          <strong class="font-semibold">No se pudieron cargar todos los datos.</strong>
+          Verifica la conexión con el backend; algunos indicadores pueden estar incompletos.
+        </p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cargar(true)">
+          <app-icon nombre="recargar" [tamano]="14" /> Reintentar
+        </button>
+      </div>
+    }
+
     @if (!cargando()) {
       <section class="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Indicadores clave">
         <app-kpi-card etiqueta="Activos de infraestructura" [valor]="infraestructuras().length" unidad="registrados" icono="server" tono="azul">
@@ -244,10 +257,10 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                         </td>
                         <td class="td">
                           <span class="flex items-center gap-2 font-semibold text-slate-900">
-                            <span class="size-1.5 shrink-0 rounded-full" [class]="tono(meta(inc.infraestructura?.estado).tono).dot"></span>
-                            {{ inc.infraestructura?.nombre || '—' }}
+                            <span class="size-1.5 shrink-0 rounded-full" [class]="tono(meta(inc.infraestructura.estado).tono).dot"></span>
+                            {{ inc.infraestructura.nombre || '—' }}
                           </span>
-                          <span class="block text-[12.5px] text-slate-500">{{ inc.infraestructura?.ubicacion }}</span>
+                          <span class="block text-[12.5px] text-slate-500">{{ inc.infraestructura.ubicacion }}</span>
                         </td>
                         <td class="td">
                           @if (responsable(inc); as tec) {
@@ -291,10 +304,15 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                 </div>
                 <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-500">
                   @for (e of desgloseTotal(); track e.valor) {
-                    <span class="flex items-center gap-1.5">
+                    <a
+                      routerLink="/incidencias"
+                      [queryParams]="{ estado: e.valor }"
+                      class="-mx-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 transition hover:bg-slate-100 hover:text-slate-700"
+                      [title]="'Ver incidencias: ' + e.etiqueta"
+                    >
                       <span class="size-1.5 rounded-full" [class]="tono(e.tono).dot"></span>{{ e.etiqueta }}
                       <strong class="font-semibold text-slate-900 tabular-nums">{{ e.cantidad }}</strong>
-                    </span>
+                    </a>
                   }
                 </div>
 
@@ -343,7 +361,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                     <div class="min-w-0 flex-1">
                       <p class="truncate font-semibold text-slate-900">{{ a.infra.nombre }}</p>
                       <p class="truncate text-[12.5px] text-slate-500">
-                        {{ a.infra.categoria?.nombre || 'Sin categoría' }}
+                        {{ a.infra.categoria.nombre || 'Sin categoría' }}
                         @if (a.abiertas) {
                           · <span class="text-red-600">{{ a.abiertas }} incid. {{ a.abiertas === 1 ? 'abierta' : 'abiertas' }}</span>
                         }
@@ -668,6 +686,9 @@ export class DashboardComponent implements OnInit {
       .slice(0, 7);
   });
 
+  /** true si alguna de las consultas del panel falló en la última carga. */
+  readonly errorCarga = signal(false);
+
   ngOnInit(): void {
     this.cargar();
   }
@@ -682,7 +703,12 @@ export class DashboardComponent implements OnInit {
       this.cache.limpiar();
     }
     this.cargando.set(true);
-    const vacio = catchError(() => of([]));
+    this.errorCarga.set(false);
+    // Si una consulta falla, el resto del panel se muestra igual y se avisa con un banner.
+    const vacio = catchError(() => {
+      this.errorCarga.set(true);
+      return of([]);
+    });
     forkJoin({
       incidencias: this.incidenciaService.listar().pipe(vacio),
       infraestructuras: this.infraestructuraService.listar().pipe(vacio),

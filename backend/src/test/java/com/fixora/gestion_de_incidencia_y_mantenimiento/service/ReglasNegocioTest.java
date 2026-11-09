@@ -140,9 +140,17 @@ class ReglasNegocioTest {
     void incidencia_nueva_siempreNaceAbierta() {
         when(incidenciaRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        Incidencia guardada = incidenciaService.guardarIncidencia(incidencia("CERRADA"));
+        Incidencia nueva = incidencia("CERRADA");
+        nueva.setUsuario(new com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario());
+        Incidencia guardada = incidenciaService.guardarIncidencia(nueva);
 
         assertThat(guardada.getEstado()).isEqualTo("ABIERTA");
+    }
+
+    @Test
+    void incidencia_sinUsuario_esRechazada() {
+        assertThatThrownBy(() -> incidenciaService.guardarIncidencia(incidencia("ABIERTA")))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     // --- Técnicos ---

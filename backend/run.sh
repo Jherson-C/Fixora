@@ -11,7 +11,7 @@ set -e
 
 is_jdk25() {
   [ -x "$1/bin/javac" ] || return 1
-  "$1/bin/javac" -version 2>&1 | grep -q "25"
+  "$1/bin/javac" -version 2>&1 | grep -qE 'javac 25([.[:space:]]|$)'
 }
 
 find_jdk25() {
@@ -39,5 +39,12 @@ fi
 
 export JAVA_HOME="$JDK"
 echo "JDK 25: $JDK"
+
+if [ ! -f "$(dirname "$0")/.env" ]; then
+  echo "Aviso: no existe backend/.env (credenciales de Supabase)." >&2
+  echo "Crealo antes de arrancar:  cp .env.example .env" >&2
+  echo "Luego pide DB_PASSWORD y SUPABASE_AUTH_API_KEY al responsable del equipo." >&2
+fi
+
 echo "Arrancando backend en http://localhost:8080 ..."
 exec "$(dirname "$0")/mvnw" spring-boot:run

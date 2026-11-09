@@ -148,7 +148,7 @@ export class SidebarComponent {
       contador: this.contadores.mantenimientosActivos,
     },
     { ruta: '/usuarios', etiqueta: 'Usuarios', icono: 'usuarios', soloAdmin: true },
-    { ruta: '/tecnicos', etiqueta: 'Técnicos', icono: 'tecnico' },
+    { ruta: '/tecnicos', etiqueta: 'Técnicos', icono: 'tecnico', soloAdmin: true },
     { ruta: '/configuracion', etiqueta: 'Configuración', icono: 'engranaje' },
   ];
 

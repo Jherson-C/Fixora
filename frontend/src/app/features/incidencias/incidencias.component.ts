@@ -164,10 +164,10 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
                     </td>
                     <td class="td">
                       <span class="flex items-center gap-2 font-semibold text-slate-900">
-                        <span class="size-1.5 shrink-0 rounded-full" [class]="tono(meta(inc.infraestructura?.estado).tono).dot" [title]="meta(inc.infraestructura?.estado).etiqueta"></span>
-                        {{ inc.infraestructura?.nombre || '—' }}
+                        <span class="size-1.5 shrink-0 rounded-full" [class]="tono(meta(inc.infraestructura.estado).tono).dot" [title]="meta(inc.infraestructura.estado).etiqueta"></span>
+                        {{ inc.infraestructura.nombre || '—' }}
                       </span>
-                      <span class="block text-[12.5px] text-slate-500">{{ inc.infraestructura?.categoria?.nombre }} · {{ inc.infraestructura?.ubicacion }}</span>
+                      <span class="block text-[12.5px] text-slate-500">{{ inc.infraestructura.categoria.nombre }} · {{ inc.infraestructura.ubicacion }}</span>
                     </td>
                     <td class="td whitespace-nowrap">
                       @if (responsable(inc); as m) {
@@ -276,7 +276,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
                 <div class="min-w-0">
                   <p class="font-semibold text-slate-900">{{ infra.nombre }}</p>
                   <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                    <span class="flex items-center gap-1"><app-icon nombre="capas" [tamano]="13" />{{ infra.categoria?.nombre }}</span>
+                    <span class="flex items-center gap-1"><app-icon nombre="capas" [tamano]="13" />{{ infra.categoria.nombre }}</span>
                     <span class="flex items-center gap-1"><app-icon nombre="ubicacion" [tamano]="13" />{{ infra.ubicacion }}</span>
                     <app-estado-badge [estado]="infra.estado" [pequeno]="true" />
                   </div>
@@ -349,10 +349,10 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
       }
       @if (detalle(); as inc) {
         <dl class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
-          <div><dt class="eyebrow mb-1 text-slate-400">Activo afectado</dt><dd class="font-medium text-slate-900">{{ inc.infraestructura?.nombre }}</dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Estado del activo</dt><dd><app-estado-badge [estado]="inc.infraestructura?.estado" [pequeno]="true" /></dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Categoría</dt><dd class="font-medium text-slate-900">{{ inc.infraestructura?.categoria?.nombre || '—' }}</dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Ubicación</dt><dd class="font-medium text-slate-900">{{ inc.infraestructura?.ubicacion || '—' }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Activo afectado</dt><dd class="font-medium text-slate-900">{{ inc.infraestructura.nombre }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Estado del activo</dt><dd><app-estado-badge [estado]="inc.infraestructura.estado" [pequeno]="true" /></dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Categoría</dt><dd class="font-medium text-slate-900">{{ inc.infraestructura.categoria.nombre || '—' }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Ubicación</dt><dd class="font-medium text-slate-900">{{ inc.infraestructura.ubicacion || '—' }}</dd></div>
           <div>
             <dt class="eyebrow mb-1 text-slate-400">Reportado por</dt>
             <dd class="flex items-center gap-2 font-medium text-slate-900">
@@ -712,6 +712,18 @@ export class IncidenciasComponent implements OnInit {
       if (params.get('asignacion') === 'sin') {
         this.soloMias.set(false);
         this.filtroAsignacion.set('sin');
+        this.limpiarQuery();
+      }
+      // Enlaces compartibles: ?estado=EN_PROCESO y ?q=texto
+      const estado = params.get('estado');
+      if (estado) {
+        this.soloMias.set(false);
+        this.pestana.set(estado.toUpperCase());
+        this.limpiarQuery();
+      }
+      const q = params.get('q');
+      if (q) {
+        this.filtro.set(q);
         this.limpiarQuery();
       }
       const ver = Number(params.get('ver'));

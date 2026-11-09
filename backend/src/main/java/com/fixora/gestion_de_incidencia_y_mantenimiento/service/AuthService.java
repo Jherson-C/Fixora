@@ -1,6 +1,7 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.LoginRequest;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RefreshTokenRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RegisterRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.AuthRegistrationException;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.CredencialesInvalidasException;
@@ -56,6 +57,26 @@ public class AuthService {
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
         } catch (RestClientResponseException ex) {
             throw new CredencialesInvalidasException("Correo o contrasena incorrectos");
+        }
+    }
+
+    /**
+     * Renueva el access token usando el refresh token emitido por Supabase.
+     * Supabase rota el refresh token en cada renovación, por lo que la
+     * respuesta incluye ambos tokens y el frontend debe guardarlos de nuevo.
+     */
+    public Map<String, Object> refreshToken(RefreshTokenRequest request) {
+
+        try {
+            return restClient.post()
+                    .uri("/auth/v1/token?grant_type=refresh_token")
+                    .header("apikey", supabaseApiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("refresh_token", request.getRefreshToken()))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<Map<String, Object>>() {});
+        } catch (RestClientResponseException ex) {
+            throw new CredencialesInvalidasException("La sesión expiró. Inicia sesión nuevamente.");
         }
     }
 

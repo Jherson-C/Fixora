@@ -180,7 +180,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                       <td class="td"><span class="code">{{ codigo('INF', infra.id) }}</span></td>
                       <td class="td max-w-[320px]">
                         <div class="flex items-center gap-3">
-                          <span class="grid size-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset" [class]="tono(tonoCategoria(infra.categoria?.id)).tile"><app-icon nombre="server" [tamano]="16" /></span>
+                          <span class="grid size-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset" [class]="tono(tonoCategoria(infra.categoria.id)).tile"><app-icon nombre="server" [tamano]="16" /></span>
                           <span class="min-w-0">
                             <span class="block font-semibold text-slate-900">{{ infra.nombre }}</span>
                             <span class="block truncate text-[12.5px] text-slate-500">{{ infra.descripcion || 'Sin descripción' }}</span>
@@ -188,8 +188,8 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                         </div>
                       </td>
                       <td class="td">
-                        <span class="badge badge-sm" [class]="tono(tonoCategoria(infra.categoria?.id)).badge">
-                          <span class="size-1.5 rounded-full" [class]="tono(tonoCategoria(infra.categoria?.id)).dot"></span>{{ infra.categoria?.nombre || 'Sin categoría' }}
+                        <span class="badge badge-sm" [class]="tono(tonoCategoria(infra.categoria.id)).badge">
+                          <span class="size-1.5 rounded-full" [class]="tono(tonoCategoria(infra.categoria.id)).dot"></span>{{ infra.categoria.nombre || 'Sin categoría' }}
                         </span>
                       </td>
                       <td class="td"><span class="flex items-center gap-1.5"><app-icon nombre="ubicacion" [tamano]="14" class="text-slate-400" />{{ infra.ubicacion }}</span></td>
@@ -224,7 +224,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                   (click)="detalleId.set(infra.id ?? null)"
                 >
                   <div class="flex items-start gap-3">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-lg ring-1 ring-inset" [class]="tono(tonoCategoria(infra.categoria?.id)).tile"><app-icon nombre="server" [tamano]="18" /></span>
+                    <span class="grid size-10 shrink-0 place-items-center rounded-lg ring-1 ring-inset" [class]="tono(tonoCategoria(infra.categoria.id)).tile"><app-icon nombre="server" [tamano]="18" /></span>
                     <span class="min-w-0 flex-1">
                       <span class="code mb-1">{{ codigo('INF', infra.id) }}</span>
                       <span class="block truncate font-semibold text-slate-900">{{ infra.nombre }}</span>
@@ -237,7 +237,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                     @if (abiertasDe(infra); as n) {
                       <span class="badge badge-sm bg-red-50 text-red-700 ring-red-200">{{ n }} {{ n === 1 ? 'abierta' : 'abiertas' }}</span>
                     } @else {
-                      <span>{{ infra.categoria?.nombre }}</span>
+                      <span>{{ infra.categoria.nombre }}</span>
                     }
                   </div>
                 </button>
@@ -544,7 +544,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
       }
       @if (detalle(); as infra) {
         <dl class="grid grid-cols-2 gap-x-5 gap-y-4">
-          <div><dt class="eyebrow mb-1 text-slate-400">Categoría</dt><dd class="font-medium text-slate-900">{{ infra.categoria?.nombre || '—' }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Categoría</dt><dd class="font-medium text-slate-900">{{ infra.categoria.nombre || '—' }}</dd></div>
           <div><dt class="eyebrow mb-1 text-slate-400">Ubicación</dt><dd class="font-medium text-slate-900">{{ infra.ubicacion }}</dd></div>
           <div><dt class="eyebrow mb-1 text-slate-400">Incidencias abiertas</dt><dd class="text-lg font-bold text-slate-900 tabular-nums">{{ abiertasDe(infra) }}</dd></div>
           <div><dt class="eyebrow mb-1 text-slate-400">Incidencias históricas</dt><dd class="text-lg font-bold text-slate-900 tabular-nums">{{ incidenciasDe(infra).length }}</dd></div>

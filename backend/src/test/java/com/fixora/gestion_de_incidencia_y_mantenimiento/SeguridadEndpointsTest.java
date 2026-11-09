@@ -98,10 +98,14 @@ class SeguridadEndpointsTest {
         return incidencia;
     }
 
+    /**
+     * Replica el cuerpo que envía el frontend: sin "usuario", porque el
+     * backend lo resuelve desde el JWT.
+     */
     private String bodyIncidencia(String estado) {
         return "{\"titulo\":\"Titulo editado\",\"descripcion\":\"Descripcion editada\","
                 + "\"estado\":\"" + estado + "\","
-                + "\"usuario\":{\"id\":100},\"infraestructura\":{\"id\":1}}";
+                + "\"infraestructura\":{\"id\":1}}";
     }
 
     private String bodyMantenimiento() {
@@ -142,7 +146,31 @@ class SeguridadEndpointsTest {
                 .andExpect(status().isOk());
     }
 
+    // --- Auth público ---
+
+    @Test
+    void authRefresh_sinToken_noResponde401() throws Exception {
+        // Es un endpoint público: con un body vacío la validación responde 400
+        // antes de llamar a Supabase. Un 401 aquí indicaría que la regla
+        // permitAll de /api/auth/refresh dejó de aplicar.
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
     // --- Incidencias: propiedad + estado ---
+
+    @Test
+    void incidencia_post_sinUsuarioEnBody_devuelve201() throws Exception {
+        when(incidenciaService.guardarIncidencia(any())).thenAnswer(i -> i.getArgument(0));
+
+        mockMvc.perform(post("/api/incidencias")
+                        .with(jwtUsuario(MAIL_DUENO, "USER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyIncidencia("ABIERTA")))
+                .andExpect(status().isCreated());
+    }
 
     @Test
     void incidencia_put_duenoCambiandoTitulo_devuelve200() throws Exception {

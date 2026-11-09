@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { catchError, map, of } from 'rxjs';
 import { Rol } from '../models/usuario.model';
 import { AuthService } from '../services/auth.service';
 
@@ -18,10 +18,23 @@ export const authGuard: CanActivateFn = (_route, state) => {
     return true;
   }
 
-  const motivo = habiaToken ? 'expirada' : state.url !== '/' ? 'requerida' : null;
-  return router.createUrlTree(['/login'], {
-    queryParams: { returnUrl: state.url, ...(motivo ? { motivo } : {}) },
-  });
+  const alLogin = (motivo: string | null) =>
+    router.createUrlTree(['/login'], {
+      queryParams: { returnUrl: state.url, ...(motivo ? { motivo } : {}) },
+    });
+
+  // Access token vencido pero con refresh token: se renueva sin pedir credenciales.
+  if (auth.puedeRenovar()) {
+    return auth.refrescarToken().pipe(
+      map(() => true),
+      catchError(() => {
+        auth.logout('expirada');
+        return of(alLogin('expirada'));
+      }),
+    );
+  }
+
+  return alLogin(habiaToken ? 'expirada' : state.url !== '/' ? 'requerida' : null);
 };
 
 /** Evita que un usuario ya autenticado vuelva a la pantalla de login. */
@@ -49,3 +62,6 @@ export function rolGuard(...roles: Rol[]): CanActivateFn {
     );
   };
 }
+
+/** Atajo usado por las rutas de administración (equivale a rolGuard('ADMIN')). */
+export const adminGuard: CanActivateFn = rolGuard('ADMIN');

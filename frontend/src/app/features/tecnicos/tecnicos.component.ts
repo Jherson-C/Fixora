@@ -303,7 +303,7 @@ const CARGA_MAXIMA = 4;
               <span class="code">{{ codigo('MNT', m.id) }}</span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold text-slate-900">{{ m.descripcion }}</span>
-                <span class="block text-xs text-slate-500">{{ m.fechaInicio | date: 'dd/MM/yyyy HH:mm' }} · {{ codigo('INC', m.incidencia?.id) }}</span>
+                <span class="block text-xs text-slate-500">{{ m.fechaInicio | date: 'dd/MM/yyyy HH:mm' }} · {{ codigo('INC', m.incidencia.id) }}</span>
               </span>
               <app-estado-badge [estado]="m.estado" [pequeno]="true" />
             </a>

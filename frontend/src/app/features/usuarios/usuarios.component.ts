@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { forkJoin, of, switchMap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { forkJoin, of, switchMap, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ComentarioIncidencia } from '../../core/models/comentario-incidencia.model';
 import { Incidencia } from '../../core/models/incidencia.model';
@@ -10,6 +11,7 @@ import { ComentarioIncidenciaService } from '../../core/services/comentario-inci
 import { IncidenciaService } from '../../core/services/incidencia.service';
 import { ToastService } from '../../core/services/toast.service';
 import { UsuarioService } from '../../core/services/usuario.service';
+import { extraerMensajeError } from '../../core/util/error.util';
 import { Tono, codigo, incidenciaActiva, iniciales, tono, tonoAvatar } from '../../core/util/constantes';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -56,7 +58,7 @@ const ROLES: RolMeta[] = [
     >
       @if (auth.esAdmin()) {
         <button type="button" class="btn btn-secondary" (click)="abrirCrear()">
-          <app-icon nombre="mas" [tamano]="16" /> Nuevo perfil
+          <app-icon nombre="mas" [tamano]="16" /> Nuevo usuario
         </button>
       }
     </app-page-header>
@@ -172,7 +174,7 @@ const ROLES: RolMeta[] = [
 
     <app-modal
       [abierto]="modalAbierto()"
-      [titulo]="editando() ? 'Editar usuario' : 'Nuevo perfil de usuario'"
+      [titulo]="editando() ? 'Editar usuario' : 'Nuevo usuario'"
       [codigo]="editando() ? codigo('USR', editando()!.id) : ''"
       [subtitulo]="editando() ? 'Actualiza los datos y el nivel de acceso.' : 'Crea un perfil local y asígnale un rol.'"
       icono="usuario"
@@ -182,12 +184,11 @@ const ROLES: RolMeta[] = [
     >
       <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
         @if (!editando()) {
-          <div class="mb-5 flex items-start gap-3 rounded-xl bg-amber-50 p-3.5 text-[13px] text-slate-700 ring-1 ring-amber-200">
-            <app-icon nombre="info" [tamano]="16" class="mt-0.5 text-amber-600" />
+          <div class="mb-5 flex items-start gap-3 rounded-xl bg-indigo-50 p-3.5 text-[13px] text-slate-700 ring-1 ring-indigo-200">
+            <app-icon nombre="info" [tamano]="16" class="mt-0.5 text-indigo-600" />
             <p>
-              <strong class="text-slate-900">Esto no crea credenciales de acceso.</strong>
-              Lo recomendable es que la persona se registre desde la pantalla de acceso y luego le asignes el rol aquí.
-              Si creas el perfil manualmente, no podrá registrarse después con el mismo correo.
+              <strong class="text-slate-900">Se crea una cuenta de acceso real.</strong>
+              Comparte la contraseña temporal con la persona por un canal seguro y pídele que la cambie al ingresar.
             </p>
           </div>
         }
@@ -214,9 +215,21 @@ const ROLES: RolMeta[] = [
                 } @else if (invalido('correo')) {
                   <p class="error-text"><app-icon nombre="alerta" [tamano]="13" /> Ingresa un correo válido.</p>
                 } @else if (editando()) {
-                  <p class="hint-text">El correo vincula este perfil con su cuenta de acceso; cámbialo con cuidado.</p>
+                  <p class="hint-text">El correo está vinculado a la cuenta de acceso y no se puede cambiar.</p>
                 }
               </div>
+              @if (!editando()) {
+                <div class="sm:col-span-2">
+                  <label class="field-label" for="password">Contraseña temporal <span class="req">*</span></label>
+                  <div class="relative">
+                    <app-icon nombre="candado" [tamano]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
+                    <input id="password" type="password" class="input pl-9" formControlName="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+                  </div>
+                  @if (invalido('password')) {
+                    <p class="error-text"><app-icon nombre="alerta" [tamano]="13" /> La contraseña debe tener al menos 6 caracteres.</p>
+                  }
+                </div>
+              }
             </div>
           </section>
 
@@ -251,7 +264,7 @@ const ROLES: RolMeta[] = [
               @if (guardando()) {
                 <span class="spinner"></span>
               }
-              {{ editando() ? 'Guardar cambios' : 'Crear perfil' }}
+              {{ editando() ? 'Guardar cambios' : 'Crear cuenta' }}
             </button>
           </div>
         </footer>
@@ -300,6 +313,7 @@ export class UsuariosComponent implements OnInit {
   readonly formulario = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(150)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(150), (c: AbstractControl) => this.correoDuplicado(c)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
     rol: ['USER' as Rol, [Validators.required]],
   });
 
@@ -371,21 +385,26 @@ export class UsuariosComponent implements OnInit {
     return existe ? { duplicado: true } : null;
   }
 
-  invalido(campo: 'nombre' | 'correo'): boolean {
+  invalido(campo: 'nombre' | 'correo' | 'password'): boolean {
     const control = this.formulario.controls[campo];
     return control.invalid && (control.touched || control.dirty);
   }
 
   abrirCrear(): void {
     this.editando.set(null);
-    this.formulario.reset({ nombre: '', correo: '', rol: 'USER' });
+    this.formulario.reset({ nombre: '', correo: '', password: '', rol: 'USER' });
+    this.formulario.controls.correo.enable();
+    this.formulario.controls.password.enable();
     this.formulario.controls.rol.enable();
     this.modalAbierto.set(true);
   }
 
   abrirEditar(u: Usuario): void {
     this.editando.set(u);
-    this.formulario.reset({ nombre: u.nombre, correo: u.correo, rol: (u.rol || 'USER') as Rol });
+    this.formulario.reset({ nombre: u.nombre, correo: u.correo, password: '', rol: (u.rol || 'USER') as Rol });
+    // El correo identifica la cuenta de Supabase; la contraseña no se gestiona aquí.
+    this.formulario.controls.correo.disable();
+    this.formulario.controls.password.disable();
     // Evita que un administrador se quite a sí mismo los permisos.
     if (this.esYo(u)) {
       this.formulario.controls.rol.disable();
@@ -411,26 +430,38 @@ export class UsuariosComponent implements OnInit {
     this.guardando.set(true);
     const peticion = original
       ? this.usuarioService.actualizar(original.id!, { ...payload, id: original.id })
-      : // El backend crea los perfiles como USER; si se eligió otro rol se aplica a continuación.
-        this.usuarioService
-          .crear(payload)
-          .pipe(
-            switchMap((creado) =>
-              payload.rol && payload.rol !== 'USER'
-                ? this.usuarioService.actualizar(creado.id!, { ...creado, rol: payload.rol })
-                : of(creado),
-            ),
-          );
+      : // Alta real: crea la credencial (Supabase vía /auth/register) y luego aplica el rol.
+        // /auth/register no pasa por el errorInterceptor, por eso el aviso se muestra aquí.
+        this.usuarioService.registrar({ nombre: payload.nombre, email: payload.correo, password: v.password }).pipe(
+          catchError((err) => {
+            this.toast.error(extraerMensajeError(err));
+            return throwError(() => err);
+          }),
+          switchMap(() => this.usuarioService.listar()),
+          switchMap((usuarios) => {
+            const creado = usuarios.find((u) => u.correo?.toLowerCase() === payload.correo);
+            if (!creado?.id) {
+              return throwError(() => new Error('Cuenta creada, pero no se pudo asignar el rol. Edítala manualmente.'));
+            }
+            return payload.rol === (creado.rol ?? 'USER')
+              ? of(creado)
+              : this.usuarioService.actualizar(creado.id, { ...creado, rol: payload.rol });
+          }),
+        );
 
     peticion.subscribe({
       next: () => {
         this.guardando.set(false);
-        this.toast.success(original ? 'Usuario actualizado' : 'Perfil creado');
+        this.toast.success(original ? 'Usuario actualizado' : 'Cuenta creada');
         this.cerrarModal();
         this.cargar();
       },
-      error: () => {
+      error: (err: unknown) => {
         this.guardando.set(false);
+        // Los errores HTTP ya se notificaron; los locales no.
+        if (!(err instanceof HttpErrorResponse)) {
+          this.toast.error(err instanceof Error ? err.message : 'No se pudo crear la cuenta.');
+        }
       },
     });
   }

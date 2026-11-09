@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.ActualizarPerfilRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.LoginRequest;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RefreshTokenRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RegisterRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.AuthService;
@@ -53,6 +54,20 @@ public class AuthController {
             @Valid @RequestBody LoginRequest loginRequest) {
 
         return ResponseEntity.ok(authService.login(loginRequest));
+    }
+
+    /**
+     * Renueva el access token a partir del refresh token. Es público porque
+     * se invoca justamente cuando el access token ya expiró.
+     */
+    @Operation(summary = "Renovar el access token con el refresh token",
+            description = "Público, no requiere token: se usa cuando el access token ya expiró.")
+    @SecurityRequirements
+    @PostMapping("/refresh")
+    public ResponseEntity<Map<String, Object>> refresh(
+            @Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
+
+        return ResponseEntity.ok(authService.refreshToken(refreshTokenRequest));
     }
 
     /**

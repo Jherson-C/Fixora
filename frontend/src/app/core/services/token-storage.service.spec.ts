@@ -20,7 +20,7 @@ describe('TokenStorageService', () => {
 
   it('guarda en sessionStorage por defecto (se borra al cerrar la pestaña)', () => {
     const token = jwtDePrueba(3600);
-    servicio.guardar(token, false);
+    servicio.guardar(token, null, false);
 
     expect(sessionStorage.getItem('fixora.token')).toBe(token);
     expect(localStorage.getItem('fixora.token')).toBeNull();
@@ -29,7 +29,7 @@ describe('TokenStorageService', () => {
 
   it('usa localStorage solo con "mantener sesión iniciada"', () => {
     const token = jwtDePrueba(3600);
-    servicio.guardar(token, true);
+    servicio.guardar(token, null, true);
 
     expect(localStorage.getItem('fixora.token')).toBe(token);
     expect(sessionStorage.getItem('fixora.token')).toBeNull();

@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, of, tap } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
 import { Usuario } from '../models/usuario.model';
 import { CacheHttpService } from '../interceptors/cache.interceptor';
+import { normalizarCorreo } from '../util/correo.util';
 import { TokenStorageService } from './token-storage.service';
 
 export type MotivoSalida = 'manual' | 'expirada' | 'invalida';
@@ -19,11 +20,18 @@ export class AuthService {
   private readonly base = `${environment.apiBaseUrl}/auth`;
 
   private readonly _token = signal<string | null>(this.almacen.obtener());
-  private readonly _usuario = signal<Usuario | null>(this._token() ? this.leerUsuarioGuardado() : null);
+  private readonly _refreshToken = signal<string | null>(this.almacen.obtenerRefresh());
+  private readonly _usuario = signal<Usuario | null>(
+    this._token() || this._refreshToken() ? this.leerUsuarioGuardado() : null,
+  );
   private temporizador: ReturnType<typeof setTimeout> | null = null;
+
+  /** Evita lanzar varias renovaciones simultáneas cuando varias peticiones reciben 401. */
+  private refreshEnCurso$: Observable<AuthResponse> | null = null;
 
   readonly usuario = this._usuario.asReadonly();
   readonly token = this._token.asReadonly();
+  readonly refreshToken = this._refreshToken.asReadonly();
   readonly autenticado = computed(() => !!this._token());
   readonly rol = computed(() => this._usuario()?.rol ?? null);
   readonly esAdmin = computed(() => this.rol() === 'ADMIN');
@@ -38,12 +46,45 @@ export class AuthService {
 
   login(credenciales: LoginRequest, recordar = false): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${this.base}/login`, credenciales)
-      .pipe(tap((respuesta) => this.guardarToken(respuesta, recordar)));
+      .post<AuthResponse>(`${this.base}/login`, {
+        ...credenciales,
+        email: normalizarCorreo(credenciales.email),
+      })
+      .pipe(tap((respuesta) => this.guardarSesion(respuesta, recordar)));
   }
 
   register(datos: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.base}/register`, datos);
+    return this.http.post<AuthResponse>(`${this.base}/register`, {
+      ...datos,
+      email: normalizarCorreo(datos.email),
+    });
+  }
+
+  /**
+   * Renueva el access token con el refresh token guardado (POST /auth/refresh).
+   * Si varias peticiones fallan con 401 a la vez, comparten la misma renovación.
+   */
+  refrescarToken(): Observable<AuthResponse> {
+    const refreshToken = this._refreshToken();
+    if (!refreshToken) {
+      return throwError(() => new Error('No hay refresh token disponible'));
+    }
+
+    if (!this.refreshEnCurso$) {
+      this.refreshEnCurso$ = this.http
+        .post<AuthResponse>(`${this.base}/refresh`, { refresh_token: refreshToken })
+        .pipe(
+          tap((respuesta) => this.guardarRenovacion(respuesta)),
+          finalize(() => (this.refreshEnCurso$ = null)),
+          shareReplay(1),
+        );
+    }
+    return this.refreshEnCurso$;
+  }
+
+  /** true si la sesión se puede renovar sin volver a pedir credenciales. */
+  puedeRenovar(): boolean {
+    return !!this._refreshToken();
   }
 
   /** Obtiene el usuario local (rol incluido) asociado al token actual. */
@@ -70,14 +111,19 @@ export class AuthService {
     return this.almacen.consumirVencimiento();
   }
 
-  /** Comprueba (y limpia) un token vencido. Lo usan los guards antes de cada navegación. */
+  /**
+   * ¿Hay un access token vigente? Si venció y no hay forma de renovarlo, limpia
+   * la sesión. Con refresh token la conserva para que el guard la renueve.
+   */
   sesionVigente(): boolean {
     const token = this._token();
-    if (token && this.almacen.expirado(token)) {
-      this.limpiarSesion();
-      return false;
+    if (token && !this.almacen.expirado(token)) {
+      return true;
     }
-    return !!token;
+    if (token && !this.puedeRenovar()) {
+      this.limpiarSesion();
+    }
+    return false;
   }
 
   /**
@@ -100,26 +146,56 @@ export class AuthService {
     this.almacen.limpiar();
     this.cache.limpiar();
     this._token.set(null);
+    this._refreshToken.set(null);
     this._usuario.set(null);
   }
 
-  private guardarToken(respuesta: AuthResponse, recordar: boolean): void {
+  private guardarSesion(respuesta: AuthResponse, recordar: boolean): void {
     const token = respuesta?.access_token ?? null;
     if (token) {
-      this.almacen.guardar(token, recordar);
+      const refresh = respuesta?.refresh_token ?? null;
+      this.almacen.guardar(token, refresh, recordar);
       this._token.set(token);
+      this._refreshToken.set(refresh);
       this.programarExpiracion(token);
     }
   }
 
-  /** Cierra la sesión automáticamente cuando el JWT vence. */
+  /** Supabase rota el refresh token en cada renovación: se guardan ambos de nuevo. */
+  private guardarRenovacion(respuesta: AuthResponse): void {
+    const token = respuesta?.access_token ?? null;
+    if (token) {
+      const refresh = respuesta?.refresh_token ?? null;
+      this.almacen.renovar(token, refresh);
+      this._token.set(token);
+      if (refresh) {
+        this._refreshToken.set(refresh);
+      }
+      this.programarExpiracion(token);
+    }
+  }
+
+  /**
+   * Al vencer el JWT: si hay refresh token se renueva en segundo plano;
+   * si no (o la renovación falla) se cierra la sesión.
+   */
   private programarExpiracion(token: string): void {
     if (this.temporizador) {
       clearTimeout(this.temporizador);
+      this.temporizador = null;
     }
     const restante = this.almacen.msRestantes(token);
+    if (restante === null) {
+      return;
+    }
     // setTimeout no admite más de ~24,8 días; los JWT de Supabase duran 1 h.
-    this.temporizador = setTimeout(() => this.logout('expirada'), Math.min(restante, 2_147_000_000));
+    this.temporizador = setTimeout(() => {
+      if (this.puedeRenovar()) {
+        this.refrescarToken().subscribe({ error: () => this.logout('expirada') });
+      } else {
+        this.logout('expirada');
+      }
+    }, Math.min(restante, 2_147_000_000));
   }
 
   private guardarUsuario(usuario: Usuario): void {

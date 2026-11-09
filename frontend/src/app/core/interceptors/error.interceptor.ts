@@ -4,13 +4,15 @@ import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { extraerMensajeError } from '../util/error.util';
+import { esRutaAuthPublica } from './auth.interceptor';
 
 /** Evita varios avisos cuando fallan a la vez muchas peticiones con 401. */
 let cerrandoSesion = false;
 
 /**
  * Punto único de manejo de errores HTTP (los componentes no repiten el aviso):
- * - 401: sesión ausente/expirada → cierra sesión y vuelve al login con returnUrl.
+ * - 401: el authInterceptor ya intentó renovar el token; si llega aquí la sesión
+ *   no se pudo recuperar → cierra sesión y vuelve al login con returnUrl.
  * - 403: rol insuficiente → aviso, sin cerrar la sesión.
  * - Resto (0, 400, 404, 409, 422, 5xx): aviso con el mensaje del backend.
  * Las rutas públicas de login/registro muestran su error dentro del formulario.
@@ -21,8 +23,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const esAuthPublica = req.url.includes('/auth/login') || req.url.includes('/auth/register');
-      if (esAuthPublica) {
+      if (esRutaAuthPublica(req.url)) {
         return throwError(() => error);
       }
 

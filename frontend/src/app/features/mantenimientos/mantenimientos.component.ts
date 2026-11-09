@@ -176,17 +176,17 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
                     <td class="td max-w-[340px]" [title]="m.observaciones || ''">
                       <span class="block font-semibold text-slate-900">{{ m.descripcion }}</span>
                       <span class="mt-0.5 block truncate text-[12.5px] text-slate-500">
-                        <span class="font-mono text-[11px]">{{ codigo('INC', m.incidencia?.id) }}</span> · {{ m.incidencia?.titulo }}
+                        <span class="font-mono text-[11px]">{{ codigo('INC', m.incidencia.id) }}</span> · {{ m.incidencia.titulo }}
                       </span>
                     </td>
                     <td class="td">
                       <span class="flex items-center gap-2.5">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-bold ring-1 ring-inset" [class]="tono(tonoAvatar(m.tecnico?.nombre + m.tecnico?.apellido)).tile">
-                          {{ iniciales(m.tecnico?.nombre + ' ' + m.tecnico?.apellido) }}
+                        <span class="grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-bold ring-1 ring-inset" [class]="tono(tonoAvatar(m.tecnico.nombre + m.tecnico.apellido)).tile">
+                          {{ iniciales(m.tecnico.nombre + ' ' + m.tecnico.apellido) }}
                         </span>
                         <span class="min-w-0">
-                          <span class="block font-semibold whitespace-nowrap text-slate-900">{{ m.tecnico?.nombre }} {{ m.tecnico?.apellido }}</span>
-                          <span class="block text-[12.5px] text-slate-500">{{ m.tecnico?.especialidad }}</span>
+                          <span class="block font-semibold whitespace-nowrap text-slate-900">{{ m.tecnico.nombre }} {{ m.tecnico.apellido }}</span>
+                          <span class="block text-[12.5px] text-slate-500">{{ m.tecnico.especialidad }}</span>
                         </span>
                       </span>
                     </td>
@@ -368,19 +368,19 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
           <div>
             <dt class="eyebrow mb-1 text-slate-400">Incidencia</dt>
             <dd>
-              <a [routerLink]="['/incidencias']" [queryParams]="{ ver: m.incidencia?.id }" class="code hover:ring-indigo-400">{{ codigo('INC', m.incidencia?.id) }}</a>
-              <span class="mt-1 block text-[13px] text-slate-600">{{ m.incidencia?.titulo }}</span>
+              <a [routerLink]="['/incidencias']" [queryParams]="{ ver: m.incidencia.id }" class="code hover:ring-indigo-400">{{ codigo('INC', m.incidencia.id) }}</a>
+              <span class="mt-1 block text-[13px] text-slate-600">{{ m.incidencia.titulo }}</span>
             </dd>
           </div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Activo</dt><dd class="font-medium text-slate-900">{{ m.incidencia?.infraestructura?.nombre || '—' }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Activo</dt><dd class="font-medium text-slate-900">{{ m.incidencia.infraestructura.nombre || '—' }}</dd></div>
           <div>
             <dt class="eyebrow mb-1 text-slate-400">Técnico</dt>
             <dd class="flex items-center gap-2 font-medium text-slate-900">
-              <span class="grid size-7 place-items-center rounded-full text-[10px] font-bold ring-1 ring-inset" [class]="tono(tonoAvatar(m.tecnico?.nombre + m.tecnico?.apellido)).tile">{{ iniciales(m.tecnico?.nombre + ' ' + m.tecnico?.apellido) }}</span>
-              <span>{{ m.tecnico?.nombre }} {{ m.tecnico?.apellido }}<span class="block text-xs font-normal text-slate-500 tabular-nums">{{ m.tecnico?.telefono }}</span></span>
+              <span class="grid size-7 place-items-center rounded-full text-[10px] font-bold ring-1 ring-inset" [class]="tono(tonoAvatar(m.tecnico.nombre + m.tecnico.apellido)).tile">{{ iniciales(m.tecnico.nombre + ' ' + m.tecnico.apellido) }}</span>
+              <span>{{ m.tecnico.nombre }} {{ m.tecnico.apellido }}<span class="block text-xs font-normal text-slate-500 tabular-nums">{{ m.tecnico.telefono }}</span></span>
             </dd>
           </div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Especialidad</dt><dd class="font-medium text-slate-900">{{ m.tecnico?.especialidad }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Especialidad</dt><dd class="font-medium text-slate-900">{{ m.tecnico.especialidad }}</dd></div>
           <div><dt class="eyebrow mb-1 text-slate-400">Inicio</dt><dd class="font-medium text-slate-900 tabular-nums">{{ m.fechaInicio | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
           <div>
             <dt class="eyebrow mb-1 text-slate-400">Fin · duración</dt>

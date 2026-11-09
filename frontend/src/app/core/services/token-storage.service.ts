@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 const TOKEN_KEY = 'fixora.token';
+const REFRESH_KEY = 'fixora.refresh';
 const USER_KEY = 'fixora.usuario';
 
 /** Margen para considerar expirado un token que está a punto de vencer. */
@@ -13,11 +14,12 @@ export interface ClaimsJwt {
 }
 
 /**
- * Almacenamiento del JWT.
+ * Almacenamiento de la sesión (access token, refresh token y perfil).
  *
- * - Por defecto usa sessionStorage: el token desaparece al cerrar la pestaña.
+ * - Por defecto usa sessionStorage: la sesión desaparece al cerrar la pestaña.
  * - Solo con "Mantener sesión iniciada" se guarda en localStorage.
- * - Nunca se devuelve un token expirado: se valida el claim `exp`.
+ * - Nunca se devuelve un access token expirado: se valida el claim `exp`.
+ *   Si hay refresh token, la sesión se puede renovar en lugar de cerrarse.
  * - Todos los accesos están protegidos con try/catch (modo privado, almacenamiento bloqueado).
  *
  * Nota: cualquier almacenamiento accesible desde JS es vulnerable a XSS; Angular
@@ -25,39 +27,60 @@ export interface ClaimsJwt {
  */
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
-  /** true si al leer se descartó un token vencido (p. ej. al recargar la página). */
+  /** true si al leer se descartó una sesión vencida (p. ej. al recargar la página). */
   private descartoVencido = false;
 
-  /** Indica (una sola vez) si se descartó un token vencido. */
+  /** Indica (una sola vez) si se descartó una sesión vencida. */
   consumirVencimiento(): boolean {
     const valor = this.descartoVencido;
     this.descartoVencido = false;
     return valor;
   }
 
-  guardar(token: string, recordar: boolean): void {
+  /** Guarda una sesión nueva (login) en el almacenamiento elegido. */
+  guardar(token: string, refresh: string | null, recordar: boolean): void {
     this.limpiar();
-    this.escribir(recordar ? localStorage : sessionStorage, TOKEN_KEY, token);
+    const almacen = recordar ? localStorage : sessionStorage;
+    this.escribir(almacen, TOKEN_KEY, token);
+    if (refresh) {
+      this.escribir(almacen, REFRESH_KEY, refresh);
+    }
   }
 
-  /** Devuelve el token solo si existe y no ha expirado. */
+  /** Actualiza los tokens tras una renovación, en el mismo almacenamiento de la sesión. */
+  renovar(token: string, refresh: string | null): void {
+    const almacen = this.almacenActual();
+    this.escribir(almacen, TOKEN_KEY, token);
+    if (refresh) {
+      this.escribir(almacen, REFRESH_KEY, refresh);
+    }
+  }
+
+  /**
+   * Devuelve el access token solo si existe y no ha expirado.
+   * Un token vencido sin refresh token cierra la sesión guardada.
+   */
   obtener(): string | null {
     const token = this.leer(sessionStorage, TOKEN_KEY) ?? this.leer(localStorage, TOKEN_KEY);
     if (!token) {
       return null;
     }
     if (this.expirado(token)) {
-      this.descartoVencido = true;
-      this.limpiar();
+      if (!this.obtenerRefresh()) {
+        this.descartoVencido = true;
+        this.limpiar();
+      }
       return null;
     }
     return token;
   }
 
+  obtenerRefresh(): string | null {
+    return this.leer(sessionStorage, REFRESH_KEY) ?? this.leer(localStorage, REFRESH_KEY);
+  }
+
   guardarUsuario(json: string): void {
-    // El perfil se guarda junto al token, en el mismo almacenamiento.
-    const almacen = this.leer(localStorage, TOKEN_KEY) ? localStorage : sessionStorage;
-    this.escribir(almacen, USER_KEY, json);
+    this.escribir(this.almacenActual(), USER_KEY, json);
   }
 
   obtenerUsuario(): string | null {
@@ -68,6 +91,7 @@ export class TokenStorageService {
     for (const almacen of [sessionStorage, localStorage]) {
       try {
         almacen.removeItem(TOKEN_KEY);
+        almacen.removeItem(REFRESH_KEY);
         almacen.removeItem(USER_KEY);
       } catch {
         // Almacenamiento no disponible: nada que limpiar.
@@ -75,10 +99,10 @@ export class TokenStorageService {
     }
   }
 
-  /** Milisegundos que le quedan al token (0 si no tiene exp o ya venció). */
-  msRestantes(token: string): number {
+  /** Milisegundos que le quedan al token (null si no trae `exp`). */
+  msRestantes(token: string): number | null {
     const exp = this.claims(token)?.exp;
-    return exp ? Math.max(0, exp * 1000 - Date.now() - MARGEN_MS) : 0;
+    return exp ? Math.max(0, exp * 1000 - Date.now() - MARGEN_MS) : null;
   }
 
   expirado(token: string): boolean {
@@ -101,6 +125,11 @@ export class TokenStorageService {
     } catch {
       return null;
     }
+  }
+
+  /** La sesión vive donde esté guardado el token (localStorage solo si se pidió recordarla). */
+  private almacenActual(): Storage {
+    return this.leer(localStorage, TOKEN_KEY) || this.leer(localStorage, REFRESH_KEY) ? localStorage : sessionStorage;
   }
 
   private leer(almacen: Storage, clave: string): string | null {
