@@ -42,7 +42,7 @@ public class Incidencia {
     @Column(name = "estado", length = 50, nullable = false)
     private String estado;
 
-    @NotNull(message = "El usuario es obligatorio")
+    // Lo asigna el servidor a partir del JWT (no se valida en el body).
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false, foreignKey = @ForeignKey(name = "fk_incidencia_usuario"))
     private Usuario usuario;

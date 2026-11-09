@@ -1,5 +1,7 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.ComentarioIncidencia;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.ComentarioIncidenciaService;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.UsuarioActualService;
@@ -13,6 +15,7 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 
+@Tag(name = "Comentarios", description = "Comentarios del equipo sobre una incidencia")
 @RestController
 @RequestMapping("/api/comentarios-incidencia")
 public class ComentarioIncidenciaController {
@@ -27,24 +30,29 @@ public class ComentarioIncidenciaController {
         this.usuarioActualService = usuarioActualService;
     }
 
+    @Operation(summary = "Listar comentarios", description = "Requiere un JWT válido.")
     @GetMapping
     public ResponseEntity<List<ComentarioIncidencia>> listarComentarios() {
         return ResponseEntity.ok(comentarioService.listarComentarios());
     }
 
+    @Operation(summary = "Obtener un comentario por ID", description = "Requiere un JWT válido.")
     @GetMapping("/{id}")
     public ResponseEntity<ComentarioIncidencia> buscarComentarioPorId(@PathVariable Long id) {
         return ResponseEntity.ok(comentarioService.buscarComentarioPorId(id));
     }
 
+    @Operation(summary = "Comentar una incidencia (autor y fecha los asigna el servidor)", description = "Requiere un JWT válido.")
     @PostMapping
     public ResponseEntity<ComentarioIncidencia> guardarComentario(
             @Valid @RequestBody ComentarioIncidencia comentario,
             @AuthenticationPrincipal Jwt jwt) {
         comentario.setAutor(usuarioActualService.desdeJwt(jwt));
+        comentario.setFechaCreacion(java.time.LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.CREATED).body(comentarioService.guardarComentario(comentario));
     }
 
+    @Operation(summary = "Editar un comentario (autor o ADMIN)", description = "Requiere un JWT válido.")
     @PutMapping("/{id}")
     public ResponseEntity<ComentarioIncidencia> actualizarComentario(
             @PathVariable Long id,
@@ -56,6 +64,7 @@ public class ComentarioIncidenciaController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Eliminar un comentario", description = "Requiere rol ADMIN.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarComentario(@PathVariable Long id) {
         comentarioService.eliminarComentario(id);

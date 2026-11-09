@@ -17,9 +17,14 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("FIXORA - API de Gestion de Incidencias y Mantenimiento")
                         .version("1.0.0")
-                        .description("API REST con autenticacion JWT (Supabase). "
-                                + "Use el endpoint /api/auth/login para obtener un token "
-                                + "y el boton Authorize de Swagger para probar los endpoints protegidos."))
+                        .description("API REST con autenticacion JWT (Supabase).\n\n"
+                                + "1. Llame a POST /api/auth/login para obtener un access_token.\n"
+                                + "2. Pulse Authorize e ingrese el token (sin el prefijo Bearer).\n\n"
+                                + "Errores con cuerpo JSON { timestamp, status, error, message | details }: "
+                                + "400 validacion, 401 token ausente/invalido/expirado, 403 rol insuficiente, "
+                                + "404 no encontrado, 409 conflicto (duplicado o registro en uso), "
+                                + "422 regla de negocio.\n\n"
+                                + "Roles: USER (reporta), TECNICO (gestiona estados y mantenimientos), ADMIN (control total)."))
                 .components(new Components().addSecuritySchemes("bearerAuth",
                         new SecurityScheme()
                                 .name("bearerAuth")

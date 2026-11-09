@@ -46,8 +46,8 @@ function Find-Jdk25 {
     # 3) El java del PATH (si es 25)
     $javaCmd = Get-Command java -ErrorAction SilentlyContinue
     if ($javaCmd) {
-        $home = Split-Path (Split-Path $javaCmd.Source -Parent) -Parent
-        if (Test-Jdk25 $home) { return $home }
+        $jdkHome = Split-Path (Split-Path $javaCmd.Source -Parent) -Parent
+        if (Test-Jdk25 $jdkHome) { return $jdkHome }
     }
 
     return $null

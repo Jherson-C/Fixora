@@ -1,35 +1,24 @@
 import { Component, computed, input } from '@angular/core';
+import { metaEstado, tono } from '../../../core/util/constantes';
 
+/** Pastilla de estado. Colores y etiquetas vienen del catálogo central. */
 @Component({
   selector: 'app-estado-badge',
-  template: `<span class="badge rounded-pill" [class]="clase()">{{ etiqueta() }}</span>`,
+  template: `
+    <span
+      class="badge"
+      [class]="clases().badge"
+      [class.badge-sm]="pequeno()"
+      [title]="meta().descripcion ?? ''"
+    >
+      <span class="size-1.5 rounded-full" [class]="clases().dot"></span>{{ meta().etiqueta }}
+    </span>
+  `,
 })
 export class EstadoBadgeComponent {
-  readonly estado = input<string>('');
+  readonly estado = input<string | null | undefined>('');
+  readonly pequeno = input(false);
 
-  readonly etiqueta = computed(() => {
-    const valor = (this.estado() || '').replaceAll('_', ' ').trim();
-    return valor || '—';
-  });
-
-  readonly clase = computed(() => {
-    const estado = (this.estado() || '').toUpperCase();
-
-    if (['RESUELTA', 'RESUELTO', 'COMPLETADO', 'ACTIVO'].includes(estado)) {
-      return 'text-bg-success';
-    }
-    if (['EN_PROGRESO', 'EN_EJECUCION', 'MANTENIMIENTO'].includes(estado)) {
-      return 'text-bg-info';
-    }
-    if (['PENDIENTE', 'PROGRAMADO'].includes(estado)) {
-      return 'text-bg-warning';
-    }
-    if (['ABIERTA', 'ABIERTO', 'CRITICO', 'CANCELADO', 'INACTIVO'].includes(estado)) {
-      return 'text-bg-danger';
-    }
-    if (['CERRADA', 'CERRADO'].includes(estado)) {
-      return 'text-bg-secondary';
-    }
-    return 'text-bg-secondary';
-  });
+  readonly meta = computed(() => metaEstado(this.estado()));
+  readonly clases = computed(() => tono(this.meta().tono));
 }

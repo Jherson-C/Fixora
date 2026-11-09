@@ -1,33 +1,39 @@
-import { Component, input, output } from '@angular/core';
+import { Component, HostListener, input, output } from '@angular/core';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-confirm-dialog',
+  imports: [IconComponent],
   template: `
     @if (abierto()) {
-      <div class="modal-backdrop fade show"></div>
-      <div class="modal fade show d-block" tabindex="-1" (click)="onBackdrop($event)">
-        <div class="modal-dialog modal-dialog-centered">
-          <div class="modal-content">
-            <div class="modal-header border-0 pb-0">
-              <h5 class="modal-title">{{ titulo() }}</h5>
-              <button
-                type="button"
-                class="btn-close"
-                aria-label="Cerrar"
-                (click)="cancelar.emit()"
-              ></button>
+      <div
+        class="fixed inset-0 z-50 flex animate-fade-in items-start justify-center bg-navy-950/50 px-4 pt-[14vh] backdrop-blur-[3px]"
+        (click)="onBackdrop($event)"
+      >
+        <div class="w-full max-w-md animate-pop overflow-hidden rounded-2xl bg-superficie shadow-2xl" role="alertdialog" aria-modal="true">
+          <div class="h-1 bg-gradient-to-r from-red-600 to-red-400"></div>
+          <div class="flex gap-4 p-6">
+            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+              <app-icon nombre="triangulo" [tamano]="21" />
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold text-slate-900">{{ titulo() }}</h2>
+              <p class="mt-1 text-[13.5px] text-slate-600">{{ mensaje() }}</p>
+              @if (detalle()) {
+                <p class="mt-2 text-[12.5px] text-slate-500">{{ detalle() }}</p>
+              }
             </div>
-            <div class="modal-body pt-2">
-              <p class="mb-0">{{ mensaje() }}</p>
-            </div>
-            <div class="modal-footer border-0 pt-0">
-              <button type="button" class="btn btn-light" (click)="cancelar.emit()">
-                Cancelar
-              </button>
-              <button type="button" class="btn btn-danger" (click)="confirmar.emit()">
-                {{ textoConfirmar() }}
-              </button>
-            </div>
+          </div>
+          <div class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+            <button type="button" class="btn btn-secondary" (click)="cancelar.emit()">Cancelar</button>
+            <button type="button" class="btn btn-danger" [disabled]="procesando()" (click)="confirmar.emit()">
+              @if (procesando()) {
+                <span class="spinner"></span>
+              } @else {
+                <app-icon nombre="eliminar" [tamano]="16" />
+              }
+              {{ textoConfirmar() }}
+            </button>
           </div>
         </div>
       </div>
@@ -36,11 +42,20 @@ import { Component, input, output } from '@angular/core';
 })
 export class ConfirmDialogComponent {
   readonly abierto = input(false);
+  readonly procesando = input(false);
   readonly titulo = input('Confirmar eliminación');
   readonly mensaje = input('¿Estás seguro de que deseas eliminar este registro?');
+  readonly detalle = input('Esta acción no se puede deshacer.');
   readonly textoConfirmar = input('Eliminar');
   readonly confirmar = output<void>();
   readonly cancelar = output<void>();
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.abierto()) {
+      this.cancelar.emit();
+    }
+  }
 
   onBackdrop(evento: MouseEvent): void {
     if (evento.target === evento.currentTarget) {

@@ -1,288 +1,340 @@
-/* ===== FIXORA · Estilos globales ===== */
+/* =====================================================================
+   FIXORA · Tailwind CSS v4 — Identidad "Núcleo operativo"
+   Indigo/violeta del cubo + verde del núcleo sobre navy profundo.
 
-:root {
-  --fixora-navy: #0b1220;
-  --fixora-navy-soft: #111c31;
-  --fixora-azul: #2563eb;
-  --fixora-verde: #22c55e;
-  --fixora-ambar: #f59e0b;
-  --fixora-rojo: #ef4444;
-  --fixora-fondo: #f4f6fb;
-  --fixora-borde: #e5e9f2;
-}
+   Modo oscuro: la clase `dark` en <html> redefine los tokens de color
+   (superficies, escala slate y tintes de estado). Las plantillas no
+   necesitan variantes `dark:`; el sidebar y el panel del login usan
+   `.tema-fijo` para conservar su paleta oscura en ambos modos.
+   ===================================================================== */
+@import "tailwindcss";
 
-body {
-  background: var(--fixora-fondo);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  color: #1e293b;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------- Layout general ---------- */
-.fixora-layout {
-  display: flex;
-  min-height: 100dvh;
-}
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-.fixora-sidebar-wrap {
-  flex: 0 0 260px;
-  width: 260px;
-  background: linear-gradient(180deg, var(--fixora-navy) 0%, #0e1a2f 100%);
-}
+  /* Navy de marca */
+  --color-navy-950: #060b16;
+  --color-navy-900: #0b1220;
+  --color-navy-800: #111a2e;
+  --color-navy-700: #1a2540;
 
-.fixora-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  color: #cbd5e1;
-  overflow-y: auto;
-}
+  /* Superficies semánticas (cambian en modo oscuro) */
+  --color-superficie: #ffffff;
+  --color-fondo: #eef1f8;
 
-.fixora-brand {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
+  /* Marca fija (no se invierte): botones y estados activos */
+  --color-marca: #4f46e5;
+  --color-marca-oscuro: #4338ca;
+  --color-nucleo: #22c55e;
 
-.fixora-brand-logo {
-  color: #34d399;
-  font-size: 1.4rem;
-  line-height: 1;
-}
+  --animate-fade-in: fade-in 0.15s ease-out;
+  --animate-pop: pop 0.18s ease-out;
+  --animate-slide-in: slide-in 0.22s ease-out;
+  --animate-toast: toast-in 0.2s ease-out;
+  --animate-aparecer: aparecer 0.35s ease-out both;
 
-.fixora-brand-logo--lg {
-  font-size: 2rem;
-}
-
-.fixora-nav-seccion {
-  display: block;
-  text-transform: uppercase;
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
-  color: #64748b;
-  margin: 0.75rem 0 0.35rem;
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
-.fixora-nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.65rem;
-  color: #94a3b8;
-  font-size: 0.92rem;
-  text-decoration: none;
-  transition: background 0.15s ease, color 0.15s ease;
+/* ---------------------------------------------------------------------
+   Modo oscuro: redefinición de tokens
+   --------------------------------------------------------------------- */
+html.dark {
+  color-scheme: dark;
+  --color-superficie: #0f172a;
+  --color-fondo: #070c18;
+
+  /* Escala slate invertida: fondos oscuros, textos claros */
+  --color-slate-50: #0b1324;
+  --color-slate-100: #131d33;
+  --color-slate-200: #1f2a44;
+  --color-slate-300: #2e3b5a;
+  --color-slate-400: #7b89a6;
+  --color-slate-500: #94a3bd;
+  --color-slate-600: #b3bfd2;
+  --color-slate-700: #cdd5e3;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #f8fafc;
+
+  /* Tintes de estado: fondos translúcidos y textos más claros */
+  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 14%, transparent);
+  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 22%, transparent);
+  --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 36%, transparent);
+  --color-indigo-600: var(--color-indigo-400);
+  --color-indigo-700: var(--color-indigo-300);
+
+  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 14%, transparent);
+  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, transparent);
+  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 36%, transparent);
+  --color-violet-600: var(--color-violet-400);
+  --color-violet-700: var(--color-violet-300);
+
+  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 13%, transparent);
+  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 20%, transparent);
+  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 34%, transparent);
+  --color-emerald-600: var(--color-emerald-400);
+  --color-emerald-700: var(--color-emerald-300);
+
+  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 13%, transparent);
+  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 20%, transparent);
+  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 34%, transparent);
+  --color-amber-600: var(--color-amber-400);
+  --color-amber-700: var(--color-amber-300);
+  --color-amber-800: var(--color-amber-300);
+
+  --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, transparent);
+  --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, transparent);
+  --color-red-200: color-mix(in oklab, var(--color-red-500) 36%, transparent);
+  --color-red-600: var(--color-red-400);
+  --color-red-700: var(--color-red-300);
+
+  --color-cyan-50: color-mix(in oklab, var(--color-cyan-500) 13%, transparent);
+  --color-cyan-100: color-mix(in oklab, var(--color-cyan-500) 20%, transparent);
+  --color-cyan-200: color-mix(in oklab, var(--color-cyan-500) 34%, transparent);
+  --color-cyan-600: var(--color-cyan-400);
+  --color-cyan-700: var(--color-cyan-300);
 }
 
-.fixora-nav-link:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+/* Zonas siempre oscuras (sidebar, panel de marca): conservan la escala original */
+.tema-fijo {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
 }
 
-.fixora-nav-link.active {
-  background: rgba(37, 99, 235, 0.22);
-  color: #93c5fd;
-  font-weight: 600;
-}
-
-.fixora-contenido {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.fixora-main {
-  background: var(--fixora-fondo);
-}
-
-.fixora-topbar {
-  background: #fff;
-  border-bottom: 1px solid var(--fixora-borde);
-  position: sticky;
-  top: 0;
-  z-index: 1020;
-}
-
-.fixora-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.fixora-live {
-  gap: 0.4rem;
-  align-items: center;
-  color: #16a34a;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.fixora-live-punto {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-}
-
-.fixora-sidebar-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  z-index: 1030;
-}
-
-/* ---------- Tarjetas KPI ---------- */
-.fixora-kpi {
-  border-left: 4px solid var(--fixora-azul);
-}
-
-.fixora-kpi.acento-verde {
-  border-left-color: var(--fixora-verde);
-}
-.fixora-kpi.acento-ambar {
-  border-left-color: var(--fixora-ambar);
-}
-.fixora-kpi.acento-rojo {
-  border-left-color: var(--fixora-rojo);
-}
-.fixora-kpi.acento-violeta {
-  border-left-color: #7c3aed;
-}
-
-.fixora-kpi-icono {
-  font-size: 1.7rem;
-  opacity: 0.9;
-}
-
-/* ---------- Tablas ---------- */
-.fixora-tabla thead th {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
-  background: #fafbfe;
-  border-bottom: 1px solid var(--fixora-borde);
-  white-space: nowrap;
-}
-
-.fixora-tabla tbody tr:hover {
-  background: #f8fafc;
-}
-
-/* ---------- Gráfico de barras ---------- */
-.fixora-barras {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  height: 220px;
-  padding-top: 1.5rem;
-}
-
-.fixora-barra-col {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-}
-
-.fixora-barra {
-  width: 100%;
-  max-width: 56px;
-  min-height: 12px;
-  background: linear-gradient(180deg, #60a5fa, #2563eb);
-  border-radius: 0.45rem 0.45rem 0 0;
-  position: relative;
-  transition: height 0.3s ease;
-}
-
-.fixora-barra span {
-  position: absolute;
-  top: -1.35rem;
-  width: 100%;
-  text-align: center;
-  font-size: 0.75rem;
-  color: #475569;
-  font-weight: 600;
-}
-
-/* ---------- Login ---------- */
-.fixora-login {
-  display: flex;
-  min-height: 100dvh;
-}
-
-.fixora-login-marca {
-  flex: 1 1 55%;
-  padding: 3rem;
-  color: #fff;
-  background: radial-gradient(circle at 20% 15%, #16233d 0%, #0b1220 55%, #070d18 100%);
-  position: relative;
-  overflow: hidden;
-}
-
-.fixora-login-marca::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  pointer-events: none;
-}
-
-.fixora-login-form {
-  flex: 1 1 45%;
-  background: #fff;
-  padding: 2.5rem;
-}
-
-.fixora-pill {
-  background: rgba(52, 211, 153, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  font-weight: 500;
-}
-
-.fixora-metrica {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 0.8rem;
-  padding: 0.85rem;
-  color: #fff;
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 991.98px) {
-  .fixora-sidebar-wrap {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 1040;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
+@layer base {
+  html {
+    @apply bg-fondo text-slate-900 antialiased;
   }
 
-  .fixora-sidebar-wrap.abierto {
-    transform: translateX(0);
+  body {
+    @apply font-sans text-sm;
+    font-feature-settings: "cv11", "ss01";
   }
 
-  .fixora-login {
-    flex-direction: column;
+  /* El preflight de v4 deja cursor: default en botones */
+  button:not(:disabled),
+  [role="button"],
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
   }
 
-  .fixora-login-form {
-    flex: 1 1 auto;
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-500;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.25);
+  }
+
+  /* Barras de desplazamiento discretas */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-300) transparent;
+  }
+}
+
+@layer components {
+  /* ---------- Fondo de la aplicación ----------
+     En lugar de áreas planas: resplandores de marca + retícula de puntos. */
+  .fondo-app {
+    background-color: var(--color-fondo);
+    background-image:
+      radial-gradient(900px 420px at 85% -8%, rgb(99 102 241 / 0.13), transparent 65%),
+      radial-gradient(700px 360px at -5% 10%, rgb(139 92 246 / 0.09), transparent 60%),
+      radial-gradient(600px 300px at 50% 110%, rgb(34 197 94 / 0.05), transparent 60%),
+      radial-gradient(circle at 1px 1px, rgb(15 23 42 / 0.07) 1px, transparent 0);
+    background-size: auto, auto, auto, 22px 22px;
+    background-attachment: fixed;
+  }
+  .dark .fondo-app {
+    background-image:
+      radial-gradient(900px 420px at 85% -8%, rgb(99 102 241 / 0.22), transparent 65%),
+      radial-gradient(700px 360px at -5% 10%, rgb(139 92 246 / 0.14), transparent 60%),
+      radial-gradient(600px 300px at 50% 110%, rgb(34 197 94 / 0.06), transparent 60%),
+      radial-gradient(circle at 1px 1px, rgb(148 163 184 / 0.07) 1px, transparent 0);
+  }
+
+  /* Retícula decorativa para cabeceras y paneles */
+  .reticula {
+    background-image:
+      linear-gradient(rgb(99 102 241 / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(99 102 241 / 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent);
+  }
+
+  /* ---------- Botones ---------- */
+  .btn {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold whitespace-nowrap ring-1 ring-inset transition-all disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply text-white ring-black/5;
+    background-image: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 6px 16px -6px rgb(79 70 229 / 0.6);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #5b5ef0 0%, #4338ca 100%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 10px 22px -8px rgb(79 70 229 / 0.7);
+  }
+  .btn-secondary {
+    @apply bg-superficie text-slate-700 shadow-xs ring-slate-300 hover:bg-slate-50 hover:text-slate-900;
+  }
+  .btn-ghost {
+    @apply text-slate-600 ring-transparent hover:bg-slate-100 hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white shadow-sm ring-red-600 hover:bg-red-700 hover:ring-red-700;
+  }
+  .dark .btn-danger {
+    background-color: #dc2626;
+    --tw-ring-color: #dc2626;
+  }
+  .btn-sm {
+    @apply h-8 px-2.5 text-xs;
+  }
+  .btn-icon {
+    @apply inline-grid size-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-icon-danger {
+    @apply hover:bg-red-50 hover:text-red-600;
+  }
+  .spinner {
+    @apply inline-block size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent;
+  }
+
+  /* ---------- Superficies ---------- */
+  .card {
+    @apply min-w-0 rounded-2xl bg-superficie ring-1 ring-slate-200/80;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.18);
+  }
+  .dark .card {
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -24px rgb(0 0 0 / 0.8);
+  }
+
+  /* ---------- Formularios ---------- */
+  .field-label {
+    @apply mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-slate-700;
+  }
+  .req {
+    @apply text-red-500;
+  }
+  .input {
+    @apply block h-10 w-full rounded-lg bg-superficie px-3 text-sm text-slate-900 shadow-xs ring-1 ring-slate-300 outline-none ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+  }
+  textarea.input {
+    @apply h-auto resize-y py-2.5 leading-relaxed;
+  }
+  select.input {
+    @apply cursor-pointer appearance-none pr-9;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+    background-position: right 0.65rem center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+  }
+  .input.ng-touched.ng-invalid {
+    @apply ring-red-400 focus:ring-red-500;
+  }
+  .error-text {
+    @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600;
+  }
+  .hint-text {
+    @apply mt-1.5 text-xs text-slate-500;
+  }
+  .section-title {
+    @apply mb-3 flex items-center gap-2 text-[11px] font-bold tracking-widest text-slate-500 uppercase;
+  }
+
+  /* ---------- Etiquetas ---------- */
+  .badge {
+    @apply inline-flex h-6 items-center gap-1.5 rounded-full px-2 text-xs font-semibold whitespace-nowrap ring-1 ring-inset;
+  }
+  .badge-sm {
+    @apply h-5 px-1.5 text-[11px];
+  }
+  .code {
+    @apply inline-flex h-6 items-center rounded-md bg-indigo-50 px-2 font-mono text-[11.5px] font-semibold whitespace-nowrap text-indigo-700 ring-1 ring-indigo-100 ring-inset;
+  }
+  .eyebrow {
+    @apply text-[11px] font-bold tracking-widest uppercase;
+  }
+
+  /* ---------- Tablas ---------- */
+  .th {
+    @apply border-b border-slate-200 bg-slate-50/80 px-4 py-3 text-left text-[11px] font-bold tracking-wider whitespace-nowrap text-slate-500 uppercase first:pl-5 last:pr-5;
+  }
+  .td {
+    @apply border-b border-slate-100 px-4 py-3.5 align-middle text-slate-600 transition-[padding] first:pl-5 last:pr-5;
+  }
+  tbody tr:hover > .td {
+    @apply bg-indigo-50/40;
+  }
+
+  /* ---------- Pestañas ---------- */
+  .tabs {
+    @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200 ring-inset;
+  }
+  .tab {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap text-slate-500 transition-colors hover:text-slate-900;
+  }
+  .tab[aria-selected="true"] {
+    @apply bg-superficie text-slate-900 shadow-sm ring-1 ring-slate-200;
+  }
+  .tab-count {
+    @apply min-w-5 rounded-full bg-slate-200 px-1.5 text-center text-[11px] font-bold text-slate-600 tabular-nums;
+  }
+  .tab[aria-selected="true"] .tab-count {
+    @apply bg-indigo-100 text-indigo-700;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Densidad compacta (Configuración → Apariencia)
+   --------------------------------------------------------------------- */
+.densidad-compacta .td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.densidad-compacta .th {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 }

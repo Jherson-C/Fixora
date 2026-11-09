@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -36,9 +38,11 @@ public class MaterialUsado {
 
     @NotNull(message = "La cantidad es obligatoria")
     @Min(value = 1, message = "La cantidad mínima debe ser 1")
+    @Max(value = 100000, message = "La cantidad no puede superar 100000")
     @Column(name = "cantidad", nullable = false)
     private Integer cantidad;
 
+    @DecimalMin(value = "0.0", message = "El costo unitario no puede ser negativo")
     @Column(name = "costo_unitario", precision = 10, scale = 2)
     private BigDecimal costoUnitario;
 

@@ -4,7 +4,11 @@ import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Infraestructura;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.CategoriaInfraestructura;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.InfraestructuraRepository;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.CategoriaInfraestructuraRepository;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ReglaNegocioException;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceConflictException;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.IncidenciaRepository;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.util.Estados;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,11 +18,14 @@ public class InfraestructuraService {
 
     private final InfraestructuraRepository infraestructuraRepository;
     private final CategoriaInfraestructuraRepository categoriaRepository;
+    private final IncidenciaRepository incidenciaRepository;
 
-    public InfraestructuraService(InfraestructuraRepository infraestructuraRepository, 
-                                  CategoriaInfraestructuraRepository categoriaRepository) {
+    public InfraestructuraService(InfraestructuraRepository infraestructuraRepository,
+                                  CategoriaInfraestructuraRepository categoriaRepository,
+                                  IncidenciaRepository incidenciaRepository) {
         this.infraestructuraRepository = infraestructuraRepository;
         this.categoriaRepository = categoriaRepository;
+        this.incidenciaRepository = incidenciaRepository;
     }
 
     public List<Infraestructura> listarInfraestructuras() {
@@ -42,8 +49,15 @@ public class InfraestructuraService {
         CategoriaInfraestructura categoriaReal = categoriaRepository.findById(categoriaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada con ID: " + categoriaId));
 
+        // Regla: solo las categorías activas admiten activos nuevos.
+        if (!Boolean.TRUE.equals(categoriaReal.getEstadoActivo())) {
+            throw new ReglaNegocioException("La categoría '" + categoriaReal.getNombre()
+                    + "' está inactiva; no admite activos nuevos.");
+        }
+
         // Asignamos la categoría completa y limpia
         infraestructura.setCategoria(categoriaReal);
+        infraestructura.setEstado(Estados.validar(infraestructura.getEstado(), Estados.INFRAESTRUCTURA, "infraestructura"));
 
         return infraestructuraRepository.save(infraestructura);
     }
@@ -55,7 +69,11 @@ public class InfraestructuraService {
         infraestructuraExistente.setNombre(infraestructura.getNombre());
         infraestructuraExistente.setUbicacion(infraestructura.getUbicacion());
         infraestructuraExistente.setDescripcion(infraestructura.getDescripcion());
-        infraestructuraExistente.setEstado(infraestructura.getEstado());
+        String nuevoEstado = Estados.normalizar(infraestructura.getEstado());
+        if (!nuevoEstado.equals(Estados.normalizar(infraestructuraExistente.getEstado()))) {
+            nuevoEstado = Estados.validar(nuevoEstado, Estados.INFRAESTRUCTURA, "infraestructura");
+        }
+        infraestructuraExistente.setEstado(nuevoEstado);
 
         // Actualizamos la categoría de forma segura también si viene en el JSON
         if (infraestructura.getCategoria() != null && infraestructura.getCategoria().getId() != null) {
@@ -71,6 +89,12 @@ public class InfraestructuraService {
     public void eliminarInfraestructura(Long id) {
         if (!infraestructuraRepository.existsById(id)) {
             throw new ResourceNotFoundException("Infraestructura no encontrada con ID: " + id);
+        }
+        // Regla: no se elimina un activo con incidencias abiertas (se perderían en cascada).
+        long abiertas = incidenciaRepository.countByInfraestructuraIdAndEstadoNotIn(id, Estados.INCIDENCIA_CERRADOS);
+        if (abiertas > 0) {
+            throw new ResourceConflictException("El activo tiene " + abiertas
+                    + " incidencia(s) abierta(s). Resuélvelas antes de eliminarlo.");
         }
         infraestructuraRepository.deleteById(id);
     }

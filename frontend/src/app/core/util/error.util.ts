@@ -41,7 +41,9 @@ export function extraerMensajeError(error: unknown): string {
       case 404:
         return 'El recurso solicitado no existe.';
       case 409:
-        return 'Ya existe un registro con esos datos.';
+        return 'La operación entra en conflicto con datos existentes.';
+      case 422:
+        return 'La operación no cumple una regla de negocio.';
       case 500:
         return 'Ocurrió un error inesperado en el servidor.';
       default:

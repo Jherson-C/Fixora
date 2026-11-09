@@ -1,69 +1,106 @@
 import { Component, computed, inject, output } from '@angular/core';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map, startWith } from 'rxjs/operators';
 import { AuthService } from '../../../core/services/auth.service';
+import { TemaService } from '../../../core/services/tema.service';
+import { iniciales } from '../../../core/util/constantes';
+import { IconComponent } from '../icon/icon.component';
+
+interface Miga {
+  seccion: string;
+  titulo: string;
+  enIncidencias: boolean;
+}
 
 @Component({
   selector: 'app-topbar',
+  imports: [RouterLink, IconComponent],
   template: `
-    <header
-      class="fixora-topbar d-flex align-items-center justify-content-between px-3 px-md-4 py-2"
-    >
-      <div class="d-flex align-items-center gap-3">
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-200/70 bg-superficie/75 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 lg:px-8">
+      <button type="button" class="btn-icon lg:hidden" aria-label="Abrir menú" (click)="toggleMenu.emit()">
+        <app-icon nombre="menu" />
+      </button>
+
+      <nav class="flex min-w-0 items-center gap-2 text-[13px] text-slate-500" aria-label="Ruta de navegación">
+        <a routerLink="/dashboard" class="hidden items-center gap-1.5 hover:text-slate-900 sm:flex">
+          <app-icon nombre="dashboard" [tamano]="14" />
+          Centro de Mando
+        </a>
+        <app-icon nombre="derecha" [tamano]="14" class="hidden text-slate-300 sm:inline-flex" />
+        @if (miga().seccion) {
+          <span class="hidden md:inline">{{ miga().seccion }}</span>
+          <app-icon nombre="derecha" [tamano]="14" class="hidden text-slate-300 md:inline-flex" />
+        }
+        <strong class="truncate font-semibold text-slate-900">{{ miga().titulo }}</strong>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-3">
+        <span class="hidden h-8 items-center gap-2 rounded-full bg-superficie px-3 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 xl:inline-flex">
+          <span class="size-1.5 rounded-full bg-emerald-500"></span>
+          {{ hoy }}
+        </span>
         <button
           type="button"
-          class="btn btn-sm btn-light d-lg-none"
-          aria-label="Abrir menú"
-          (click)="toggleMenu.emit()"
+          class="btn-icon size-9 rounded-xl ring-1 ring-slate-200"
+          [title]="tema.oscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          [attr.aria-label]="tema.oscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          (click)="tema.alternar()"
         >
-          ☰
+          <app-icon [nombre]="tema.oscuro() ? 'sol' : 'luna'" [tamano]="17" />
         </button>
-        <div>
-          <div class="fw-semibold">Centro de Mando Operativo</div>
-          <small class="text-muted">Supervisión de infraestructura, incidencias y mantenimiento</small>
-        </div>
-      </div>
-
-      <div class="d-flex align-items-center gap-3">
-        <span class="fixora-live d-none d-sm-inline-flex">
-          <span class="fixora-live-punto"></span> En vivo
-        </span>
-
-        <div class="d-flex align-items-center gap-2">
-          <span class="fixora-avatar">{{ iniciales() }}</span>
-          <div class="d-none d-md-block lh-1">
-            <div class="small fw-semibold">{{ nombre() }}</div>
-            <small class="text-muted">{{ auth.rol() || 'USER' }}</small>
-          </div>
-          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="salir()">
-            Salir
-          </button>
-        </div>
+        @if (!miga().enIncidencias) {
+          <a routerLink="/incidencias" [queryParams]="{ nueva: 1 }" class="btn btn-primary">
+            <app-icon nombre="mas" [tamano]="16" />
+            <span class="hidden sm:inline">Reportar incidencia</span>
+          </a>
+        }
+        <a
+          routerLink="/configuracion"
+          [queryParams]="{ tab: 'perfil' }"
+          class="hidden size-9 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white ring-2 ring-superficie md:grid"
+          [title]="'Mi perfil · ' + (auth.usuario()?.nombre || '')"
+        >{{ inicialesUsuario() }}</a>
       </div>
     </header>
   `,
 })
 export class TopbarComponent {
-  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly tema = inject(TemaService);
+  readonly inicialesUsuario = computed(() => iniciales(this.auth.usuario()?.nombre || 'Usuario'));
+  private readonly route = inject(ActivatedRoute);
 
   readonly toggleMenu = output<void>();
 
-  readonly nombre = computed(() => this.auth.usuario()?.nombre || 'Usuario');
-
-  readonly iniciales = computed(() => {
-    const nombre = this.nombre().trim();
-    const partes = nombre.split(/\s+/).filter(Boolean);
-    if (!partes.length) {
-      return 'U';
-    }
-    if (partes.length === 1) {
-      return partes[0].slice(0, 2).toUpperCase();
-    }
-    return (partes[0][0] + partes[1][0]).toUpperCase();
+  readonly hoy = new Date().toLocaleDateString('es', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
   });
 
-  salir(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+  private readonly navegacion = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.leerMiga()),
+      startWith(this.leerMiga()),
+    ),
+    { initialValue: { seccion: '', titulo: '', enIncidencias: false } as Miga },
+  );
+
+  readonly miga = computed(() => this.navegacion());
+
+  private leerMiga(): Miga {
+    let actual = this.route.snapshot;
+    while (actual.firstChild) {
+      actual = actual.firstChild;
+    }
+    return {
+      seccion: (actual.data['seccion'] as string) ?? '',
+      titulo: (actual.data['titulo'] as string) ?? 'Dashboard',
+      enIncidencias: this.router.url.startsWith('/incidencias'),
+    };
   }
 }

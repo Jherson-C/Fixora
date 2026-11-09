@@ -29,6 +29,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -104,7 +106,7 @@ class SeguridadEndpointsTest {
 
     private String bodyMantenimiento() {
         return "{\"descripcion\":\"Mantenimiento de prueba\","
-                + "\"fechaInicio\":\"2026-10-09T10:00:00\",\"estado\":\"PLANIFICADO\","
+                + "\"fechaInicio\":\"2026-10-09T10:00:00\",\"estado\":\"PROGRAMADO\","
                 + "\"incidencia\":{\"id\":1},\"tecnico\":{\"id\":1}}";
     }
 
@@ -272,5 +274,77 @@ class SeguridadEndpointsTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(bodyTecnico()))
                 .andExpect(status().isCreated());
+    }
+
+    // --- Paginación + respuestas de error de autenticación ---
+
+    @Test
+    void incidenciasPaginadas_sinToken_devuelve401ConMensajeJson() throws Exception {
+        mockMvc.perform(get("/api/incidencias/paginado"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Authorization")));
+    }
+
+    @Test
+    void incidenciasPaginadas_conToken_devuelvePaginaConMetadatos() throws Exception {
+        when(incidenciaService.buscarPaginado(any(), any())).thenAnswer(i -> {
+            org.springframework.data.domain.Pageable pageable = i.getArgument(1);
+            return new org.springframework.data.domain.PageImpl<>(List.of(incidenciaExistente()), pageable, 25);
+        });
+
+        mockMvc.perform(get("/api/incidencias/paginado")
+                        .param("page", "1").param("size", "10").param("activas", "true")
+                        .with(jwtRol("USER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.page.number").value(1))
+                .andExpect(jsonPath("$.page.size").value(10))
+                .andExpect(jsonPath("$.page.totalElements").value(25))
+                .andExpect(jsonPath("$.page.totalPages").value(3));
+    }
+
+    @Test
+    void incidencia_put_tecnicoCambiandoEstado_registraHistorial() throws Exception {
+        when(incidenciaService.buscarIncidenciaPorId(1L)).thenReturn(incidenciaExistente());
+        when(incidenciaService.actualizarIncidencia(any(), any())).thenAnswer(i -> i.getArgument(1));
+
+        mockMvc.perform(put("/api/incidencias/1")
+                        .with(jwtUsuario(MAIL_TECNICO, "TECNICO"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyIncidencia("RESUELTA")))
+                .andExpect(status().isOk());
+
+        org.mockito.Mockito.verify(historialEstadoService)
+                .registrarCambio(any(), any(), org.mockito.ArgumentMatchers.eq("RESUELTA"), any());
+    }
+
+    // --- Perfil propio ---
+
+    @Test
+    void perfil_put_actualizaSoloElNombre() throws Exception {
+        when(usuarioService.actualizarPerfil(any(), any())).thenAnswer(i -> {
+            Usuario u = i.getArgument(0);
+            u.setNombre(i.getArgument(1));
+            return u;
+        });
+
+        mockMvc.perform(put("/api/auth/me")
+                        .with(jwtUsuario(MAIL_DUENO, "USER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Ana Torres\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombre").value("Ana Torres"))
+                .andExpect(jsonPath("$.rol").value("USER"));
+    }
+
+    @Test
+    void perfil_put_nombreVacio_devuelve400() throws Exception {
+        mockMvc.perform(put("/api/auth/me")
+                        .with(jwtUsuario(MAIL_DUENO, "USER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"\"}"))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -1,25 +1,30 @@
 import { Component, inject } from '@angular/core';
 import { ToastService, ToastTipo } from '../../../core/services/toast.service';
+import { IconComponent, NombreIcono } from '../icon/icon.component';
+
+const ESTILOS: Record<ToastTipo, { icono: NombreIcono; borde: string; color: string }> = {
+  success: { icono: 'check', borde: 'border-l-emerald-500', color: 'text-emerald-600' },
+  error: { icono: 'alerta', borde: 'border-l-red-500', color: 'text-red-600' },
+  warning: { icono: 'triangulo', borde: 'border-l-amber-500', color: 'text-amber-600' },
+  info: { icono: 'info', borde: 'border-l-indigo-500', color: 'text-indigo-600' },
+};
 
 @Component({
   selector: 'app-toast-container',
+  imports: [IconComponent],
   template: `
-    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090">
+    <div class="fixed top-4 right-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       @for (toast of toastService.toasts(); track toast.id) {
         <div
-          class="toast show border-0 mb-2 text-white shadow"
-          [class]="'bg-' + color(toast.tipo)"
-          role="alert"
+          class="flex animate-toast items-start gap-2.5 rounded-xl border border-l-4 border-slate-200 bg-superficie py-3 pr-2.5 pl-3.5 text-[13.5px] text-slate-700 shadow-lg"
+          [class]="estilo(toast.tipo).borde"
+          role="status"
         >
-          <div class="d-flex">
-            <div class="toast-body">{{ toast.mensaje }}</div>
-            <button
-              type="button"
-              class="btn-close btn-close-white me-2 m-auto"
-              aria-label="Cerrar"
-              (click)="toastService.cerrar(toast.id)"
-            ></button>
-          </div>
+          <app-icon class="mt-px" [class]="estilo(toast.tipo).color" [nombre]="estilo(toast.tipo).icono" />
+          <div class="min-w-0 flex-1">{{ toast.mensaje }}</div>
+          <button type="button" class="btn-icon -my-1 size-6" aria-label="Cerrar notificación" (click)="toastService.cerrar(toast.id)">
+            <app-icon nombre="cerrar" [tamano]="14" />
+          </button>
         </div>
       }
     </div>
@@ -28,16 +33,7 @@ import { ToastService, ToastTipo } from '../../../core/services/toast.service';
 export class ToastContainerComponent {
   readonly toastService = inject(ToastService);
 
-  color(tipo: ToastTipo): string {
-    switch (tipo) {
-      case 'success':
-        return 'success';
-      case 'error':
-        return 'danger';
-      case 'warning':
-        return 'warning';
-      default:
-        return 'primary';
-    }
+  estilo(tipo: ToastTipo) {
+    return ESTILOS[tipo];
   }
 }

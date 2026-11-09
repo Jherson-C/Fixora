@@ -1,0 +1,11 @@
+package com.fixora.gestion_de_incidencia_y_mantenimiento.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/** Datos que el propio usuario puede modificar de su perfil. */
+public record ActualizarPerfilRequest(
+        @NotBlank(message = "El nombre es obligatorio")
+        @Size(min = 2, max = 150, message = "El nombre debe tener entre 2 y 150 caracteres")
+        String nombre) {
+}

@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -28,7 +29,7 @@ public class ComentarioIncidencia {
     @JoinColumn(name = "incidencia_id", nullable = false, foreignKey = @ForeignKey(name = "fk_comentario_incidencia"))
     private Incidencia incidencia;
 
-    @NotNull(message = "El autor del comentario es obligatorio")
+    // Lo asigna el servidor a partir del JWT (no se valida en el body).
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "autor_id", nullable = false, foreignKey = @ForeignKey(name = "fk_comentario_autor"))
     private Usuario autor;
@@ -38,9 +39,15 @@ public class ComentarioIncidencia {
     @Column(name = "contenido_texto", length = 2000, nullable = false)
     private String contenidoTexto;
 
-    @NotNull(message = "La fecha de creación es obligatoria")
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
+
+    @PrePersist
+    void alCrear() {
+        if (fechaCreacion == null) {
+            fechaCreacion = LocalDateTime.now();
+        }
+    }
 
     public ComentarioIncidencia() {
     }

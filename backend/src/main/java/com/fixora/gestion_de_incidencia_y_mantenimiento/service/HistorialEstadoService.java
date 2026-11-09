@@ -1,10 +1,13 @@
 package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
-import com.fixora.gestion_de_incidencia_y_mantenimiento.model.HistorialEstado;
-import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.HistorialEstadoRepository;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.model.HistorialEstado;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Incidencia;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.HistorialEstadoRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -27,6 +30,14 @@ public class HistorialEstadoService {
 
     public HistorialEstado guardarHistorial(HistorialEstado historial) {
         return historialRepository.save(historial);
+    }
+
+    /**
+     * Registra automáticamente un cambio de estado de una incidencia.
+     * Lo invoca el controlador de incidencias; el cliente ya no tiene que hacerlo.
+     */
+    public HistorialEstado registrarCambio(Incidencia incidencia, String anterior, String nuevo, Usuario autor) {
+        return historialRepository.save(new HistorialEstado(incidencia, anterior, nuevo, LocalDateTime.now(), autor));
     }
 
     public HistorialEstado actualizarHistorial(Long id, HistorialEstado historial) {

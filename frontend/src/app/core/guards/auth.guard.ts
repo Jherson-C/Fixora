@@ -1,38 +1,51 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
+import { Rol } from '../models/usuario.model';
 import { AuthService } from '../services/auth.service';
 
-export const authGuard: CanActivateFn = () => {
+/**
+ * Exige una sesión vigente (token presente y no expirado).
+ * Si no la hay, envía al login recordando la ruta solicitada.
+ */
+export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  if (auth.autenticado()) {
+  // Se mira antes de validar: sesionVigente() limpia el token si venció.
+  const habiaToken = auth.token() !== null || auth.sesionVencioAlCargar();
+  if (auth.sesionVigente()) {
     return true;
   }
 
-  return router.createUrlTree(['/login']);
+  const motivo = habiaToken ? 'expirada' : state.url !== '/' ? 'requerida' : null;
+  return router.createUrlTree(['/login'], {
+    queryParams: { returnUrl: state.url, ...(motivo ? { motivo } : {}) },
+  });
 };
 
 /** Evita que un usuario ya autenticado vuelva a la pantalla de login. */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-
-  if (auth.autenticado()) {
-    return router.createUrlTree(['/dashboard']);
-  }
-
-  return true;
+  return auth.sesionVigente() ? router.createUrlTree(['/dashboard']) : true;
 };
 
-/** Restringe rutas a administradores (el backend también lo valida). */
-export const adminGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
+/**
+ * Restringe una ruta a ciertos roles (el backend también lo valida).
+ * Si el perfil aún no está en memoria, lo carga antes de decidir.
+ *
+ *   canActivate: [rolGuard('ADMIN')]
+ */
+export function rolGuard(...roles: Rol[]): CanActivateFn {
+  return (_route, state) => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    const denegado = () =>
+      router.createUrlTree(['/acceso-denegado'], { queryParams: { ruta: state.url } });
 
-  if (auth.esAdmin()) {
-    return true;
-  }
-
-  return router.createUrlTree(['/dashboard']);
-};
+    return auth.asegurarPerfil().pipe(
+      map((usuario) => (usuario.rol && roles.includes(usuario.rol) ? true : denegado())),
+    );
+  };
+}

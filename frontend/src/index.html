@@ -2,10 +2,30 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>FIXORA · Gestión de Incidencias y Mantenimiento</title>
+    <title>FIXORA · Plataforma de Operaciones</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="description" content="FIXORA · Gestión de infraestructura, incidencias y mantenimiento." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="alternate icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Aplica el tema y la densidad guardados antes de pintar (evita el destello claro) -->
+    <script>
+      (function () {
+        try {
+          var modo = localStorage.getItem('fixora.tema') || 'claro';
+          var oscuro = modo === 'oscuro' || (modo === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (oscuro) document.documentElement.classList.add('dark');
+          if (localStorage.getItem('fixora.densidad') === 'compacta') document.documentElement.classList.add('densidad-compacta');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

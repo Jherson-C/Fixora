@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -111,6 +113,34 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         response.put("error", "Bad Request");
         response.put("message", ex.getMessage());
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<Object> handleReglaNegocioException(ReglaNegocioException ex) {
+        return cuerpo(HttpStatus.UNPROCESSABLE_CONTENT, "Regla de negocio", ex.getMessage());
+    }
+
+    /** Violaciones de UNIQUE / FK de la BD: antes terminaban como 500 genérico. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        return cuerpo(HttpStatus.CONFLICT, "Conflict",
+                "La operación entra en conflicto con datos existentes (registro duplicado o en uso).");
+    }
+
+    /** Parámetro sort con una propiedad inexistente (p. ej. ?sort=foo,asc). */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<Object> handlePropertyReference(PropertyReferenceException ex) {
+        return cuerpo(HttpStatus.BAD_REQUEST, "Bad Request",
+                "Campo de ordenamiento no válido: " + ex.getPropertyName());
+    }
+
+    private ResponseEntity<Object> cuerpo(HttpStatus estado, String error, String mensaje) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", estado.value());
+        response.put("error", error);
+        response.put("message", mensaje);
+        return new ResponseEntity<>(response, estado);
     }
 
     @ExceptionHandler(Exception.class)

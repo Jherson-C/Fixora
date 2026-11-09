@@ -1,16 +1,38 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Incidencia } from '../models/incidencia.model';
+import { FiltrosIncidencia, Pagina } from '../models/pagina.model';
 
 @Injectable({ providedIn: 'root' })
 export class IncidenciaService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/incidencias`;
 
+  /** Lista completa (métricas y selectores). Para tablas usar `listarPaginado`. */
   listar(): Observable<Incidencia[]> {
     return this.http.get<Incidencia[]>(this.base);
+  }
+
+  /** Página de incidencias filtrada y ordenada en el servidor. */
+  listarPaginado(f: FiltrosIncidencia): Observable<Pagina<Incidencia>> {
+    let params = new HttpParams().set('page', f.page).set('size', f.size).set('sort', f.sort ?? 'id,desc');
+    const opcionales: Record<string, string | number | boolean | null | undefined> = {
+      q: f.q?.trim(),
+      estado: f.estado,
+      activas: f.activas || undefined,
+      categoriaId: f.categoriaId,
+      infraestructuraId: f.infraestructuraId,
+      asignacion: f.asignacion,
+      usuarioId: f.usuarioId,
+    };
+    for (const [clave, valor] of Object.entries(opcionales)) {
+      if (valor !== undefined && valor !== null && valor !== '') {
+        params = params.set(clave, valor);
+      }
+    }
+    return this.http.get<Pagina<Incidencia>>(`${this.base}/paginado`, { params });
   }
 
   obtener(id: number): Observable<Incidencia> {

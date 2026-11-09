@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
+import { ContadoresService } from '../core/services/contadores.service';
 import { SidebarComponent } from '../shared/components/sidebar/sidebar.component';
 import { TopbarComponent } from '../shared/components/topbar/topbar.component';
 
@@ -8,22 +9,26 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
   selector: 'app-main-layout',
   imports: [RouterOutlet, SidebarComponent, TopbarComponent],
   template: `
-    <div class="fixora-layout">
+    <div class="flex min-h-dvh">
       @if (menuAbierto()) {
-        <div class="fixora-sidebar-backdrop d-lg-none" (click)="menuAbierto.set(false)"></div>
+        <div class="fixed inset-0 z-40 animate-fade-in bg-navy-950/50 backdrop-blur-[2px] lg:hidden" (click)="menuAbierto.set(false)"></div>
       }
 
-      <div class="fixora-sidebar-wrap" [class.abierto]="menuAbierto()">
+      <div
+        class="fixed inset-y-0 left-0 z-50 w-[272px] shrink-0 transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
+        [class]="menuAbierto() ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
+      >
         <app-sidebar (navegar)="menuAbierto.set(false)" />
       </div>
 
-      <div class="fixora-contenido">
+      <div class="fondo-app flex min-w-0 flex-1 flex-col">
         <app-topbar (toggleMenu)="alternarMenu()" />
-        <main class="fixora-main flex-grow-1 p-3 p-md-4">
+        <main class="mx-auto w-full max-w-[1480px] flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-7">
           <router-outlet />
         </main>
-        <footer class="text-center text-muted small py-3 border-top bg-white">
-          FIXORA · Gestión de Incidencias y Mantenimiento — T2 Soluciones Web
+        <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">
+          <span class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-nucleo"></span>FIXORA · Plataforma de operaciones</span>
+          <span>T2 Soluciones Web · Angular + Spring Boot</span>
         </footer>
       </div>
     </div>
@@ -31,6 +36,7 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
 })
 export class MainLayoutComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly contadores = inject(ContadoresService);
   readonly menuAbierto = signal(false);
 
   ngOnInit(): void {
@@ -38,6 +44,7 @@ export class MainLayoutComponent implements OnInit {
     if (this.auth.autenticado() && !this.auth.usuario()) {
       this.auth.cargarPerfil().subscribe({ error: () => undefined });
     }
+    this.contadores.refrescar();
   }
 
   alternarMenu(): void {

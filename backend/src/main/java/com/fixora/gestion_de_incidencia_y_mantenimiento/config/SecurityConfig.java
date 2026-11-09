@@ -56,10 +56,18 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
+            // Respuestas JSON para 401 (sin token / token inválido o expirado) y 403
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(RespuestasSeguridad.noAutenticado())
+                .accessDeniedHandler(RespuestasSeguridad.accesoDenegado())
+            )
+
             // Spring Security validará los JWT emitidos por Supabase
             // y RolJwtConverter agrega ROLE_ADMIN / ROLE_USER desde la tabla local
-            .oauth2ResourceServer(oauth2 ->
-                oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(rolJwtConverter))
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(rolJwtConverter))
+                .authenticationEntryPoint(RespuestasSeguridad.noAutenticado())
+                .accessDeniedHandler(RespuestasSeguridad.accesoDenegado())
             );
 
         return http.build();

@@ -4,6 +4,8 @@ import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.UsuarioRepository;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceConflictException;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.config.RolCache;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,8 +15,31 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
 
+    private RolCache rolCache;
+
     public UsuarioService(UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
+    }
+
+    /** Inyección opcional (los tests unitarios crean el servicio sin ella). */
+    @Autowired(required = false)
+    void setRolCache(RolCache rolCache) {
+        this.rolCache = rolCache;
+    }
+
+    private void invalidarRol(String correo) {
+        if (rolCache != null) {
+            rolCache.invalidar(correo);
+        }
+    }
+
+    /**
+     * El propio usuario actualiza su perfil. Solo se permite cambiar el nombre:
+     * el correo vincula la cuenta con Supabase Auth y el rol lo asigna un ADMIN.
+     */
+    public Usuario actualizarPerfil(Usuario actual, String nombre) {
+        actual.setNombre(nombre.trim());
+        return usuarioRepository.save(actual);
     }
 
     public List<Usuario> listarUsuarios() {
@@ -51,6 +76,7 @@ public class UsuarioService {
             throw new IllegalArgumentException("Rol invalido (" + usuario.getRol() + "). Roles permitidos: USER, TECNICO, ADMIN");
         }
 
+        invalidarRol(usuarioExistente.getCorreo());
         usuarioExistente.setNombre(usuario.getNombre());
         usuarioExistente.setCorreo(usuario.getCorreo());
         usuarioExistente.setRol(usuario.getRol());
@@ -62,6 +88,7 @@ public class UsuarioService {
         if (!usuarioRepository.existsById(id)) {
             throw new ResourceNotFoundException("Usuario no encontrado con ID: " + id);
         }
+        usuarioRepository.findById(id).ifPresent(u -> invalidarRol(u.getCorreo()));
         usuarioRepository.deleteById(id);
     }
 }

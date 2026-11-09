@@ -17,9 +17,11 @@ import java.util.List;
 public class RolJwtConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
     private final UsuarioRepository usuarioRepository;
+    private final RolCache rolCache;
 
-    public RolJwtConverter(UsuarioRepository usuarioRepository) {
+    public RolJwtConverter(UsuarioRepository usuarioRepository, RolCache rolCache) {
         this.usuarioRepository = usuarioRepository;
+        this.rolCache = rolCache;
     }
 
     @Override
@@ -29,8 +31,8 @@ public class RolJwtConverter implements Converter<Jwt, AbstractAuthenticationTok
         List<GrantedAuthority> autoridades = new ArrayList<>();
 
         if (email != null && !email.isBlank()) {
-            usuarioRepository.findByCorreo(email).ifPresent(usuario ->
-                    autoridades.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol())));
+            rolCache.obtener(email, correo -> usuarioRepository.findByCorreo(correo).map(u -> u.getRol()))
+                    .ifPresent(rol -> autoridades.add(new SimpleGrantedAuthority("ROLE_" + rol)));
         }
 
         return new JwtAuthenticationToken(jwt, autoridades, jwt.getSubject());
