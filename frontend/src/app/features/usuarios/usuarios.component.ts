@@ -87,7 +87,7 @@ const ROLES: RolMeta[] = [
         </section>
 
         <section class="card overflow-hidden">
-          <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 p-4">
+          <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-300/40 p-4">
             <div class="tabs" role="tablist">
               <button type="button" role="tab" class="tab" [attr.aria-selected]="filtroRol() === ''" (click)="filtroRol.set(''); pag.reiniciar()">
                 Todos <span class="tab-count">{{ usuarios().length }}</span>
@@ -119,7 +119,7 @@ const ROLES: RolMeta[] = [
                 </thead>
                 <tbody class="[&>tr:last-child>td]:border-b-0">
                   @for (u of pag.items(); track u.id) {
-                    <tr class="transition-colors hover:bg-slate-50/80">
+                    <tr>
                       <td class="td"><span class="code">{{ codigo('USR', u.id) }}</span></td>
                       <td class="td">
                         <span class="flex items-center gap-3">
@@ -244,7 +244,7 @@ const ROLES: RolMeta[] = [
               @for (r of roles; track r.valor) {
                 <label
                   class="flex flex-col gap-1 rounded-xl p-3.5 ring-1 transition"
-                  [class]="formulario.controls.rol.value === r.valor ? tono(r.tono).selected : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                  [class]="formulario.controls.rol.value === r.valor ? tono(r.tono).selected : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                   [class.opacity-50]="formulario.controls.rol.disabled"
                 >
                   <input type="radio" class="sr-only" formControlName="rol" [value]="r.valor" />

@@ -99,7 +99,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
-      <section class="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <section class="escalonar mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <app-kpi-card etiqueta="En ejecución" [valor]="enEjecucion()" unidad="órdenes" icono="actividad" tono="azul">
           <ng-container pie><span>{{ mantenimientos().length }} órdenes en total</span></ng-container>
         </app-kpi-card>
@@ -121,7 +121,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
       </section>
 
       <section class="card overflow-hidden">
-        <div class="border-b border-slate-200 p-4">
+        <div class="border-b border-slate-300/40 p-4">
           <div class="tabs" role="tablist" aria-label="Filtrar por estado">
             @for (t of pestanas(); track t.valor) {
               <button type="button" role="tab" class="tab" [attr.aria-selected]="pestana() === t.valor" (click)="pestana.set(t.valor); pag.reiniciar()">
@@ -130,7 +130,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
             }
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 p-4">
+        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-300/40 p-4">
           <label class="relative min-w-52 flex-1 sm:max-w-sm">
             <app-icon nombre="buscar" [tamano]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
             <input
@@ -171,7 +171,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
               </thead>
               <tbody class="[&>tr:last-child>td]:border-b-0">
                 @for (m of pag.items(); track m.id) {
-                  <tr class="cursor-pointer transition-colors hover:bg-slate-50/80" (click)="abrirDetalle(m)">
+                  <tr class="cursor-pointer" (click)="abrirDetalle(m)">
                     <td class="td"><span class="code">{{ codigo('MNT', m.id) }}</span></td>
                     <td class="td max-w-[340px]" [title]="m.observaciones || ''">
                       <span class="block font-semibold text-slate-900">{{ m.descripcion }}</span>
@@ -318,7 +318,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
                   @for (e of estadosOpciones(); track e.valor) {
                     <label
                       class="flex items-center gap-2 rounded-xl p-3 text-[13px] font-semibold text-slate-900 ring-1 transition"
-                      [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                      [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                     >
                       <input type="radio" class="sr-only" formControlName="estado" [value]="e.valor" />
                       <span class="size-1.5 rounded-full" [class]="tono(e.tono).dot"></span>{{ e.etiqueta }}
@@ -405,7 +405,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
         </h3>
 
         @if (materialesDe(m).length) {
-          <div class="overflow-hidden rounded-xl ring-1 ring-slate-200">
+          <div class="overflow-hidden rounded-xl ring-1 ring-slate-300/50">
             <table class="w-full border-separate border-spacing-0 text-[13px]">
               <thead>
                 <tr>
@@ -440,7 +440,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
         }
 
         @if (auth.esGestor()) {
-          <form class="mt-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200" [formGroup]="formMaterial" (ngSubmit)="agregarMaterial(m)" novalidate>
+          <form class="mt-3 rounded-xl bg-slate-500/5 p-4 ring-1 ring-slate-300/50" [formGroup]="formMaterial" (ngSubmit)="agregarMaterial(m)" novalidate>
             <p class="section-title mb-2.5"><app-icon nombre="mas" [tamano]="14" class="text-indigo-600" /> Agregar material</p>
             <input class="input" formControlName="nombreMaterial" maxlength="150" placeholder="Nombre del material (ej. Cable UTP Cat6)" aria-label="Nombre del material" />
             <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">

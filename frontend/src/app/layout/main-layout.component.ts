@@ -9,7 +9,7 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
   selector: 'app-main-layout',
   imports: [RouterOutlet, SidebarComponent, TopbarComponent],
   template: `
-    <div class="flex min-h-dvh">
+    <div class="fondo-app flex min-h-dvh">
       @if (menuAbierto()) {
         <div class="fixed inset-0 z-40 animate-fade-in bg-navy-950/50 backdrop-blur-[2px] lg:hidden" (click)="menuAbierto.set(false)"></div>
       }
@@ -21,14 +21,14 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
         <app-sidebar (navegar)="menuAbierto.set(false)" />
       </div>
 
-      <div class="fondo-app flex min-w-0 flex-1 flex-col">
+      <div class="flex min-w-0 flex-1 flex-col">
         <app-topbar (toggleMenu)="alternarMenu()" />
-        <main class="mx-auto w-full max-w-[1480px] flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-7">
+        <main class="contenido-ruta mx-auto w-full max-w-[1480px] flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-7">
           <router-outlet />
         </main>
-        <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">
-          <span class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-nucleo"></span>FIXORA · Plataforma de operaciones</span>
-          <span>T2 Soluciones Web · Angular + Spring Boot</span>
+        <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-300/40 px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">
+          <span class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-nucleo"></span>FIXORA, plataforma de operaciones</span>
+          <span>T2 Soluciones Web</span>
         </footer>
       </div>
     </div>

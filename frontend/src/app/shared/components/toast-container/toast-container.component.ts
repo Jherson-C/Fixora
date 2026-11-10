@@ -16,7 +16,7 @@ const ESTILOS: Record<ToastTipo, { icono: NombreIcono; borde: string; color: str
     <div class="fixed top-4 right-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       @for (toast of toastService.toasts(); track toast.id) {
         <div
-          class="flex animate-toast items-start gap-2.5 rounded-xl border border-l-4 border-slate-200 bg-superficie py-3 pr-2.5 pl-3.5 text-[13.5px] text-slate-700 shadow-lg"
+          class="flex animate-toast items-start gap-2.5 panel-vidrio rounded-xl border border-l-4 border-slate-300/40 py-3 pr-2.5 pl-3.5 text-[13.5px] text-slate-700 shadow-xl"
           [class]="estilo(toast.tipo).borde"
           role="status"
         >

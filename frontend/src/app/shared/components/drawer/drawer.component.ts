@@ -8,14 +8,14 @@ import { IconComponent, NombreIcono } from '../icon/icon.component';
   imports: [IconComponent],
   template: `
     @if (abierto()) {
-      <div class="fixed inset-0 z-40 animate-fade-in bg-navy-950/40" (click)="cerrar.emit()"></div>
+      <div class="fixed inset-0 z-40 animate-fade-in bg-navy-950/40 backdrop-blur-[3px]" (click)="cerrar.emit()"></div>
       <aside
-        class="fixed inset-y-0 right-0 z-40 flex w-full max-w-xl animate-slide-in flex-col bg-superficie shadow-2xl"
+        class="panel-vidrio fixed inset-y-0 right-0 z-40 flex w-full max-w-xl animate-slide-in flex-col border-l border-slate-300/40 shadow-2xl"
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="titulo()"
       >
-        <header class="flex items-start gap-3.5 border-b border-slate-200 px-6 py-5">
+        <header class="flex items-start gap-3.5 border-b border-slate-300/40 px-6 py-5">
           <span class="grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset" [class]="clases().tile">
             <app-icon [nombre]="icono()" [tamano]="21" />
           </span>
@@ -26,7 +26,7 @@ import { IconComponent, NombreIcono } from '../icon/icon.component';
               }
               <ng-content select="[cabecera]" />
             </div>
-            <h2 class="text-[17px] font-bold text-slate-900">{{ titulo() }}</h2>
+            <h2 class="text-[17px] font-semibold text-slate-900">{{ titulo() }}</h2>
             @if (subtitulo()) {
               <p class="mt-0.5 text-[13px] text-slate-500">{{ subtitulo() }}</p>
             }
@@ -38,7 +38,7 @@ import { IconComponent, NombreIcono } from '../icon/icon.component';
         <div class="flex-1 overflow-y-auto px-6 pt-5 pb-8">
           <ng-content />
         </div>
-        <footer class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+        <footer class="flex justify-end gap-2 border-t border-slate-300/40 bg-slate-500/5 px-6 py-3.5">
           <ng-content select="[pie]" />
         </footer>
       </aside>
@@ -65,4 +65,4 @@ export class DrawerComponent {
 }
 
 /** Título de sección dentro del drawer. */
-export const TITULO_SECCION = 'mt-7 mb-3 flex items-center gap-2 text-sm font-bold text-slate-900';
+export const TITULO_SECCION = 'mt-7 mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900';

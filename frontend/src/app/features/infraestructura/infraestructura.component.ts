@@ -14,6 +14,7 @@ import { IncidenciaService } from '../../core/services/incidencia.service';
 import { InfraestructuraService } from '../../core/services/infraestructura.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
+  COLOR_TONO,
   ESTADOS_INFRAESTRUCTURA,
   Tono,
   codigo,
@@ -25,7 +26,9 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 import { DrawerComponent, TITULO_SECCION } from '../../shared/components/drawer/drawer.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { EstadoBadgeComponent } from '../../shared/components/estado-badge/estado-badge.component';
+import { DonaComponent } from '../../shared/components/graficos/dona.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { MedidorComponent } from '../../shared/components/graficos/medidor.component';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { ModalComponent, PIE_MODAL } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -46,9 +49,11 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
     EstadoBadgeComponent,
     EmptyStateComponent,
     KpiCardComponent,
+    MedidorComponent,
     IconComponent,
     PaginadorComponent,
     SpinnerComponent,
+    DonaComponent,
   ],
   template: `
     <app-page-header
@@ -74,7 +79,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
-      <section class="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <section class="escalonar mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <app-kpi-card etiqueta="Total de activos" [valor]="infraestructuras().length" unidad="registrados" icono="server" tono="azul">
           <ng-container pie>
             <span>{{ categorias().length }} categorías</span>
@@ -82,13 +87,16 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
           </ng-container>
         </app-kpi-card>
         <app-kpi-card etiqueta="Operativos / en línea" [valor]="contar('ACTIVO')" icono="check" tono="verde">
-          <ng-container pie>
-            <span>Disponibilidad</span>
-            <span class="badge badge-sm bg-emerald-50 text-emerald-700 ring-emerald-200">{{ porcentaje('ACTIVO') }}%</span>
-          </ng-container>
+          <div grafico class="flex h-full items-center justify-end">
+            <app-medidor [valor]="+porcentaje('ACTIVO')" etiqueta="Disponibilidad" leyenda="disponibles" color="var(--color-emerald-500)" [tamano]="46" />
+          </div>
+          <ng-container pie><span>Disponibilidad del inventario</span></ng-container>
         </app-kpi-card>
         <app-kpi-card etiqueta="En mantenimiento" [valor]="contar('MANTENIMIENTO')" icono="llave" tono="ambar">
-          <ng-container pie><span>{{ porcentaje('MANTENIMIENTO') }}% del inventario</span></ng-container>
+          <div grafico class="flex h-full items-center justify-end">
+            <app-medidor [valor]="+porcentaje('MANTENIMIENTO')" etiqueta="Parte del inventario en mantenimiento" leyenda="del inventario" color="var(--color-amber-500)" [tamano]="46" />
+          </div>
+          <ng-container pie><span>Fuera de uso temporalmente</span></ng-container>
         </app-kpi-card>
         <app-kpi-card etiqueta="Críticos / fuera de servicio" [valor]="contar('CRITICO') + contar('INACTIVO')" icono="triangulo" tono="rojo">
           <ng-container pie>
@@ -101,7 +109,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
       </section>
 
       <section class="card overflow-hidden">
-        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 p-4">
+        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-300/40 p-4">
           <label class="relative min-w-52 flex-1 lg:max-w-sm">
             <app-icon nombre="buscar" [tamano]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
             <input
@@ -141,7 +149,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5 text-[12.5px] text-slate-500">
+        <div class="flex flex-wrap items-center gap-2 border-b border-slate-300/40 bg-slate-500/5 px-4 py-2.5 text-[12.5px] text-slate-500">
           @if (chips().length) {
             <span>Filtros activos:</span>
             @for (chip of chips(); track chip.clave) {
@@ -176,7 +184,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                 </thead>
                 <tbody class="[&>tr:last-child>td]:border-b-0">
                   @for (infra of pag.items(); track infra.id) {
-                    <tr class="cursor-pointer transition-colors hover:bg-slate-50/80" (click)="detalleId.set(infra.id ?? null)">
+                    <tr class="cursor-pointer" (click)="detalleId.set(infra.id ?? null)">
                       <td class="td"><span class="code">{{ codigo('INF', infra.id) }}</span></td>
                       <td class="td max-w-[320px]">
                         <div class="flex items-center gap-3">
@@ -220,7 +228,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
               @for (infra of pag.items(); track infra.id) {
                 <button
                   type="button"
-                  class="flex flex-col rounded-xl bg-superficie p-4 text-left ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300"
+                  class="flex flex-col rounded-xl bg-slate-500/5 p-4 text-left ring-1 ring-slate-300/50 transition hover:bg-slate-500/10 hover:ring-slate-400/60"
                   (click)="detalleId.set(infra.id ?? null)"
                 >
                   <div class="flex items-start gap-3">
@@ -232,7 +240,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                     <app-estado-badge [estado]="infra.estado" [pequeno]="true" />
                   </div>
                   <p class="mt-3 line-clamp-2 min-h-9 text-[12.5px] text-slate-500">{{ infra.descripcion || 'Sin descripción' }}</p>
-                  <div class="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-slate-200 pt-3 text-xs text-slate-500">
+                  <div class="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-slate-300/40 pt-3 text-xs text-slate-500">
                     <span class="flex min-w-0 items-center gap-1"><app-icon nombre="ubicacion" [tamano]="13" /><span class="truncate">{{ infra.ubicacion }}</span></span>
                     @if (abiertasDe(infra); as n) {
                       <span class="badge badge-sm bg-red-50 text-red-700 ring-red-200">{{ n }} {{ n === 1 ? 'abierta' : 'abiertas' }}</span>
@@ -263,27 +271,18 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
       </section>
 
       @if (infraestructuras().length) {
-        <section class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <section class="escalonar mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <article class="card p-5">
-            <p class="eyebrow mb-4 text-slate-500">Distribución por categoría</p>
-            <div class="flex h-2 gap-0.5 overflow-hidden rounded-full bg-slate-100">
-              @for (d of distribucion(); track d.nombre) {
-                <span [class]="tono(d.tono).dot" [style.flex-grow]="d.cantidad" [title]="d.nombre + ': ' + d.cantidad"></span>
-              }
-            </div>
-            <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-500">
-              @for (d of distribucion(); track d.nombre) {
-                <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full" [class]="tono(d.tono).dot"></span>{{ d.nombre }} <strong class="font-semibold text-slate-900">{{ d.porcentaje }}%</strong></span>
-              }
-            </div>
+            <h2 class="mb-4 text-[15px] font-semibold text-slate-900">Distribución por categoría</h2>
+            <app-dona [segmentos]="segmentosCategoria()" etiquetaTotal="activos" [tamano]="148" />
           </article>
           <article class="card p-5">
-            <p class="eyebrow mb-4 text-slate-500">Activos con más incidencias</p>
+            <h2 class="mb-4 text-[15px] font-semibold text-slate-900">Activos con más incidencias</h2>
             <div class="space-y-3.5">
               @for (r of ranking(); track r.infra.id) {
                 <div>
                   <div class="mb-1.5 flex justify-between gap-3 text-[13px]"><span class="truncate font-semibold text-slate-700">{{ r.infra.nombre }}</span><span class="text-slate-500 tabular-nums">{{ r.total }}</span></div>
-                  <div class="h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-red-500" [style.width.%]="r.ancho"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-500/10"><div class="crecer-x h-full rounded-full bg-gradient-to-r from-red-500/70 to-red-500 shadow-[0_0_12px_rgb(239_68_68/0.35)] transition-[width] duration-700" [style.width.%]="r.ancho"></div></div>
                 </div>
               } @empty {
                 <p class="text-[13px] text-slate-500">Ningún activo tiene incidencias registradas.</p>
@@ -291,12 +290,12 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
             </div>
           </article>
           <article class="card p-5">
-            <p class="eyebrow mb-4 text-slate-500">Activos por ubicación</p>
+            <h2 class="mb-4 text-[15px] font-semibold text-slate-900">Activos por ubicación</h2>
             <div class="space-y-3.5">
               @for (u of porUbicacion(); track u.nombre) {
                 <div>
                   <div class="mb-1.5 flex justify-between gap-3 text-[13px]"><span class="truncate font-semibold text-slate-700">{{ u.nombre }}</span><span class="text-slate-500 tabular-nums">{{ u.cantidad }}</span></div>
-                  <div class="h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-500" [style.width.%]="u.ancho"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-500/10"><div class="crecer-x h-full rounded-full bg-gradient-to-r from-indigo-500/70 to-indigo-500 shadow-[0_0_12px_rgb(99_102_241/0.35)] transition-[width] duration-700" [style.width.%]="u.ancho"></div></div>
                 </div>
               }
             </div>
@@ -319,7 +318,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
     >
       <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
         <!-- Pasos -->
-        <div class="-mx-5 -mt-5 mb-5 flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50/70 px-5 sm:-mx-6 sm:px-6">
+        <div class="-mx-5 -mt-5 mb-5 flex items-center gap-1 overflow-x-auto border-b border-slate-300/40 bg-slate-500/5 px-5 sm:-mx-6 sm:px-6">
           @for (p of pasos; track p.n) {
             <button
               type="button"
@@ -396,7 +395,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
               @for (e of estadosOpciones(); track e.valor) {
                 <label
                   class="flex items-center gap-2 rounded-xl p-3 text-[13px] font-semibold text-slate-900 ring-1 transition"
-                  [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                  [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                 >
                   <input type="radio" class="sr-only" formControlName="estado" [value]="e.valor" />
                   <span class="size-1.5 rounded-full" [class]="tono(e.tono).dot"></span>{{ e.etiqueta }}
@@ -435,7 +434,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                   <button
                     type="button"
                     class="flex items-center gap-2.5 rounded-xl p-3 text-left ring-1 transition"
-                    [class]="formulario.controls.ubicacion.value.trim() === u.nombre ? 'bg-indigo-50 ring-2 ring-indigo-500' : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                    [class]="formulario.controls.ubicacion.value.trim() === u.nombre ? 'bg-indigo-50 ring-2 ring-indigo-500' : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                     (click)="usarUbicacion(u.nombre)"
                   >
                     <app-icon nombre="ubicacion" [tamano]="15" class="text-slate-400" />
@@ -461,7 +460,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
             <div class="mb-2 flex flex-wrap items-center gap-1.5">
               <span class="text-[11.5px] text-slate-400">Plantillas rápidas:</span>
               @for (pl of plantillas; track pl) {
-                <button type="button" class="rounded-md bg-slate-100 px-2 py-1 text-[11.5px] font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-200" (click)="insertarPlantilla(pl, detalles)">
+                <button type="button" class="rounded-md bg-slate-100 px-2 py-1 text-[11.5px] font-semibold text-slate-600 ring-1 ring-slate-300/50 transition hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-200" (click)="insertarPlantilla(pl, detalles)">
                   + {{ pl }}
                 </button>
               }
@@ -478,7 +477,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
             <p class="hint-text">Se guarda en la descripción del activo. Las plantillas añaden una línea con su etiqueta.</p>
 
             <!-- Resumen -->
-            <div class="mt-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+            <div class="mt-5 rounded-xl bg-slate-500/5 p-4 ring-1 ring-slate-300/50">
               <p class="section-title mb-3"><app-icon nombre="check" [tamano]="14" class="text-emerald-600" /> Resumen antes de {{ editando() ? 'guardar' : 'registrar' }}</p>
               <dl class="grid grid-cols-1 gap-x-5 gap-y-3 text-[13px] sm:grid-cols-2">
                 <div><dt class="text-[11.5px] text-slate-500">Nombre</dt><dd class="font-semibold text-slate-900">{{ formulario.controls.nombre.value || '—' }}</dd></div>
@@ -546,8 +545,8 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
         <dl class="grid grid-cols-2 gap-x-5 gap-y-4">
           <div><dt class="eyebrow mb-1 text-slate-400">Categoría</dt><dd class="font-medium text-slate-900">{{ infra.categoria.nombre || '—' }}</dd></div>
           <div><dt class="eyebrow mb-1 text-slate-400">Ubicación</dt><dd class="font-medium text-slate-900">{{ infra.ubicacion }}</dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Incidencias abiertas</dt><dd class="text-lg font-bold text-slate-900 tabular-nums">{{ abiertasDe(infra) }}</dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Incidencias históricas</dt><dd class="text-lg font-bold text-slate-900 tabular-nums">{{ incidenciasDe(infra).length }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Incidencias abiertas</dt><dd class="text-lg font-semibold text-slate-900 tabular-nums">{{ abiertasDe(infra) }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Incidencias históricas</dt><dd class="text-lg font-semibold text-slate-900 tabular-nums">{{ incidenciasDe(infra).length }}</dd></div>
         </dl>
 
         <h3 [class]="tsec"><app-icon nombre="info" [tamano]="16" class="text-slate-400" /> Descripción</h3>
@@ -555,11 +554,11 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
 
         <h3 [class]="tsec">
           <app-icon nombre="alerta" [tamano]="16" class="text-slate-400" /> Incidencias del activo
-          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-200">{{ incidenciasDe(infra).length }}</span>
+          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-300/50">{{ incidenciasDe(infra).length }}</span>
         </h3>
         <div class="space-y-2">
           @for (inc of incidenciasDe(infra); track inc.id) {
-            <a class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-slate-300" [routerLink]="['/incidencias']" [queryParams]="{ ver: inc.id }">
+            <a class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-300/50 transition hover:bg-slate-500/5 hover:ring-slate-300" [routerLink]="['/incidencias']" [queryParams]="{ ver: inc.id }">
               <span class="code">{{ codigo('INC', inc.id) }}</span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold text-slate-900">{{ inc.titulo }}</span>
@@ -755,6 +754,10 @@ export class InfraestructuraComponent implements OnInit {
       .map(([id, v]) => ({ ...v, tono: this.tonoCategoria(id), porcentaje: Math.round((v.cantidad / total) * 100) }))
       .sort((a, b) => b.cantidad - a.cantidad);
   });
+
+  readonly segmentosCategoria = computed(() =>
+    this.distribucion().map((d) => ({ etiqueta: d.nombre, valor: d.cantidad, color: COLOR_TONO[d.tono] })),
+  );
 
   readonly ranking = computed(() => {
     const lista = this.infraestructuras()

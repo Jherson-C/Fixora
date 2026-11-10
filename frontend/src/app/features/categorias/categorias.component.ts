@@ -81,24 +81,24 @@ interface Resumen {
       @if (filtradas().length) {
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           @for (r of filtradas(); track r.categoria.id) {
-            <article class="card flex flex-col p-5 transition hover:shadow-md" [class.bg-slate-50]="!r.categoria.estadoActivo">
+            <article class="card flex flex-col p-5 transition" [class.opacity-70]="!r.categoria.estadoActivo">
               <div class="flex items-start gap-3">
                 <span class="grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset" [class]="tono(tonoCat(r.categoria.id)).tile"><app-icon nombre="capas" [tamano]="20" /></span>
                 <div class="min-w-0 flex-1">
-                  <span class="code bg-slate-50 text-slate-600 ring-slate-200">{{ codigo('CAT', r.categoria.id) }}</span>
-                  <h3 class="mt-1 truncate text-[15px] font-bold text-slate-900">{{ r.categoria.nombre }}</h3>
+                  <span class="code bg-slate-500/5 text-slate-600 ring-slate-300/50">{{ codigo('CAT', r.categoria.id) }}</span>
+                  <h3 class="mt-1 truncate text-[15px] font-semibold text-slate-900">{{ r.categoria.nombre }}</h3>
                 </div>
-                <span class="badge badge-sm" [class]="r.categoria.estadoActivo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-100 text-slate-500 ring-slate-200'">
+                <span class="badge badge-sm" [class]="r.categoria.estadoActivo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-100 text-slate-500 ring-slate-300/50'">
                   <span class="size-1.5 rounded-full" [class]="r.categoria.estadoActivo ? 'bg-emerald-500' : 'bg-slate-400'"></span>{{ r.categoria.estadoActivo ? 'Activa' : 'Inactiva' }}
                 </span>
               </div>
               <p class="mt-3 mb-4 flex-1 text-[13px] leading-relaxed text-slate-500">{{ r.categoria.descripcion || 'Sin descripción.' }}</p>
-              <div class="grid grid-cols-3 gap-2 border-t border-dashed border-slate-200 py-3">
-                <div><strong class="block text-lg font-bold text-slate-900 tabular-nums">{{ r.activos }}</strong><span class="text-[11.5px] text-slate-500">Activos</span></div>
-                <div><strong class="block text-lg font-bold text-slate-900 tabular-nums">{{ r.activos ? ((r.operativos / r.activos) * 100).toFixed(0) + '%' : '—' }}</strong><span class="text-[11.5px] text-slate-500">Operativos</span></div>
+              <div class="grid grid-cols-3 gap-2 border-t border-dashed border-slate-300/40 py-3">
+                <div><strong class="block text-lg font-semibold text-slate-900 tabular-nums">{{ r.activos }}</strong><span class="text-[11.5px] text-slate-500">Activos</span></div>
+                <div><strong class="block text-lg font-semibold text-slate-900 tabular-nums">{{ r.activos ? ((r.operativos / r.activos) * 100).toFixed(0) + '%' : '—' }}</strong><span class="text-[11.5px] text-slate-500">Operativos</span></div>
                 <div><strong class="block text-lg font-bold tabular-nums" [class]="r.abiertas ? 'text-red-600' : 'text-slate-900'">{{ r.abiertas }}</strong><span class="text-[11.5px] text-slate-500">Incid. abiertas</span></div>
               </div>
-              <div class="flex items-center gap-1 border-t border-slate-200 pt-3">
+              <div class="flex items-center gap-1 border-t border-slate-300/40 pt-3">
                 <a class="btn btn-ghost btn-sm mr-auto" routerLink="/infraestructura" [queryParams]="{ categoria: r.categoria.id }">
                   Ver activos <app-icon nombre="flecha" [tamano]="13" />
                 </a>
@@ -149,7 +149,7 @@ interface Resumen {
         </label>
         <textarea id="descripcion" class="input" rows="3" formControlName="descripcion" maxlength="255" placeholder="Qué tipo de activos agrupa esta categoría…"></textarea>
 
-        <label class="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200">
+        <label class="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-slate-500/5 p-3.5 ring-1 ring-slate-300/50">
           <span>
             <span class="block text-[13.5px] font-semibold text-slate-900">Categoría activa</span>
             <span class="text-xs text-slate-500">Las inactivas no aparecen al registrar activos nuevos.</span>

@@ -95,7 +95,7 @@ export class PaginadorServidor extends PaginadorBase {
   imports: [IconComponent],
   template: `
     @let p = paginador();
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 text-[13px] text-slate-500">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-300/40 px-5 py-3 text-[13px] text-slate-500">
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span>
           Mostrando <strong class="font-semibold text-slate-900 tabular-nums">{{ p.desde() }}–{{ p.hasta() }}</strong> de
@@ -146,7 +146,7 @@ export class PaginadorComponent {
   readonly cargando = input(false);
 
   readonly boton =
-    'grid h-8 min-w-8 place-items-center rounded-lg bg-superficie px-2 text-xs font-semibold text-slate-600 tabular-nums ring-1 ring-slate-200 hover:ring-slate-300 disabled:opacity-40';
+    'grid h-8 min-w-8 place-items-center rounded-lg bg-superficie px-2 text-xs font-semibold text-slate-600 tabular-nums ring-1 ring-slate-300/50 hover:ring-slate-300 disabled:opacity-40';
   readonly botonActivo =
     'grid h-8 min-w-8 place-items-center rounded-lg bg-marca px-2 text-xs font-semibold text-white tabular-nums ring-1 ring-indigo-600';
 }

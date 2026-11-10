@@ -77,7 +77,7 @@ const CARGA_MAXIMA = 4;
       </section>
 
       <section class="card overflow-hidden">
-        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 p-4">
+        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-300/40 p-4">
           <label class="relative min-w-52 flex-1 sm:max-w-sm">
             <app-icon nombre="buscar" [tamano]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
             <input
@@ -122,7 +122,7 @@ const CARGA_MAXIMA = 4;
               </thead>
               <tbody class="[&>tr:last-child>td]:border-b-0">
                 @for (t of pag.items(); track t.id) {
-                  <tr class="cursor-pointer transition-colors hover:bg-slate-50/80" (click)="detalleId.set(t.id ?? null)">
+                  <tr class="cursor-pointer" (click)="detalleId.set(t.id ?? null)">
                     <td class="td"><span class="code">{{ codigo('TEC', t.id) }}</span></td>
                     <td class="td">
                       <span class="flex items-center gap-3">
@@ -289,17 +289,17 @@ const CARGA_MAXIMA = 4;
         <dl class="grid grid-cols-2 gap-x-5 gap-y-4">
           <div><dt class="eyebrow mb-1 text-slate-400">Correo</dt><dd><a class="font-medium break-all text-indigo-600 hover:underline" [href]="'mailto:' + t.correo">{{ t.correo }}</a></dd></div>
           <div><dt class="eyebrow mb-1 text-slate-400">Teléfono</dt><dd><a class="font-medium text-indigo-600 tabular-nums hover:underline" [href]="'tel:' + t.telefono">{{ formatoTelefono(t.telefono) }}</a></dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Órdenes activas</dt><dd class="text-lg font-bold text-slate-900 tabular-nums">{{ carga(t) }}</dd></div>
-          <div><dt class="eyebrow mb-1 text-slate-400">Completadas</dt><dd class="text-lg font-bold text-slate-900 tabular-nums">{{ completados(t) }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Órdenes activas</dt><dd class="text-lg font-semibold text-slate-900 tabular-nums">{{ carga(t) }}</dd></div>
+          <div><dt class="eyebrow mb-1 text-slate-400">Completadas</dt><dd class="text-lg font-semibold text-slate-900 tabular-nums">{{ completados(t) }}</dd></div>
         </dl>
 
         <h3 [class]="tsec">
           <app-icon nombre="llave" [tamano]="16" class="text-slate-400" /> Mantenimientos asignados
-          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-200">{{ mantenimientosDe(t).length }}</span>
+          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-300/50">{{ mantenimientosDe(t).length }}</span>
         </h3>
         <div class="space-y-2">
           @for (m of mantenimientosDe(t); track m.id) {
-            <a class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-slate-300" [routerLink]="['/mantenimientos']" [queryParams]="{ ver: m.id }">
+            <a class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-300/50 transition hover:bg-slate-500/5 hover:ring-slate-300" [routerLink]="['/mantenimientos']" [queryParams]="{ ver: m.id }">
               <span class="code">{{ codigo('MNT', m.id) }}</span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold text-slate-900">{{ m.descripcion }}</span>

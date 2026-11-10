@@ -18,9 +18,9 @@ import { Component, input } from '@angular/core';
           </div>
         }
         <div class="card animate-pulse overflow-hidden">
-          <div class="border-b border-slate-200 p-4"><div class="h-9 w-80 max-w-full rounded-lg bg-slate-200"></div></div>
+          <div class="border-b border-slate-300/40 p-4"><div class="h-9 w-80 max-w-full rounded-lg bg-slate-200"></div></div>
           @for (i of [1, 2, 3, 4, 5]; track i) {
-            <div class="flex items-center gap-4 border-b border-slate-100 px-5 py-4 last:border-0">
+            <div class="flex items-center gap-4 border-b border-slate-300/30 px-5 py-4 last:border-0">
               <div class="h-6 w-20 rounded-md bg-slate-200"></div>
               <div class="flex-1 space-y-2">
                 <div class="h-3 w-2/5 rounded bg-slate-200"></div>

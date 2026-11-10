@@ -34,6 +34,7 @@ import { DrawerComponent, TITULO_SECCION } from '../../shared/components/drawer/
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { EstadoBadgeComponent } from '../../shared/components/estado-badge/estado-badge.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { MedidorComponent } from '../../shared/components/graficos/medidor.component';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { ModalComponent, PIE_MODAL } from '../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -54,6 +55,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
     EstadoBadgeComponent,
     EmptyStateComponent,
     KpiCardComponent,
+    MedidorComponent,
     IconComponent,
     PaginadorComponent,
     SpinnerComponent,
@@ -72,7 +74,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
-      <section class="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <section class="escalonar mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <app-kpi-card etiqueta="Incidencias activas" [valor]="activas().length" icono="alerta" tono="rojo">
           <ng-container pie><span>de {{ incidencias().length }} registradas</span></ng-container>
         </app-kpi-card>
@@ -83,15 +85,15 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
           <ng-container pie><span>{{ contar('PENDIENTE') }} {{ contar('PENDIENTE') === 1 ? 'pendiente' : 'pendientes' }} de validación</span></ng-container>
         </app-kpi-card>
         <app-kpi-card etiqueta="Resueltas" [valor]="contar('RESUELTA') + contar('CERRADA')" icono="check" tono="verde">
-          <ng-container pie>
-            <span>Tasa de resolución</span>
-            <span class="badge badge-sm bg-emerald-50 text-emerald-700 ring-emerald-200">{{ tasaResolucion() }}%</span>
-          </ng-container>
+          <div grafico class="flex h-full items-center justify-end">
+            <app-medidor [valor]="+tasaResolucion()" etiqueta="Tasa de resolución" leyenda="resueltas" color="var(--color-emerald-500)" [tamano]="46" />
+          </div>
+          <ng-container pie><span>Resueltas o cerradas de {{ incidencias().length }}</span></ng-container>
         </app-kpi-card>
       </section>
 
       <section class="card overflow-hidden">
-        <div class="border-b border-slate-200 p-4">
+        <div class="border-b border-slate-300/40 p-4">
           <div class="tabs" role="tablist" aria-label="Filtrar por estado">
             @for (t of pestanas(); track t.valor) {
               <button type="button" role="tab" class="tab" [attr.aria-selected]="pestana() === t.valor" (click)="cambiarPestana(t.valor)">
@@ -100,7 +102,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
             }
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 p-4">
+        <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-300/40 p-4">
           <div class="tabs" role="tablist" aria-label="Alcance">
             <button type="button" role="tab" class="tab" [attr.aria-selected]="!soloMias()" (click)="soloMias.set(false); pag.reiniciar()">
               <app-icon nombre="usuarios" [tamano]="15" /> Todas
@@ -153,7 +155,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
               </thead>
               <tbody class="[&>tr:last-child>td]:border-b-0">
                 @for (inc of pagina(); track inc.id) {
-                  <tr class="cursor-pointer transition-colors hover:bg-slate-50/80" (click)="abrirDetalle(inc)">
+                  <tr class="cursor-pointer" (click)="abrirDetalle(inc)">
                     <td class="td"><span class="code">{{ codigo('INC', inc.id) }}</span></td>
                     <td class="td max-w-[360px]" [title]="inc.descripcion">
                       <span class="block font-semibold text-slate-900">{{ inc.titulo }}</span>
@@ -271,7 +273,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
               <p class="hint-text">No hay activos registrados. Un administrador debe crearlos en Infraestructura.</p>
             }
             @if (infraSeleccionada(); as infra) {
-              <div class="mt-3 flex items-start gap-3 rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200">
+              <div class="mt-3 flex items-start gap-3 rounded-xl bg-slate-500/5 p-3.5 ring-1 ring-slate-300/50">
                 <app-icon nombre="info" [tamano]="16" class="mt-0.5 text-slate-400" />
                 <div class="min-w-0">
                   <p class="font-semibold text-slate-900">{{ infra.nombre }}</p>
@@ -297,7 +299,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
                 @for (e of estadosOpciones(); track e.valor) {
                   <label
                     class="relative flex flex-col gap-1 rounded-xl p-3 ring-1 transition"
-                    [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                    [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                     [class.opacity-50]="!auth.esGestor()"
                   >
                     <input type="radio" class="sr-only" formControlName="estado" [value]="e.valor" />
@@ -390,11 +392,11 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
 
         <h3 [class]="tsec">
           <app-icon nombre="llave" [tamano]="16" class="text-slate-400" /> Mantenimientos
-          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-200">{{ mantenimientosDe(inc).length }}</span>
+          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-300/50">{{ mantenimientosDe(inc).length }}</span>
         </h3>
         <div class="space-y-2">
           @for (m of mantenimientosDe(inc); track m.id) {
-            <a class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-slate-300" [routerLink]="['/mantenimientos']" [queryParams]="{ ver: m.id }">
+            <a class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-300/50 transition hover:bg-slate-500/5 hover:ring-slate-300" [routerLink]="['/mantenimientos']" [queryParams]="{ ver: m.id }">
               <span class="grid size-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset" [class]="tono(meta(m.estado).tono).tile"><app-icon nombre="llave" [tamano]="16" /></span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold text-slate-900">{{ m.descripcion }}</span>
@@ -414,13 +416,13 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
 
         <h3 [class]="tsec">
           <app-icon nombre="historial" [tamano]="16" class="text-slate-400" /> Historial de estados
-          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-200">{{ historialDe(inc).length }}</span>
+          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-300/50">{{ historialDe(inc).length }}</span>
         </h3>
         @if (historialDe(inc).length) {
           <ol class="relative space-y-4 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-px before:bg-slate-200">
             @for (h of historialDe(inc); track h.id) {
               <li class="relative flex gap-3">
-                <span class="relative z-10 mt-1 grid size-[15px] shrink-0 place-items-center rounded-full bg-superficie ring-1 ring-slate-200">
+                <span class="relative z-10 mt-1 grid size-[15px] shrink-0 place-items-center rounded-full bg-superficie ring-1 ring-slate-300/50">
                   <span class="size-[7px] rounded-full" [class]="tono(meta(h.estadoNuevo).tono).dot"></span>
                 </span>
                 <div class="min-w-0">
@@ -440,13 +442,13 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
 
         <h3 [class]="tsec">
           <app-icon nombre="comentario" [tamano]="16" class="text-slate-400" /> Comentarios
-          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-200">{{ comentariosDe(inc).length }}</span>
+          <span class="badge badge-sm ml-auto bg-slate-100 text-slate-600 ring-slate-300/50">{{ comentariosDe(inc).length }}</span>
         </h3>
         <div class="space-y-3.5">
           @for (c of comentariosDe(inc); track c.id) {
             <div class="flex gap-2.5">
               <span class="grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-bold ring-1 ring-inset" [class]="tono(tonoAvatar(c.autor?.nombre)).tile">{{ iniciales(c.autor?.nombre) }}</span>
-              <div class="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-slate-50 px-3.5 py-2.5 ring-1 ring-slate-200">
+              <div class="min-w-0 flex-1 rounded-xl rounded-tl-sm bg-slate-500/5 px-3.5 py-2.5 ring-1 ring-slate-300/50">
                 <div class="mb-1 flex items-center gap-2 text-xs text-slate-400">
                   <strong class="text-[12.5px] font-semibold text-slate-900">{{ c.autor?.nombre || 'Usuario' }}</strong>
                   <span>{{ hace(c.fechaCreacion) }}</span>

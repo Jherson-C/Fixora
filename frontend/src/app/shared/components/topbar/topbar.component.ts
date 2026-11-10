@@ -17,7 +17,7 @@ interface Miga {
   selector: 'app-topbar',
   imports: [RouterLink, IconComponent],
   template: `
-    <header class="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-200/70 bg-superficie/75 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 lg:px-8">
+    <header class="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-300/40 bg-superficie/55 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6 lg:px-8">
       <button type="button" class="btn-icon lg:hidden" aria-label="Abrir menú" (click)="toggleMenu.emit()">
         <app-icon nombre="menu" />
       </button>
@@ -36,18 +36,22 @@ interface Miga {
       </nav>
 
       <div class="ml-auto flex items-center gap-3">
-        <span class="hidden h-8 items-center gap-2 rounded-full bg-superficie px-3 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 xl:inline-flex">
+        <span class="hidden h-8 items-center gap-2 rounded-full bg-slate-500/5 px-3 text-xs font-semibold text-slate-600 ring-1 ring-slate-300/60 xl:inline-flex">
           <span class="size-1.5 rounded-full bg-emerald-500"></span>
           {{ hoy }}
         </span>
         <button
           type="button"
-          class="btn-icon size-9 rounded-xl ring-1 ring-slate-200"
+          class="btn-icon size-9 rounded-xl ring-1 ring-slate-300/60"
           [title]="tema.oscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
           [attr.aria-label]="tema.oscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
           (click)="tema.alternar()"
         >
-          <app-icon [nombre]="tema.oscuro() ? 'sol' : 'luna'" [tamano]="17" />
+          @if (tema.oscuro()) {
+            <app-icon nombre="sol" [tamano]="17" class="girar-entrada" />
+          } @else {
+            <app-icon nombre="luna" [tamano]="17" class="girar-entrada" />
+          }
         </button>
         @if (!miga().enIncidencias) {
           <a routerLink="/incidencias" [queryParams]="{ nueva: 1 }" class="btn btn-primary">
@@ -59,7 +63,7 @@ interface Miga {
           routerLink="/configuracion"
           [queryParams]="{ tab: 'perfil' }"
           class="hidden size-9 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white ring-2 ring-superficie md:grid"
-          [title]="'Mi perfil · ' + (auth.usuario()?.nombre || '')"
+          [title]="'Mi perfil: ' + (auth.usuario()?.nombre || '')"
         >{{ inicialesUsuario() }}</a>
       </div>
     </header>

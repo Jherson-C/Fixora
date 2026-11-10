@@ -1,36 +1,41 @@
 import { Component, computed, input } from '@angular/core';
 import { Tono, tono } from '../../../core/util/constantes';
+import { ContarDirective } from '../../directives/contar.directive';
 import { IconComponent, NombreIcono } from '../icon/icon.component';
 
-/** Tarjeta de indicador. El pie (atributo `pie`) muestra el desglose real. */
+/**
+ * Tarjeta de indicador en vidrio.
+ *  - `[grafico]`: mini visualización a la derecha de la cifra (sparkline, medidor…).
+ *  - `[pie]`: desglose real bajo la cifra.
+ */
 @Component({
   selector: 'app-kpi-card',
-  imports: [IconComponent],
+  imports: [IconComponent, ContarDirective],
   host: { class: 'block min-w-0' },
   template: `
-    <article class="card group relative flex h-full animate-aparecer flex-col overflow-hidden p-4 transition-transform hover:-translate-y-0.5 sm:p-5">
-      <!-- Resplandor del tono -->
-      <div
-        class="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full opacity-[0.16] blur-2xl transition-opacity group-hover:opacity-25"
-        [class]="clases().dot"
-        aria-hidden="true"
-      ></div>
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-70" [class]="clases().dot" aria-hidden="true"></div>
+    <article class="card card-viva relative flex h-full flex-col overflow-hidden p-4 sm:p-5">
+      <!-- Resplandor del tono, detrás del vidrio -->
+      <div class="pointer-events-none absolute -top-14 -right-12 -z-10 size-40 rounded-full opacity-25 blur-3xl" [class]="clases().dot" aria-hidden="true"></div>
 
-      <div class="relative flex items-start justify-between gap-3">
-        <span class="eyebrow text-slate-500">{{ etiqueta() }}</span>
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl shadow-sm ring-1 ring-inset" [class]="clases().tile">
-          <app-icon [nombre]="icono()" [tamano]="19" />
+      <div class="flex items-center gap-2.5">
+        <span class="grid size-8 shrink-0 place-items-center rounded-lg ring-1 ring-inset" [class]="clases().tile">
+          <app-icon [nombre]="icono()" [tamano]="16" />
         </span>
+        <span class="min-w-0 truncate text-[13px] font-medium text-slate-600" [title]="etiqueta()">{{ etiqueta() }}</span>
       </div>
-      <div class="relative mt-1 flex items-baseline gap-2">
-        <span class="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-[32px]">{{ valor() }}</span>
-        @if (unidad()) {
-          <span class="text-[13px] font-medium text-slate-500">{{ unidad() }}</span>
-        }
+
+      <div class="mt-3 flex items-end justify-between gap-3">
+        <div class="flex min-w-0 items-baseline gap-2">
+          <span class="cifra text-[26px] leading-none font-semibold text-slate-900 sm:text-[32px]" [appContar]="valor()"></span>
+          @if (unidad()) {
+            <span class="truncate text-[13px] text-slate-500">{{ unidad() }}</span>
+          }
+        </div>
+        <div class="h-12 w-[42%] max-w-28 shrink-0 empty:hidden"><ng-content select="[grafico]" /></div>
       </div>
+
       <div
-        class="relative mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-slate-200 pt-3 text-xs text-slate-500 empty:hidden [&:not(:empty)]:mt-4"
+        class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-300/40 pt-3 text-xs text-slate-500 empty:hidden [&:not(:empty)]:mt-4"
       ><ng-content select="[pie]" /></div>
     </article>
   `,

@@ -33,7 +33,7 @@ const PERMISOS: { accion: string; roles: string[] }[] = [
 const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; descripcion: string }> = {
   ADMIN: { etiqueta: 'Administrador', corto: 'Admin', clases: 'bg-violet-50 text-violet-700 ring-violet-200', descripcion: 'Control total de la plataforma: inventario, personas, roles y eliminaciones.' },
   TECNICO: { etiqueta: 'Técnico', corto: 'Técnico', clases: 'bg-indigo-50 text-indigo-700 ring-indigo-200', descripcion: 'Gestiona el estado de las incidencias, las órdenes de mantenimiento y los materiales.' },
-  USER: { etiqueta: 'Usuario reportante', corto: 'Usuario', clases: 'bg-slate-100 text-slate-600 ring-slate-200', descripcion: 'Reporta incidencias, comenta y da seguimiento a sus reportes.' },
+  USER: { etiqueta: 'Usuario reportante', corto: 'Usuario', clases: 'bg-slate-100 text-slate-600 ring-slate-300/50', descripcion: 'Reporta incidencias, comenta y da seguimiento a sus reportes.' },
 };
 
 @Component({
@@ -53,7 +53,7 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
           <button
             type="button"
             class="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors"
-            [class]="pestana() === p.valor ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+            [class]="pestana() === p.valor ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-slate-500/5 hover:text-slate-900'"
             [attr.aria-current]="pestana() === p.valor ? 'page' : null"
             (click)="irA(p.valor)"
           >
@@ -81,7 +81,7 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
                       {{ inicialesUsuario() }}
                     </span>
                     <div class="min-w-0 pt-12 pb-1">
-                      <h2 class="truncate text-xl font-bold text-slate-900">{{ auth.usuario()?.nombre || 'Usuario' }}</h2>
+                      <h2 class="truncate text-xl font-semibold text-slate-900">{{ auth.usuario()?.nombre || 'Usuario' }}</h2>
                       <p class="truncate text-[13px] text-slate-500">{{ auth.usuario()?.correo || '—' }}</p>
                     </div>
                     <span class="badge mb-1 ml-auto" [class]="rol().clases">{{ rol().etiqueta }}</span>
@@ -121,7 +121,7 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
                         <p class="hint-text">Lo asigna un administrador desde Usuarios.</p>
                       </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-5">
+                    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-300/40 pt-5">
                       @if (perfil.dirty) {
                         <button type="button" class="btn btn-ghost" (click)="restablecerPerfil()">Descartar</button>
                       }
@@ -163,10 +163,10 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
           <!-- ============ APARIENCIA ============ -->
           @case ('apariencia') {
             <article class="card">
-              <header class="flex flex-wrap items-center gap-4 border-b border-slate-200 px-6 py-5">
+              <header class="flex flex-wrap items-center gap-4 border-b border-slate-300/40 px-6 py-5">
                 <span class="grid size-11 place-items-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100"><app-icon nombre="paleta" [tamano]="20" /></span>
                 <div class="min-w-0 flex-1">
-                  <h2 class="text-[15px] font-bold text-slate-900">Apariencia y tema</h2>
+                  <h2 class="text-[15px] font-semibold text-slate-900">Apariencia y tema</h2>
                   <p class="text-[13px] text-slate-500">Personaliza la visualización de tu estación de trabajo. Se guarda en este navegador.</p>
                 </div>
                 <div class="tabs" role="tablist" aria-label="Cambio rápido de tema">
@@ -175,21 +175,21 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
                 </div>
               </header>
 
-              <section class="border-b border-slate-200 px-6 py-6">
+              <section class="border-b border-slate-300/40 px-6 py-6">
                 <h3 class="section-title">Modo visual</h3>
                 <div class="grid gap-3 md:grid-cols-3">
                   @for (m of modos; track m.valor) {
                     <button
                       type="button"
                       class="relative rounded-2xl p-4 text-left ring-1 transition"
-                      [class]="tema.modo() === m.valor ? 'bg-indigo-50/60 ring-2 ring-indigo-500' : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                      [class]="tema.modo() === m.valor ? 'bg-indigo-50/60 ring-2 ring-indigo-500' : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                       [attr.aria-pressed]="tema.modo() === m.valor"
                       (click)="tema.cambiarModo(m.valor)"
                     >
                       <span class="flex items-start gap-2.5">
                         <app-icon [nombre]="m.icono" [tamano]="18" class="mt-0.5 text-indigo-600" />
                         <span class="min-w-0 flex-1">
-                          <span class="block text-[13.5px] font-bold text-slate-900">{{ m.titulo }}</span>
+                          <span class="block text-[13.5px] font-semibold text-slate-900">{{ m.titulo }}</span>
                           <span class="block text-xs text-slate-500">{{ m.descripcion }}</span>
                         </span>
                         <span class="grid size-5 shrink-0 place-items-center rounded-full ring-1" [class]="tema.modo() === m.valor ? 'bg-marca text-white ring-[#4f46e5]' : 'ring-slate-300'">
@@ -224,20 +224,20 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
                     <button
                       type="button"
                       class="rounded-2xl p-4 text-left ring-1 transition"
-                      [class]="tema.densidad() === d.valor ? 'bg-indigo-50/60 ring-2 ring-indigo-500' : 'bg-superficie ring-slate-200 hover:ring-slate-300'"
+                      [class]="tema.densidad() === d.valor ? 'bg-indigo-50/60 ring-2 ring-indigo-500' : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
                       [attr.aria-pressed]="tema.densidad() === d.valor"
                       (click)="tema.cambiarDensidad(d.valor)"
                     >
                       <span class="flex items-center gap-2.5">
                         <app-icon nombre="densidad" [tamano]="18" class="text-indigo-600" />
                         <span class="flex-1">
-                          <span class="block text-[13.5px] font-bold text-slate-900">{{ d.titulo }}</span>
+                          <span class="block text-[13.5px] font-semibold text-slate-900">{{ d.titulo }}</span>
                           <span class="block text-xs text-slate-500">{{ d.descripcion }}</span>
                         </span>
                       </span>
-                      <span class="mt-4 block rounded-xl bg-slate-50 px-3 ring-1 ring-slate-200" [class]="d.valor === 'compacta' ? 'py-1' : 'py-2'">
+                      <span class="mt-4 block rounded-xl bg-slate-500/5 px-3 ring-1 ring-slate-300/50" [class]="d.valor === 'compacta' ? 'py-1' : 'py-2'">
                         @for (f of [1, 2, 3]; track f) {
-                          <span class="flex items-center gap-3 border-b border-slate-200 last:border-0" [class]="d.valor === 'compacta' ? 'py-1' : 'py-2.5'">
+                          <span class="flex items-center gap-3 border-b border-slate-300/40 last:border-0" [class]="d.valor === 'compacta' ? 'py-1' : 'py-2.5'">
                             <span class="h-2 w-10 rounded-full bg-indigo-200"></span>
                             <span class="h-2 flex-1 rounded-full bg-slate-200"></span>
                             <span class="h-2 w-8 rounded-full bg-emerald-200"></span>
@@ -268,14 +268,14 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
             <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
               @for (g of catalogos; track g.titulo) {
                 <article class="card overflow-hidden">
-                  <header class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
+                  <header class="flex items-center gap-3 border-b border-slate-300/40 px-5 py-4">
                     <span class="grid size-9 place-items-center rounded-lg ring-1 ring-inset" [class]="tono(g.tono).tile"><app-icon [nombre]="g.icono" [tamano]="17" /></span>
                     <div>
-                      <h2 class="text-[14.5px] font-bold text-slate-900">{{ g.titulo }}</h2>
+                      <h2 class="text-[14.5px] font-semibold text-slate-900">{{ g.titulo }}</h2>
                       <p class="font-mono text-[11px] text-slate-400">{{ g.tabla }}.estado</p>
                     </div>
                   </header>
-                  <ul class="divide-y divide-slate-100">
+                  <ul class="divide-y divide-slate-300/30">
                     @for (e of g.estados; track e.valor) {
                       <li class="px-5 py-3">
                         <div class="flex items-center justify-between gap-3">
@@ -298,8 +298,8 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
           <!-- ============ PERMISOS ============ -->
           @case ('permisos') {
             <article class="card overflow-hidden">
-              <header class="border-b border-slate-200 px-6 py-5">
-                <h2 class="text-[15px] font-bold text-slate-900">Permisos por rol</h2>
+              <header class="border-b border-slate-300/40 px-6 py-5">
+                <h2 class="text-[15px] font-semibold text-slate-900">Permisos por rol</h2>
                 <p class="text-[13px] text-slate-500">Tu rol está resaltado. El backend valida cada permiso; solo un administrador puede cambiar roles.</p>
               </header>
               <div class="relative overflow-x-auto">

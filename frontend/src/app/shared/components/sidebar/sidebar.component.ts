@@ -31,7 +31,7 @@ const ROLES: Record<string, string> = {
   imports: [RouterLink, RouterLinkActive, IconComponent, LogoComponent],
   host: { class: 'block h-full' },
   template: `
-    <aside class="tema-fijo relative flex h-full flex-col overflow-hidden border-r border-white/5 bg-navy-900 text-slate-400">
+    <aside class="tema-fijo sidebar-vidrio relative flex h-full flex-col overflow-hidden border-r border-white/[0.07] text-slate-400">
       <!-- Resplandor de marca -->
       <div class="pointer-events-none absolute -top-24 -left-20 size-72 rounded-full bg-indigo-600/25 blur-3xl" aria-hidden="true"></div>
       <div class="pointer-events-none absolute -bottom-32 -right-24 size-72 rounded-full bg-violet-600/10 blur-3xl" aria-hidden="true"></div>
@@ -45,11 +45,10 @@ const ROLES: Record<string, string> = {
       <!-- Navegación -->
       <nav class="relative flex-1 overflow-y-auto px-3 pb-4" aria-label="Navegación principal">
         <div class="flex items-center justify-between px-3 pt-4 pb-2.5">
-          <span class="text-[11px] font-bold tracking-[0.14em] text-slate-400 uppercase">Operaciones</span>
-          <span class="font-mono text-[10.5px] text-slate-500">CMDB v4</span>
+          <span class="text-[12px] font-semibold text-slate-500">Operaciones</span>
         </div>
 
-        <ul class="space-y-1">
+        <ul class="lista-viva space-y-1">
           @for (enlace of enlaces; track enlace.ruta) {
             <li>
               <a
@@ -57,27 +56,26 @@ const ROLES: Record<string, string> = {
                 routerLinkActive
                 #rla="routerLinkActive"
                 [attr.aria-current]="rla.isActive ? 'page' : null"
-                class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors"
+                class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors"
                 [class]="rla.isActive ? activo : inactivo"
                 (click)="navegar.emit()"
               >
-                <app-icon [nombre]="enlace.icono" [tamano]="19" [class]="rla.isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'" />
+                <app-icon [nombre]="enlace.icono" [tamano]="19" [class]="rla.isActive ? 'text-indigo-300' : 'text-slate-500 group-hover:text-slate-200'" />
                 <span class="min-w-0 flex-1 truncate">{{ enlace.etiqueta }}</span>
 
                 @if (enlace.live) {
                   <span
-                    class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold tracking-wide ring-1"
-                    [class]="rla.isActive ? 'bg-white/15 text-white ring-white/25' : 'bg-emerald-500/10 text-emerald-300 ring-emerald-400/30'"
-                  >
+                    class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/30"
+                                      >
                     <span class="relative flex size-1.5">
                       <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                       <span class="relative inline-flex size-1.5 rounded-full bg-emerald-400"></span>
                     </span>
-                    LIVE
+                    En vivo
                   </span>
                 } @else if (enlace.contador && enlace.contador() !== null) {
                   <span
-                    class="min-w-6 rounded-full px-2 py-0.5 text-center font-mono text-[11px] font-semibold tabular-nums ring-1"
+                    class="min-w-6 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold tabular-nums ring-1"
                     [class]="claseContador(enlace, rla.isActive)"
                   >
                     {{ formatear(enlace.contador()!) }}
@@ -95,7 +93,7 @@ const ROLES: Record<string, string> = {
       <div class="relative m-3 flex items-center gap-3 rounded-xl bg-white/[0.04] p-2.5 ring-1 ring-white/10 backdrop-blur">
         <span class="relative grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
           {{ inicialesUsuario() }}
-          <span class="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-400 ring-2 ring-navy-800"></span>
+          <span class="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-400 ring-2 ring-navy-900"></span>
         </span>
         <div class="min-w-0 flex-1 leading-tight">
           <p class="truncate text-[13px] font-semibold text-slate-100">{{ auth.usuario()?.nombre || 'Usuario' }}</p>
@@ -120,17 +118,17 @@ export class SidebarComponent {
   readonly navegar = output<void>();
 
   readonly activo =
-    'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white shadow-lg shadow-[#4f46e5]/30 ring-1 ring-inset ring-white/15';
-  readonly inactivo = 'text-slate-400 hover:bg-white/5 hover:text-slate-100';
+    'bg-gradient-to-r from-indigo-500/25 via-indigo-500/10 to-transparent text-white ring-1 ring-inset ring-indigo-300/20 before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-indigo-400 before:shadow-[0_0_14px_2px_rgb(129_140_248/0.7)]';
+  readonly inactivo = 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100';
 
   readonly inicialesUsuario = computed(() => iniciales(this.auth.usuario()?.nombre || 'Usuario'));
   readonly rolLegible = computed(() => ROLES[this.auth.rol() ?? 'USER'] ?? 'Usuario');
 
   readonly enlaces: Enlace[] = [
-    { ruta: '/dashboard', etiqueta: 'Dashboard', icono: 'dashboard', live: true },
+    { ruta: '/dashboard', etiqueta: 'Dashboard', icono: 'dashboard' },
     {
       ruta: '/infraestructura',
-      etiqueta: 'Infraestructura / Activos',
+      etiqueta: 'Infraestructura',
       icono: 'server',
       contador: this.contadores.activos,
     },
@@ -154,7 +152,7 @@ export class SidebarComponent {
 
   claseContador(enlace: Enlace, activo: boolean): string {
     if (activo) {
-      return 'bg-white/20 text-white ring-white/30';
+      return 'bg-indigo-400/15 text-indigo-200 ring-indigo-300/30';
     }
     if (enlace.alerta && (enlace.contador?.() ?? 0) > 0) {
       return 'bg-red-500 text-white ring-red-400';

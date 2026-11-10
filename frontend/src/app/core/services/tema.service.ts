@@ -52,7 +52,14 @@ export class TemaService {
     });
   }
 
+  private temporizador: ReturnType<typeof setTimeout> | undefined;
+
   cambiarModo(modo: ModoTema): void {
+    // Los colores se funden durante el cambio en lugar de saltar.
+    const raiz = document.documentElement;
+    raiz.classList.add('cambiando-tema');
+    clearTimeout(this.temporizador);
+    this.temporizador = setTimeout(() => raiz.classList.remove('cambiando-tema'), 450);
     this.modo.set(modo);
     guardar(CLAVE_TEMA, modo);
   }

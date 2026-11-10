@@ -61,9 +61,9 @@ export const TONOS: Record<Tono, ClasesTono> = {
     selected: 'bg-violet-50 ring-2 ring-violet-500',
   },
   gris: {
-    badge: 'bg-slate-100 text-slate-600 ring-slate-200',
+    badge: 'bg-slate-100 text-slate-600 ring-slate-300/50',
     dot: 'bg-slate-400',
-    tile: 'bg-slate-100 text-slate-500 ring-slate-200',
+    tile: 'bg-slate-100 text-slate-500 ring-slate-300/50',
     text: 'text-slate-500',
     selected: 'bg-slate-100 ring-2 ring-slate-500',
   },
@@ -74,6 +74,17 @@ export const TONOS: Record<Tono, ClasesTono> = {
     text: 'text-cyan-600',
     selected: 'bg-cyan-50 ring-2 ring-cyan-500',
   },
+};
+
+/** Color CSS de cada tono, para marcas de gráficos (SVG y barras). */
+export const COLOR_TONO: Record<Tono, string> = {
+  azul: 'var(--color-indigo-500)',
+  verde: 'var(--color-emerald-500)',
+  ambar: 'var(--color-amber-500)',
+  rojo: 'var(--color-red-500)',
+  violeta: 'var(--color-violet-500)',
+  gris: 'var(--color-slate-400)',
+  cian: 'var(--color-cyan-500)',
 };
 
 export function tono(t: Tono | null | undefined): ClasesTono {

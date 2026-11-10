@@ -18,6 +18,7 @@ import { InfraestructuraService } from '../../core/services/infraestructura.serv
 import { MantenimientoService } from '../../core/services/mantenimiento.service';
 import { MaterialUsadoService } from '../../core/services/material-usado.service';
 import {
+  COLOR_TONO,
   ESTADOS_INCIDENCIA,
   Tono,
   codigo,
@@ -32,6 +33,14 @@ import {
 import { aFecha, formatoDuracion, haceCuanto, horasEntre } from '../../core/util/fechas';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { EstadoBadgeComponent } from '../../shared/components/estado-badge/estado-badge.component';
+import { AreaComponent, PuntoArea } from '../../shared/components/graficos/area.component';
+import { SerieBarras } from '../../shared/components/graficos/barras.component';
+import { RankingBarrasComponent } from '../../shared/components/graficos/ranking-barras.component';
+import { DonaComponent, SegmentoDona } from '../../shared/components/graficos/dona.component';
+import { MedidorComponent } from '../../shared/components/graficos/medidor.component';
+import { MiniBarrasComponent } from '../../shared/components/graficos/mini-barras.component';
+import { SparklineComponent } from '../../shared/components/graficos/sparkline.component';
+import { ContarDirective } from '../../shared/directives/contar.directive';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -51,6 +60,7 @@ interface Evento {
 
 const PESO_ESTADO: Record<string, number> = { ABIERTA: 0, EN_PROGRESO: 1, PENDIENTE: 2 };
 const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACTIVO: 2, ACTIVO: 3 };
+const DIA_MS = 86_400_000;
 
 @Component({
   selector: 'app-dashboard',
@@ -62,6 +72,13 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
     SpinnerComponent,
     EmptyStateComponent,
     IconComponent,
+    ContarDirective,
+    AreaComponent,
+    RankingBarrasComponent,
+    DonaComponent,
+    MedidorComponent,
+    MiniBarrasComponent,
+    SparklineComponent,
   ],
   template: `
     <app-page-header
@@ -70,7 +87,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
       subtitulo="Supervisión de infraestructura, incidencias abiertas y trabajo técnico en curso."
     >
       @if (actualizado()) {
-        <span class="inline-flex h-9 items-center gap-2 rounded-lg bg-superficie px-3 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
+        <span class="inline-flex h-9 items-center gap-2 rounded-xl bg-slate-500/5 px-3 text-xs font-semibold text-slate-600 ring-1 ring-slate-300/60">
           <span class="relative flex size-2">
             <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
@@ -100,12 +117,15 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
     }
 
     @if (!cargando()) {
-      <section class="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Indicadores clave">
+      <section class="escalonar mb-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label="Indicadores clave">
         <app-kpi-card etiqueta="Activos de infraestructura" [valor]="infraestructuras().length" unidad="registrados" icono="server" tono="azul">
+          <div grafico class="flex h-full items-center justify-end">
+            <app-medidor [valor]="+disponibilidad()" etiqueta="Activos operativos" leyenda="operativos" color="var(--color-emerald-500)" [tamano]="46" />
+          </div>
           <ng-container pie>
-            <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-emerald-500"></span>{{ disponibilidad() }}% operativos</span>
+            <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-emerald-500"></span>{{ activosOperativos() }} de {{ infraestructuras().length }} en línea</span>
             @if (activosCriticos() > 0) {
-              <span class="badge badge-sm bg-red-50 text-red-700 ring-red-200">{{ activosCriticos() }} críticos</span>
+              <span class="badge badge-sm bg-red-50 text-red-700 ring-red-200">{{ activosCriticos() }} {{ activosCriticos() === 1 ? 'crítico' : 'críticos' }}</span>
             } @else {
               <span class="badge badge-sm bg-emerald-50 text-emerald-700 ring-emerald-200">Sin críticos</span>
             }
@@ -113,10 +133,20 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
         </app-kpi-card>
 
         <app-kpi-card etiqueta="Incidencias activas" [valor]="incidenciasActivas().length" unidad="abiertas" icono="alerta" tono="rojo">
+          <div grafico class="flex h-full items-center justify-end" title="Porcentaje de incidencias resueltas o cerradas">
+            <app-medidor [valor]="porcentajeResueltas()" etiqueta="Incidencias resueltas o cerradas" leyenda="resueltas" color="var(--color-serie-1)" [tamano]="46" />
+          </div>
           <ng-container pie>
-            <span class="flex flex-wrap gap-1">
+            @if (desgloseActivas().length) {
+              <span class="flex h-1.5 w-full gap-[2px] overflow-hidden rounded-full" aria-hidden="true">
+                @for (e of desgloseActivas(); track e.valor) {
+                  <span class="h-full basis-0" [class]="tono(e.tono).dot" [style.flex-grow]="e.cantidad"></span>
+                }
+              </span>
+            }
+            <span class="flex flex-wrap gap-x-3 gap-y-1">
               @for (e of desgloseActivas(); track e.valor) {
-                <span class="badge badge-sm rounded-md" [class]="tono(e.tono).badge">{{ e.cantidad }} {{ e.etiqueta }}</span>
+                <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full" [class]="tono(e.tono).dot"></span>{{ e.cantidad }} {{ plural(e.etiqueta, e.cantidad) }}</span>
               } @empty {
                 <span>Todo bajo control</span>
               }
@@ -125,6 +155,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
         </app-kpi-card>
 
         <app-kpi-card etiqueta="Mantenimientos en curso" [valor]="mantenimientosActivos().length" unidad="órdenes" icono="llave" tono="violeta">
+          <app-mini-barras grafico class="h-full" [valores]="actividad().ordenes" color="var(--color-violet-500)" descripcion="Órdenes iniciadas por día en los últimos 14 días" title="Órdenes iniciadas por día, últimos 14 días" />
           <ng-container pie>
             <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-indigo-500"></span>{{ enEjecucion() }} en ejecución</span>
             <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-violet-500"></span>{{ programados() }} {{ programados() === 1 ? 'programado' : 'programados' }}</span>
@@ -132,43 +163,44 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
         </app-kpi-card>
 
         <app-kpi-card etiqueta="Tiempo medio de intervención" [valor]="tiempoMedio()" icono="reloj" tono="verde">
+          <app-sparkline grafico class="h-full" [valores]="serieDuraciones()" color="var(--color-emerald-500)" descripcion="Duración de los últimos mantenimientos completados, en horas" />
           <ng-container pie>
             <span>{{ completadosConFecha() }} {{ completadosConFecha() === 1 ? 'completado' : 'completados' }}</span>
-            <span class="badge badge-sm bg-slate-100 text-slate-600 ring-slate-200" title="Suma de cantidad × costo unitario">{{ costoTotal() }} materiales</span>
+            <span class="badge badge-sm bg-slate-100 text-slate-600 ring-slate-300/50" title="Suma de cantidad × costo unitario">{{ costoTotal() }} en materiales</span>
           </ng-container>
         </app-kpi-card>
       </section>
 
-
       <!-- Panel personal según el rol -->
-      <section class="card relative mb-5 animate-aparecer overflow-hidden">
-        <div class="pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#6366f1] to-[#7c3aed]" aria-hidden="true"></div>
-        <div class="grid grid-cols-1 gap-0 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <div class="relative overflow-hidden border-b border-slate-200 p-5 lg:border-r lg:border-b-0">
-            <div class="reticula pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+      <section class="card mb-5 overflow-hidden">
+        <div class="grid grid-cols-1 gap-0 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div class="relative overflow-hidden border-b border-slate-300/40 p-5 lg:border-r lg:border-b-0">
+            <div class="pointer-events-none absolute -top-16 -left-16 size-48 rounded-full bg-indigo-500/20 blur-3xl" aria-hidden="true"></div>
             <div class="relative">
-              <p class="eyebrow text-indigo-600">Tu espacio · {{ rolEtiqueta() }}</p>
+              <p class="eyebrow text-indigo-600">Tu espacio de {{ rolEtiqueta().toLowerCase() }}</p>
               @switch (rolActual()) {
                 @case ('ADMIN') {
-                  <h2 class="mt-1 text-lg font-bold text-slate-900">Atención requerida</h2>
+                  <h2 class="mt-1 text-lg font-semibold text-slate-900">Atención requerida</h2>
                   <p class="mt-1 text-[13px] text-slate-500">Lo que necesita una decisión del administrador.</p>
-                  <div class="mt-4 grid grid-cols-3 gap-2">
-                    <a routerLink="/incidencias" [queryParams]="{ asignacion: 'sin' }" class="rounded-xl bg-superficie p-3 ring-1 ring-slate-200 transition hover:ring-amber-300">
-                      <strong class="block text-xl font-extrabold text-amber-600 tabular-nums">{{ sinAsignar().length }}</strong>
-                      <span class="text-[11.5px] leading-tight text-slate-500">Sin técnico</span>
-                    </a>
-                    <a routerLink="/infraestructura" class="rounded-xl bg-superficie p-3 ring-1 ring-slate-200 transition hover:ring-red-300">
-                      <strong class="block text-xl font-extrabold text-red-600 tabular-nums">{{ activosCriticos() }}</strong>
-                      <span class="text-[11.5px] leading-tight text-slate-500">Activos críticos</span>
-                    </a>
-                    <a routerLink="/mantenimientos" class="rounded-xl bg-superficie p-3 ring-1 ring-slate-200 transition hover:ring-indigo-300">
-                      <strong class="block text-xl font-extrabold text-indigo-600 tabular-nums">{{ enEjecucion() }}</strong>
-                      <span class="text-[11.5px] leading-tight text-slate-500">En ejecución</span>
-                    </a>
-                  </div>
+                  <ul class="lista-viva mt-4 space-y-1.5">
+                    @for (a of atencion(); track a.etiqueta) {
+                      <li>
+                        <a
+                          [routerLink]="a.ruta"
+                          [queryParams]="a.params"
+                          class="group flex items-center gap-3 rounded-xl bg-slate-500/5 px-3 py-2.5 ring-1 ring-slate-300/40 transition hover:bg-slate-500/10 hover:ring-slate-400/60"
+                        >
+                          <span class="size-2 shrink-0 rounded-full" [class]="a.punto"></span>
+                          <span class="min-w-0 flex-1 truncate text-[13px] text-slate-600 group-hover:text-slate-900">{{ a.etiqueta }}</span>
+                          <strong class="cifra text-lg leading-none font-semibold" [class]="a.valor ? a.texto : 'text-slate-400'">{{ a.valor }}</strong>
+                          <app-icon nombre="derecha" [tamano]="14" class="text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                        </a>
+                      </li>
+                    }
+                  </ul>
                 }
                 @case ('TECNICO') {
-                  <h2 class="mt-1 text-lg font-bold text-slate-900">Mis órdenes asignadas</h2>
+                  <h2 class="mt-1 text-lg font-semibold text-slate-900">Mis órdenes asignadas</h2>
                   <p class="mt-1 text-[13px] text-slate-500">
                     @if (misOrdenes().length) {
                       Tienes <strong class="text-slate-900">{{ misOrdenes().length }}</strong> {{ misOrdenes().length === 1 ? 'orden activa' : 'órdenes activas' }}.
@@ -181,9 +213,9 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                   </a>
                 }
                 @default {
-                  <h2 class="mt-1 text-lg font-bold text-slate-900">Mis incidencias</h2>
+                  <h2 class="mt-1 text-lg font-semibold text-slate-900">Mis incidencias</h2>
                   <p class="mt-1 text-[13px] text-slate-500">
-                    {{ misIncidenciasActivas() }} activas · {{ misIncidencias().length - misIncidenciasActivas() }} resueltas o cerradas
+                    {{ misIncidenciasActivas() }} activas, {{ misIncidencias().length - misIncidenciasActivas() }} resueltas o cerradas
                   </p>
                   <div class="mt-4 flex flex-wrap gap-2">
                     <a routerLink="/incidencias" [queryParams]="{ nueva: 1 }" class="btn btn-primary btn-sm"><app-icon nombre="mas" [tamano]="14" /> Reportar</a>
@@ -194,20 +226,26 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
             </div>
           </div>
 
-          <div class="min-w-0 p-2">
+          <div class="flex min-w-0 flex-col p-2">
             @let lista = listaPersonal();
+            <div class="flex items-center justify-between gap-3 px-3 pt-2.5 pb-2">
+              <h3 class="text-[13.5px] font-semibold text-slate-900">{{ tituloLista() }}</h3>
+              <a [routerLink]="enlaceLista().ruta" [queryParams]="enlaceLista().params" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+                Ver todo <app-icon nombre="flecha" [tamano]="13" />
+              </a>
+            </div>
             @if (lista.length) {
-              <ul class="divide-y divide-slate-100">
+              <ul class="lista-viva divide-y divide-slate-300/30">
                 @for (item of lista; track item.clave) {
                   <li>
-                    <a [routerLink]="item.ruta" [queryParams]="item.params" class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-50">
+                    <a [routerLink]="item.ruta" [queryParams]="item.params" class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-500/5">
                       <span class="code shrink-0">{{ item.codigo }}</span>
                       <span class="min-w-0 flex-1">
                         <span class="block truncate font-semibold text-slate-900">{{ item.titulo }}</span>
                         <span class="block truncate text-xs text-slate-500">{{ item.detalle }}</span>
                       </span>
                       @if (item.accion) {
-                        <span class="hidden text-xs font-semibold text-indigo-600 sm:inline">{{ item.accion }} →</span>
+                        <span class="hidden items-center gap-1 text-xs font-semibold text-indigo-600 sm:inline-flex">{{ item.accion }} <app-icon nombre="derecha" [tamano]="13" /></span>
                       }
                       <app-estado-badge [estado]="item.estado" [pequeno]="true" />
                     </a>
@@ -220,15 +258,46 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
           </div>
         </div>
       </section>
-      <section class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div class="flex min-w-0 flex-col gap-4">
+
+      <section class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div class="escalonar flex min-w-0 flex-col gap-4">
+          <!-- Actividad -->
+          <article class="card p-5">
+            <header class="mb-5 flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <h2 class="text-[15px] font-semibold text-slate-900">Actividad operativa</h2>
+                <p class="mt-0.5 text-[13px] text-slate-500">Cambios de estado, comentarios y órdenes iniciadas en los últimos 14 días</p>
+              </div>
+              <div class="text-right">
+                <strong class="cifra block text-[28px] leading-none font-semibold text-slate-900" [appContar]="actividad().actual"></strong>
+                @if (actividad().variacion; as v) {
+                  <span class="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold" [class]="v.sube ? 'text-emerald-600' : 'text-slate-500'">
+                    {{ v.texto }} frente a los 14 días previos
+                  </span>
+                } @else {
+                  <span class="mt-1.5 block text-xs text-slate-500">movimientos</span>
+                }
+              </div>
+            </header>
+            @if (actividad().actual > 0) {
+              <app-area [puntos]="actividad().puntos" nombre="Movimientos" [alto]="210" />
+            } @else {
+              <app-empty-state
+                icono="actividad"
+                titulo="Sin movimientos en los últimos 14 días"
+                mensaje="Cuando el equipo cambie estados, comente o inicie órdenes, la tendencia aparecerá aquí."
+                [compacto]="true"
+              />
+            }
+          </article>
+
           <!-- Incidencias prioritarias -->
           <article class="card overflow-hidden">
-            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-              <h2 class="flex items-center gap-2.5 text-[15px] font-bold text-slate-900">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/40 px-5 py-4">
+              <h2 class="flex items-center gap-2.5 text-[15px] font-semibold text-slate-900">
                 <app-icon nombre="triangulo" class="text-red-500" />
                 Incidencias prioritarias en curso
-                <span class="badge badge-sm bg-slate-100 text-slate-600 ring-slate-200">{{ incidenciasActivas().length }} activas</span>
+                <span class="badge badge-sm bg-slate-100 text-slate-600 ring-slate-300/50">{{ incidenciasActivas().length }} activas</span>
               </h2>
               <a routerLink="/incidencias" class="inline-flex items-center gap-1 text-[13px] font-semibold text-indigo-600 hover:text-indigo-700">
                 Ver todas <app-icon nombre="flecha" [tamano]="14" />
@@ -240,7 +309,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                 <table class="w-full border-separate border-spacing-0 text-[13.5px]">
                   <thead>
                     <tr>
-                      <th class="th">ID / Incidencia</th>
+                      <th class="th">Incidencia</th>
                       <th class="th">Activo afectado</th>
                       <th class="th">Responsable</th>
                       <th class="th">Estado</th>
@@ -249,7 +318,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                   </thead>
                   <tbody class="[&>tr:last-child>td]:border-b-0">
                     @for (inc of prioritarias(); track inc.id) {
-                      <tr class="cursor-pointer transition-colors hover:bg-slate-50/80" (click)="verIncidencia(inc)">
+                      <tr class="cursor-pointer" (click)="verIncidencia(inc)">
                         <td class="td">
                           <span class="code">{{ codigo('INC', inc.id) }}</span>
                           <span class="mt-1.5 block font-semibold text-slate-900">{{ inc.titulo }}</span>
@@ -286,76 +355,45 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
             }
           </article>
 
-          <!-- Distribución -->
-          <article class="card">
-            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-              <h2 class="flex items-center gap-2.5 text-[15px] font-bold text-slate-900">
-                <app-icon nombre="grafico" class="text-slate-400" />
-                Incidencias por categoría de activo
-              </h2>
+          <!-- Por categoría -->
+          <article class="card p-5">
+            <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="text-[15px] font-semibold text-slate-900">Incidencias por categoría de activo</h2>
+                <p class="mt-0.5 text-[13px] text-slate-500">Qué tipo de infraestructura concentra más fallos</p>
+              </div>
               <span class="text-xs text-slate-500">{{ incidencias().length }} registradas</span>
             </header>
-            <div class="p-5">
-              @if (incidencias().length) {
-                <div class="flex h-2 gap-0.5 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="Distribución por estado">
-                  @for (e of desgloseTotal(); track e.valor) {
-                    <span [class]="tono(e.tono).dot" [style.flex-grow]="e.cantidad" [title]="e.etiqueta + ': ' + e.cantidad"></span>
-                  }
-                </div>
-                <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-500">
-                  @for (e of desgloseTotal(); track e.valor) {
-                    <a
-                      routerLink="/incidencias"
-                      [queryParams]="{ estado: e.valor }"
-                      class="-mx-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 transition hover:bg-slate-100 hover:text-slate-700"
-                      [title]="'Ver incidencias: ' + e.etiqueta"
-                    >
-                      <span class="size-1.5 rounded-full" [class]="tono(e.tono).dot"></span>{{ e.etiqueta }}
-                      <strong class="font-semibold text-slate-900 tabular-nums">{{ e.cantidad }}</strong>
-                    </a>
-                  }
-                </div>
-
-                <div class="relative mt-6 flex h-52 items-end gap-3 border-b border-slate-200 px-1 pt-6">
-                  <div class="pointer-events-none absolute inset-x-0 top-6 bottom-0 flex flex-col justify-between" aria-hidden="true">
-                    <span class="border-t border-dashed border-slate-100"></span>
-                    <span class="border-t border-dashed border-slate-100"></span>
-                    <span class="border-t border-dashed border-slate-100"></span>
-                    <span></span>
-                  </div>
-                  @for (b of barrasCategoria(); track b.nombre) {
-                    <div class="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-                      <div
-                        class="relative w-full max-w-14 rounded-t-md bg-gradient-to-b from-indigo-400 to-indigo-600 transition-all hover:brightness-110"
-                        [style.height.%]="b.alto"
-                        [title]="b.nombre + ': ' + b.total + ' incidencias (' + b.activas + ' activas)'"
-                      >
-                        <span class="absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-700 tabular-nums">{{ b.total }}</span>
-                      </div>
-                    </div>
-                  }
-                </div>
-                <div class="flex gap-3 px-1 pt-2">
-                  @for (b of barrasCategoria(); track b.nombre) {
-                    <span class="min-w-0 flex-1 truncate text-center text-[11.5px] text-slate-500" [title]="b.nombre">{{ b.nombre }}</span>
-                  }
-                </div>
-              } @else {
-                <app-empty-state icono="grafico" titulo="Sin datos todavía" mensaje="Las gráficas aparecerán cuando se reporten incidencias." [compacto]="true" />
-              }
-            </div>
+            @if (incidencias().length) {
+              <app-ranking-barras [grupos]="gruposCategoria()" [series]="seriesCategoria" titulo="Incidencias por categoría" />
+            } @else {
+              <app-empty-state icono="grafico" titulo="Sin datos todavía" mensaje="Las gráficas aparecerán cuando se reporten incidencias." [compacto]="true" />
+            }
           </article>
         </div>
 
-        <div class="flex min-w-0 flex-col gap-4">
+        <div class="escalonar flex min-w-0 flex-col gap-4">
+          <!-- Estados -->
+          <article class="card p-5">
+            <header class="mb-4">
+              <h2 class="text-[15px] font-semibold text-slate-900">Incidencias por estado</h2>
+              <p class="mt-0.5 text-[13px] text-slate-500">Pulsa un estado para ver su lista</p>
+            </header>
+            @if (incidencias().length) {
+              <app-dona [segmentos]="segmentosEstado()" etiquetaTotal="incidencias" />
+            } @else {
+              <app-empty-state icono="grafico" titulo="Aún no hay incidencias" [compacto]="true" />
+            }
+          </article>
+
           <!-- Estado de activos -->
           <article class="card overflow-hidden">
-            <header class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-              <h2 class="text-[15px] font-bold text-slate-900">Estado de activos</h2>
+            <header class="flex items-center justify-between gap-3 border-b border-slate-300/40 px-5 py-4">
+              <h2 class="text-[15px] font-semibold text-slate-900">Estado de activos</h2>
               <span class="badge badge-sm bg-emerald-50 text-emerald-700 ring-emerald-200">{{ infraestructuras().length }} monitoreados</span>
             </header>
             @if (activosDestacados().length) {
-              <ul class="divide-y divide-slate-100">
+              <ul class="lista-viva divide-y divide-slate-300/30">
                 @for (a of activosDestacados(); track a.infra.id) {
                   <li class="flex items-center gap-3 px-5 py-3">
                     <div class="min-w-0 flex-1">
@@ -363,7 +401,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                       <p class="truncate text-[12.5px] text-slate-500">
                         {{ a.infra.categoria.nombre || 'Sin categoría' }}
                         @if (a.abiertas) {
-                          · <span class="text-red-600">{{ a.abiertas }} incid. {{ a.abiertas === 1 ? 'abierta' : 'abiertas' }}</span>
+                          <span class="text-red-600">, {{ a.abiertas }} {{ a.abiertas === 1 ? 'incidencia abierta' : 'incidencias abiertas' }}</span>
                         }
                       </p>
                     </div>
@@ -371,7 +409,7 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
                   </li>
                 }
               </ul>
-              <footer class="border-t border-slate-200 py-3 text-center">
+              <footer class="border-t border-slate-300/40 py-3 text-center">
                 <a routerLink="/infraestructura" class="inline-flex items-center gap-1 text-[13px] font-semibold text-indigo-600 hover:text-indigo-700">
                   Ver inventario completo <app-icon nombre="flecha" [tamano]="14" />
                 </a>
@@ -383,16 +421,19 @@ const PESO_INFRA: Record<string, number> = { CRITICO: 0, MANTENIMIENTO: 1, INACT
 
           <!-- Bitácora -->
           <article class="card">
-            <header class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-              <h2 class="text-[15px] font-bold text-slate-900">Bitácora reciente</h2>
-              <span class="eyebrow text-[10px] text-slate-400">Live feed</span>
+            <header class="flex items-center justify-between gap-3 border-b border-slate-300/40 px-5 py-4">
+              <h2 class="text-[15px] font-semibold text-slate-900">Bitácora reciente</h2>
+              <span class="flex items-center gap-1.5 text-xs text-slate-500">
+                <span class="size-1.5 rounded-full bg-nucleo"></span>
+                Últimos movimientos
+              </span>
             </header>
             <div class="p-5">
               @if (bitacora().length) {
-                <ol class="relative space-y-5 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-px before:bg-slate-200">
+                <ol class="lista-viva relative space-y-5 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-px before:bg-slate-300/60">
                   @for (ev of bitacora(); track ev.clave) {
                     <li class="relative flex gap-3">
-                      <span class="relative z-10 mt-0.5 grid size-[15px] shrink-0 place-items-center rounded-full bg-superficie ring-1 ring-slate-200">
+                      <span class="relative z-10 mt-0.5 grid size-[15px] shrink-0 place-items-center rounded-full bg-superficie ring-1 ring-slate-300/70">
                         <span class="size-[7px] rounded-full" [class]="tono(ev.tono).dot"></span>
                       </span>
                       <div class="min-w-0 text-[13px] leading-relaxed text-slate-600">
@@ -464,7 +505,7 @@ export class DashboardComponent implements OnInit {
           clave: 'i' + i.id,
           codigo: codigo('INC', i.id),
           titulo: i.titulo,
-          detalle: `${i.infraestructura?.nombre ?? '—'} · sin técnico asignado`,
+          detalle: `${i.infraestructura?.nombre ?? '—'}, sin técnico asignado`,
           estado: i.estado,
           ruta: '/mantenimientos',
           params: { nuevo: i.id },
@@ -475,7 +516,7 @@ export class DashboardComponent implements OnInit {
           clave: 'm' + m.id,
           codigo: codigo('MNT', m.id),
           titulo: m.descripcion,
-          detalle: `${codigo('INC', m.incidencia?.id)} · ${m.incidencia?.infraestructura?.nombre ?? ''}`,
+          detalle: `${codigo('INC', m.incidencia?.id)} en ${m.incidencia?.infraestructura?.nombre ?? '—'}`,
           estado: m.estado,
           ruta: '/mantenimientos',
           params: { ver: m.id },
@@ -486,7 +527,7 @@ export class DashboardComponent implements OnInit {
           clave: 'i' + i.id,
           codigo: codigo('INC', i.id),
           titulo: i.titulo,
-          detalle: `${i.infraestructura?.nombre ?? '—'} · ${this.responsable(i) ? 'atendida por ' + this.responsable(i)!.nombre : 'en espera de técnico'}`,
+          detalle: `${i.infraestructura?.nombre ?? '—'}, ${this.responsable(i) ? 'atendida por ' + this.responsable(i)!.nombre : 'en espera de técnico'}`,
           estado: i.estado,
           ruta: '/incidencias',
           params: { ver: i.id },
@@ -494,6 +535,44 @@ export class DashboardComponent implements OnInit {
         }));
     }
   });
+
+  readonly tituloLista = computed(
+    () =>
+      ({ ADMIN: 'Incidencias por programar', TECNICO: 'Próximas órdenes', USER: 'Reportadas recientemente' })[
+        this.rolActual()
+      ] ?? 'Reportadas recientemente',
+  );
+
+  readonly enlaceLista = computed(() => {
+    switch (this.rolActual()) {
+      case 'ADMIN':
+        return { ruta: '/incidencias', params: { asignacion: 'sin' } as Record<string, string | number> };
+      case 'TECNICO':
+        return { ruta: '/mantenimientos', params: { mias: 1 } };
+      default:
+        return { ruta: '/incidencias', params: { mias: 1 } };
+    }
+  });
+
+  /** Accesos del administrador: lo que espera una decisión. */
+  readonly atencion = computed(() => [
+    {
+      etiqueta: 'Incidencias sin técnico',
+      valor: this.sinAsignar().length,
+      ruta: '/incidencias',
+      params: { asignacion: 'sin' } as Record<string, string>,
+      punto: 'bg-amber-500',
+      texto: 'text-amber-600',
+    },
+    { etiqueta: 'Activos en estado crítico', valor: this.activosCriticos(), ruta: '/infraestructura', params: {}, punto: 'bg-red-500', texto: 'text-red-600' },
+    { etiqueta: 'Órdenes en ejecución', valor: this.enEjecucion(), ruta: '/mantenimientos', params: {}, punto: 'bg-indigo-500', texto: 'text-indigo-600' },
+  ]);
+
+  /** "Abierta" → "abiertas" cuando hay más de una; las frases de varias palabras no cambian. */
+  plural(etiqueta: string, n: number): string {
+    const e = etiqueta.toLowerCase();
+    return n === 1 || e.includes(' ') ? e : `${e}s`;
+  }
 
   readonly vacioPersonal = computed(() =>
     ({
@@ -532,13 +611,13 @@ export class DashboardComponent implements OnInit {
     () => this.infraestructuras().filter((i) => (i.estado || '').toUpperCase() === 'CRITICO').length,
   );
 
+  readonly activosOperativos = computed(
+    () => this.infraestructuras().filter((i) => (i.estado || '').toUpperCase() === 'ACTIVO').length,
+  );
+
   readonly disponibilidad = computed(() => {
     const total = this.infraestructuras().length;
-    if (!total) {
-      return '0';
-    }
-    const ok = this.infraestructuras().filter((i) => (i.estado || '').toUpperCase() === 'ACTIVO').length;
-    return ((ok / total) * 100).toFixed(1).replace('.0', '');
+    return total ? ((this.activosOperativos() / total) * 100).toFixed(1).replace('.0', '') : '0';
   });
 
   private desglose(lista: Incidencia[]) {
@@ -652,11 +731,94 @@ export class DashboardComponent implements OnInit {
       }
       conteo.set(nombre, actual);
     }
-    const max = Math.max(1, ...[...conteo.values()].map((v) => v.total));
     return [...conteo.entries()]
-      .map(([nombre, v]) => ({ nombre, ...v, alto: Math.max(4, Math.round((v.total / max) * 100)) }))
+      .map(([nombre, v]) => ({ nombre, ...v }))
       .sort((a, b) => b.total - a.total)
       .slice(0, 8);
+  });
+
+  /* ---------- Gráficos ---------- */
+  readonly seriesCategoria: SerieBarras[] = [
+    { nombre: 'Activas', color: 'var(--color-serie-1)' },
+    { nombre: 'Resueltas o cerradas', color: 'var(--color-serie-2)' },
+  ];
+
+  readonly gruposCategoria = computed(() =>
+    this.barrasCategoria().map((b) => ({ etiqueta: b.nombre, valores: [b.activas, b.total - b.activas] })),
+  );
+
+  readonly segmentosEstado = computed<SegmentoDona[]>(() =>
+    this.desgloseTotal().map((e) => ({
+      etiqueta: e.etiqueta,
+      valor: e.cantidad,
+      color: COLOR_TONO[e.tono],
+      ruta: '/incidencias',
+      params: { estado: e.valor },
+    })),
+  );
+
+  readonly porcentajeResueltas = computed(() => {
+    const total = this.incidencias().length;
+    return total ? ((total - this.incidenciasActivas().length) / total) * 100 : 0;
+  });
+
+  /** Duración (h) de los últimos 12 mantenimientos completados, del más antiguo al más reciente. */
+  readonly serieDuraciones = computed(() =>
+    this.mantenimientos()
+      .filter((m) => (m.estado || '').toUpperCase() === 'COMPLETADO' && aFecha(m.fechaFin))
+      .sort((a, b) => (aFecha(a.fechaFin)?.getTime() ?? 0) - (aFecha(b.fechaFin)?.getTime() ?? 0))
+      .map((m) => horasEntre(m.fechaInicio, m.fechaFin))
+      .filter((h): h is number => h != null && h >= 0)
+      .slice(-12),
+  );
+
+  /** Movimientos por día (últimos 14 días) y comparación con los 14 anteriores. */
+  readonly actividad = computed(() => {
+    const DIAS = 14;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const cubetas = Array.from({ length: DIAS * 2 }, () => ({ estados: 0, comentarios: 0, ordenes: 0 }));
+    const indice = (valor?: string | null): number => {
+      const f = aFecha(valor);
+      if (!f) {
+        return -1;
+      }
+      f.setHours(0, 0, 0, 0);
+      const dias = Math.round((hoy.getTime() - f.getTime()) / DIA_MS);
+      return dias >= 0 && dias < DIAS * 2 ? dias : -1;
+    };
+    const sumar = (fecha: string | null | undefined, campo: 'estados' | 'comentarios' | 'ordenes') => {
+      const i = indice(fecha);
+      if (i >= 0) {
+        cubetas[i][campo]++;
+      }
+    };
+    this.historial().forEach((h) => sumar(h.fechaCambio, 'estados'));
+    this.comentarios().forEach((c) => sumar(c.fechaCreacion, 'comentarios'));
+    this.mantenimientos().forEach((m) => sumar(m.fechaInicio, 'ordenes'));
+
+    const total = (c: (typeof cubetas)[number]) => c.estados + c.comentarios + c.ordenes;
+    const puntos: PuntoArea[] = [];
+    const ordenes: number[] = [];
+    for (let i = DIAS - 1; i >= 0; i--) {
+      const fecha = new Date(hoy.getTime() - i * DIA_MS);
+      const c = cubetas[i];
+      puntos.push({
+        etiqueta: i === 0 ? 'Hoy' : fecha.toLocaleDateString('es', { day: 'numeric', month: 'short' }),
+        valor: total(c),
+        detalle: [`${c.estados} cambios de estado`, `${c.comentarios} comentarios`, `${c.ordenes} órdenes iniciadas`],
+      });
+      ordenes.push(c.ordenes);
+    }
+    const actual = cubetas.slice(0, DIAS).reduce((t, c) => t + total(c), 0);
+    const previo = cubetas.slice(DIAS).reduce((t, c) => t + total(c), 0);
+    const variacion = previo
+      ? {
+          sube: actual >= previo,
+          texto: `${actual >= previo ? '+' : '−'}${Math.round((Math.abs(actual - previo) / previo) * 100)}%`,
+        }
+      : null;
+    return { puntos, ordenes, actual, variacion };
   });
 
   readonly bitacora = computed<Evento[]>(() => {

@@ -7,24 +7,24 @@ import { IconComponent } from '../icon/icon.component';
   template: `
     @if (abierto()) {
       <div
-        class="fixed inset-0 z-50 flex animate-fade-in items-start justify-center bg-navy-950/50 px-4 pt-[14vh] backdrop-blur-[3px]"
+        class="fixed inset-0 z-50 flex animate-fade-in items-start justify-center bg-navy-950/45 px-4 pt-[14vh] backdrop-blur-[6px]"
         (click)="onBackdrop($event)"
       >
-        <div class="w-full max-w-md animate-pop overflow-hidden rounded-2xl bg-superficie shadow-2xl" role="alertdialog" aria-modal="true">
-          <div class="h-1 bg-gradient-to-r from-red-600 to-red-400"></div>
-          <div class="flex gap-4 p-6">
+        <div class="panel-vidrio relative w-full max-w-md animate-pop overflow-hidden rounded-[1.4rem] shadow-2xl ring-1 ring-slate-300/50" role="alertdialog" aria-modal="true">
+          <div class="pointer-events-none absolute -top-20 -left-10 size-56 rounded-full bg-red-500/15 blur-3xl" aria-hidden="true"></div>
+          <div class="relative flex gap-4 p-6">
             <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
               <app-icon nombre="triangulo" [tamano]="21" />
             </span>
             <div class="min-w-0">
-              <h2 class="text-lg font-bold text-slate-900">{{ titulo() }}</h2>
+              <h2 class="text-lg font-semibold text-slate-900">{{ titulo() }}</h2>
               <p class="mt-1 text-[13.5px] text-slate-600">{{ mensaje() }}</p>
               @if (detalle()) {
                 <p class="mt-2 text-[12.5px] text-slate-500">{{ detalle() }}</p>
               }
             </div>
           </div>
-          <div class="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+          <div class="flex justify-end gap-2 border-t border-slate-300/40 bg-slate-500/5 px-6 py-3.5">
             <button type="button" class="btn btn-secondary" (click)="cancelar.emit()">Cancelar</button>
             <button type="button" class="btn btn-danger" [disabled]="procesando()" (click)="confirmar.emit()">
               @if (procesando()) {
