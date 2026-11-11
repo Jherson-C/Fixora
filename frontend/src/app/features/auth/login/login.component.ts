@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { extraerMensajeError } from '../../../core/util/error.util';
 import { IconComponent, NombreIcono } from '../../../shared/components/icon/icon.component';
 import { LogoComponent } from '../../../shared/components/logo/logo.component';
+import { TextoAnimadoComponent } from '../../../shared/components/texto-animado/texto-animado.component';
 
 type Modo = 'login' | 'registro';
 
@@ -20,7 +21,7 @@ const NIVELES_CLAVE = [
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, IconComponent, LogoComponent],
+  imports: [ReactiveFormsModule, IconComponent, LogoComponent, TextoAnimadoComponent],
   styles: `
     @keyframes llenar {
       from { transform: scaleX(0); }
@@ -34,7 +35,60 @@ const NIVELES_CLAVE = [
       0%, 100% { opacity: 0.55; transform: scale(1); }
       50% { opacity: 1; transform: scale(1.08); }
     }
-    .progreso { transform-origin: left; animation: llenar 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both; }
+    /* Entrada de la tarjeta del formulario: de borrosa a nítida */
+    @keyframes tarjeta-entrar {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(14px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    /* Cambio entre iniciar sesión y registrarse (dos nombres para poder reiniciarla) */
+    @keyframes modo-a {
+      from { opacity: 0; filter: blur(8px); transform: translateY(6px); }
+      to { opacity: 1; filter: none; transform: none; }
+    }
+    @keyframes modo-b {
+      from { opacity: 0; filter: blur(8px); transform: translateY(6px); }
+      to { opacity: 1; filter: none; transform: none; }
+    }
+    /* Error: la tarjeta se sacude (dos nombres para poder repetirla) */
+    @keyframes sacudir-a {
+      10%, 90% { transform: translateX(-1px); }
+      20%, 80% { transform: translateX(3px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+    @keyframes sacudir-b {
+      10%, 90% { transform: translateX(-1px); }
+      20%, 80% { transform: translateX(3px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+    @keyframes exito {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .tarjeta-entrar { animation: tarjeta-entrar 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) 0.15s both; }
+    .modo-login { animation: modo-a 0.45s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+    .modo-registro { animation: modo-b 0.45s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+    .sacudir-a { animation: sacudir-a 0.5s ease-in-out; }
+    .sacudir-b { animation: sacudir-b 0.5s ease-in-out; }
+    .btn-exito {
+      background-image: linear-gradient(180deg, #34d399 0%, #059669 100%) !important;
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 10px 26px -10px rgb(16 185 129 / 0.9) !important;
+      animation: exito 0.45s ease-out;
+    }
+    /* Luz que sigue al cursor sobre la tarjeta del formulario */
+    .luz {
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(129 140 248 / 0.16), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .tarjeta:hover .luz { opacity: 1; }
+    .barra-ciclo { transition: width 0.8s cubic-bezier(0.2, 0.75, 0.2, 1); }
+    .paso-ciclo { transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .luz { display: none; }
+    }
     .paso-actual { animation: latido 2.4s ease-out 2s infinite; }
     .brillo-nucleo { animation: nucleo 4s ease-in-out infinite; }
   `,
@@ -69,52 +123,67 @@ const NIVELES_CLAVE = [
 
           <div>
             <h1 class="max-w-xl text-[44px] leading-[1.06] font-semibold tracking-[-0.03em] text-white xl:text-[54px]">
-              Del reporte del fallo a la reparación verificada.
+              <app-texto-animado texto="Del reporte del fallo a la reparación verificada." [paso]="26" [inicio]="450" />
             </h1>
             <p class="mt-5 max-w-lg text-[15.5px] leading-relaxed text-slate-500">
               Inventario de infraestructura, incidencias y órdenes de mantenimiento en un solo lugar, con el historial de cada cambio.
             </p>
           </div>
 
-          <!-- Ciclo de vida de una incidencia (ilustrativo) -->
+          <!-- Ciclo de vida de una incidencia (demo en vivo: recorre los estados en bucle) -->
           <div class="card max-w-xl p-5" aria-hidden="true">
+            @let estado = demo();
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <span class="code">INC-0042</span>
                 <p class="mt-2 truncate text-[15px] font-semibold text-white">Switch de núcleo sin enlace</p>
                 <p class="text-[12.5px] text-slate-500">Centro de datos, rack B3</p>
               </div>
-              <span class="badge badge-sm shrink-0 bg-indigo-50 text-indigo-700 ring-indigo-200">
-                <span class="size-1.5 rounded-full bg-indigo-400"></span>En reparación
-              </span>
+              @for (e of [estado]; track e.etiqueta) {
+                <span class="badge badge-sm shrink-0 animate-pop" [class]="e.badge">
+                  <span class="size-1.5 rounded-full" [class]="e.punto"></span>{{ e.etiqueta }}
+                </span>
+              }
             </div>
 
             <div class="relative mt-6 grid grid-cols-4">
               <div class="absolute top-[17px] right-[12.5%] left-[12.5%] h-[2px] rounded-full bg-white/10"></div>
-              <div class="progreso absolute top-[17px] left-[12.5%] h-[2px] w-[50%] rounded-full bg-gradient-to-r from-emerald-400 via-indigo-400 to-indigo-400"></div>
+              <div
+                class="barra-ciclo absolute top-[17px] left-[12.5%] h-[2px] rounded-full bg-gradient-to-r from-emerald-400 via-indigo-400 to-indigo-400"
+                [style.width.%]="paso() * 25"
+              ></div>
               @for (p of pasos; track p.etiqueta; let i = $index) {
+                @let hecho = i < paso() || paso() === pasos.length - 1;
                 <div class="relative flex flex-col items-center gap-2 text-center">
                   <span
-                    class="grid size-9 place-items-center rounded-full ring-1"
+                    class="paso-ciclo grid size-9 place-items-center rounded-full ring-1"
                     [class]="
-                      i < 2
+                      hecho
                         ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/40'
-                        : i === 2
+                        : i === paso()
                           ? 'paso-actual bg-indigo-500 text-white ring-indigo-300/60'
                           : 'bg-white/[0.04] text-slate-400 ring-white/10'
                     "
                   >
-                    <app-icon [nombre]="i < 2 ? 'check' : p.icono" [tamano]="16" />
+                    @if (hecho) {
+                      <app-icon nombre="check" [tamano]="16" class="girar-entrada" />
+                    } @else {
+                      <app-icon [nombre]="p.icono" [tamano]="16" />
+                    }
                   </span>
-                  <span class="text-[12px] leading-tight" [class]="i <= 2 ? 'font-semibold text-slate-800' : 'text-slate-400'">{{ p.etiqueta }}</span>
+                  <span class="text-[12px] leading-tight transition-colors duration-300" [class]="i <= paso() ? 'font-semibold text-slate-800' : 'text-slate-400'">{{ p.etiqueta }}</span>
                 </div>
               }
             </div>
 
-            <div class="mt-5 flex items-center gap-3 border-t border-white/10 pt-4 text-[12.5px] text-slate-500">
-              <span class="grid size-7 place-items-center rounded-full bg-violet-500/20 text-[10px] font-bold text-violet-200 ring-1 ring-violet-400/30">MR</span>
-              <span class="min-w-0 flex-1">Marta Ríos cambió el estado a <strong class="font-semibold text-slate-800">En reparación</strong></span>
-              <span class="shrink-0">hace 12 min</span>
+            <div class="mt-5 border-t border-white/10 pt-4">
+              @for (e of [estado]; track e.etiqueta) {
+                <div class="flex animate-aparecer items-center gap-3 text-[12.5px] text-slate-500">
+                  <span class="grid size-7 shrink-0 place-items-center rounded-full text-[10px] font-bold ring-1" [class]="e.avatar">{{ e.iniciales }}</span>
+                  <span class="min-w-0 flex-1">{{ e.actor }} {{ e.accion }} <strong class="font-semibold text-slate-800">{{ e.detalle }}</strong></span>
+                  <span class="shrink-0">{{ e.hace }}</span>
+                </div>
+              }
             </div>
           </div>
 
@@ -131,8 +200,17 @@ const NIVELES_CLAVE = [
             <app-logo [tamano]="40" variante="oscuro" [conTexto]="true" />
           </div>
 
-          <div class="card animate-pop p-6 sm:p-8">
-            <h2 class="text-[26px] font-semibold text-white">{{ modo() === 'login' ? 'Bienvenido de nuevo' : 'Crea tu cuenta' }}</h2>
+          <div
+            #tarjeta
+            class="tarjeta card tarjeta-entrar p-6 sm:p-8"
+            [class.sacudir-a]="intentosFallidos() % 2 === 1"
+            [class.sacudir-b]="intentosFallidos() > 0 && intentosFallidos() % 2 === 0"
+            (pointermove)="moverLuz($event, tarjeta)"
+          >
+            <span class="luz pointer-events-none absolute inset-0 -z-1 rounded-[inherit]" aria-hidden="true"></span>
+            <h2 class="text-[26px] font-semibold text-white">
+              <app-texto-animado [texto]="modo() === 'login' ? 'Bienvenido de nuevo' : 'Crea tu cuenta'" [paso]="40" [inicio]="modo() === 'login' ? 650 : 80" />
+            </h2>
             <p class="mt-1.5 text-[13.5px] leading-relaxed text-slate-500">
               {{
                 modo() === 'login'
@@ -144,7 +222,7 @@ const NIVELES_CLAVE = [
             <!-- Selector de modo con indicador deslizante -->
             <div class="relative my-6 grid grid-cols-2 rounded-xl bg-white/[0.04] p-1 ring-1 ring-white/10" role="tablist" aria-label="Acceso">
               <span
-                class="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white/[0.09] shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_4px_14px_-4px_rgb(0_0_0/0.5)] ring-1 ring-white/10 transition-transform duration-300 ease-out"
+                class="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white/[0.09] shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_4px_14px_-4px_rgb(0_0_0/0.5)] ring-1 ring-white/10 transition-transform duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)]"
                 [class.translate-x-full]="modo() === 'registro'"
                 aria-hidden="true"
               ></span>
@@ -185,12 +263,12 @@ const NIVELES_CLAVE = [
               </div>
             }
 
-            <form class="space-y-4" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+            <form class="space-y-4" [class]="modo() === 'login' ? 'modo-login' : 'modo-registro'" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
               @if (modo() === 'registro') {
                 <div class="animate-aparecer">
                   <label class="field-label" for="nombre">Nombre completo</label>
-                  <div class="relative">
-                    <app-icon nombre="usuario" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
+                  <div class="group relative">
+                    <app-icon nombre="usuario" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-300" />
                     <input id="nombre" class="input h-12 pl-10" formControlName="nombre" autocomplete="name" placeholder="Adrián Vega" />
                   </div>
                   @if (campoInvalido('nombre')) {
@@ -201,8 +279,8 @@ const NIVELES_CLAVE = [
 
               <div>
                 <label class="field-label" for="email">Correo electrónico</label>
-                <div class="relative">
-                  <app-icon nombre="correo" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
+                <div class="group relative">
+                  <app-icon nombre="correo" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-300" />
                   <input id="email" type="email" class="input h-12 pl-10" formControlName="email" placeholder="usuario@organizacion.com" autocomplete="username" />
                 </div>
                 @if (campoInvalido('email')) {
@@ -212,8 +290,8 @@ const NIVELES_CLAVE = [
 
               <div>
                 <label class="field-label" for="password">Contraseña</label>
-                <div class="relative">
-                  <app-icon nombre="candado" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
+                <div class="group relative">
+                  <app-icon nombre="candado" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-300" />
                   <input
                     id="password"
                     [type]="verClave() ? 'text' : 'password'"
@@ -249,8 +327,8 @@ const NIVELES_CLAVE = [
               @if (modo() === 'registro') {
                 <div class="animate-aparecer">
                   <label class="field-label" for="confirmar">Repite la contraseña</label>
-                  <div class="relative">
-                    <app-icon nombre="candado" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
+                  <div class="group relative">
+                    <app-icon nombre="candado" [tamano]="17" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-300" />
                     <input
                       id="confirmar"
                       [type]="verClave() ? 'text' : 'password'"
@@ -280,8 +358,11 @@ const NIVELES_CLAVE = [
                 </label>
               }
 
-              <button type="submit" class="btn btn-primary !mt-6 h-12 w-full text-[14.5px]" [disabled]="cargando()">
-                @if (cargando()) {
+              <button type="submit" class="btn btn-primary !mt-6 h-12 w-full text-[14.5px]" [class.btn-exito]="exito()" [disabled]="cargando() || exito()">
+                @if (exito()) {
+                  <app-icon nombre="check" [tamano]="17" class="girar-entrada" />
+                  Acceso concedido
+                } @else if (cargando()) {
                   <span class="spinner"></span>
                   {{ modo() === 'login' ? 'Ingresando…' : 'Creando cuenta…' }}
                 } @else {
@@ -323,6 +404,36 @@ export class LoginComponent {
   readonly verClave = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
+  /** Cuenta los envíos fallidos; cada uno reinicia la sacudida de la tarjeta. */
+  readonly intentosFallidos = signal(0);
+  /** Breve estado verde del botón antes de entrar a la app. */
+  readonly exito = signal(false);
+
+  /** Paso actual de la demo del ciclo de vida (0–3). */
+  readonly paso = signal(0);
+  private readonly estadosDemo = [
+    {
+      etiqueta: 'Reportada', badge: 'bg-red-50 text-red-700 ring-red-200', punto: 'bg-red-400',
+      iniciales: 'LG', avatar: 'bg-sky-500/20 text-sky-200 ring-sky-400/30',
+      actor: 'Luis Gómez', accion: 'reportó', detalle: 'la falla del enlace', hace: 'hace 2 h',
+    },
+    {
+      etiqueta: 'Asignada', badge: 'bg-amber-50 text-amber-700 ring-amber-200', punto: 'bg-amber-400',
+      iniciales: 'AT', avatar: 'bg-amber-500/20 text-amber-200 ring-amber-400/30',
+      actor: 'Ana Torres', accion: 'asignó la incidencia a', detalle: 'Marta Ríos', hace: 'hace 1 h',
+    },
+    {
+      etiqueta: 'En reparación', badge: 'bg-indigo-50 text-indigo-700 ring-indigo-200', punto: 'bg-indigo-400',
+      iniciales: 'MR', avatar: 'bg-violet-500/20 text-violet-200 ring-violet-400/30',
+      actor: 'Marta Ríos', accion: 'cambió el estado a', detalle: 'En reparación', hace: 'hace 12 min',
+    },
+    {
+      etiqueta: 'Verificada', badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200', punto: 'bg-emerald-400',
+      iniciales: 'AT', avatar: 'bg-amber-500/20 text-amber-200 ring-amber-400/30',
+      actor: 'Ana Torres', accion: 'verificó', detalle: 'la reparación', hace: 'ahora',
+    },
+  ];
+  readonly demo = computed(() => this.estadosDemo[this.paso()]);
 
   /** Explica por qué se volvió al login (?motivo=expirada | requerida). */
   readonly aviso = signal(
@@ -340,6 +451,31 @@ export class LoginComponent {
     { icono: 'llave', etiqueta: 'En reparación' },
     { icono: 'escudo', etiqueta: 'Verificada' },
   ];
+
+  constructor() {
+    // La demo avanza sola; con "reducir movimiento" se queda en "En reparación".
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.paso.set(2);
+      return;
+    }
+    let enFinal = false;
+    const id = setInterval(() => {
+      // En "Verificada" espera un turno más antes de reiniciar el ciclo.
+      if (this.paso() === this.estadosDemo.length - 1 && !enFinal) {
+        enFinal = true;
+        return;
+      }
+      enFinal = false;
+      this.paso.update((n) => (n + 1) % this.estadosDemo.length);
+    }, 2200);
+    inject(DestroyRef).onDestroy(() => clearInterval(id));
+  }
+
+  moverLuz(evento: PointerEvent, tarjeta: HTMLElement): void {
+    const caja = tarjeta.getBoundingClientRect();
+    tarjeta.style.setProperty('--mx', `${evento.clientX - caja.left}px`);
+    tarjeta.style.setProperty('--my', `${evento.clientY - caja.top}px`);
+  }
 
   readonly formulario = this.fb.nonNullable.group({
     nombre: [''],
@@ -403,6 +539,7 @@ export class LoginComponent {
     if (this.formulario.invalid || (registro && confirmar !== password)) {
       this.formulario.markAllAsTouched();
       this.confirmacionTocada.set(true);
+      this.intentosFallidos.update((n) => n + 1);
       if (registro && !confirmar) {
         this.error.set('Repite la contraseña para confirmarla.');
       }
@@ -424,6 +561,7 @@ export class LoginComponent {
         error: (err) => {
           this.cargando.set(false);
           this.error.set(extraerMensajeError(err));
+          this.intentosFallidos.update((n) => n + 1);
         },
       });
       return;
@@ -439,14 +577,19 @@ export class LoginComponent {
       error: (err) => {
         this.cargando.set(false);
         this.error.set(extraerMensajeError(err));
+          this.intentosFallidos.update((n) => n + 1);
       },
     });
   }
 
   private finalizarSesion(): void {
     this.cargando.set(false);
-    this.toast.success('Bienvenido al Centro de Mando');
-    this.router.navigateByUrl(this.destinoSeguro());
+    this.exito.set(true);
+    // Un instante para ver la confirmación antes de la transición a la app.
+    setTimeout(() => {
+      this.toast.success('Bienvenido al Centro de Mando');
+      this.router.navigateByUrl(this.destinoSeguro());
+    }, 550);
   }
 
   /** Solo se aceptan rutas internas para evitar redirecciones abiertas. */

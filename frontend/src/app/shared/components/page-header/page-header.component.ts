@@ -1,11 +1,13 @@
 import { Component, input } from '@angular/core';
+import { TextoAnimadoComponent } from '../texto-animado/texto-animado.component';
 
 /**
  * Cabecera de cada vista: panel de vidrio con un resplandor de marca y el
- * cubo del logo como marca de agua.
+ * cubo del logo como marca de agua. El título se escribe letra a letra.
  */
 @Component({
   selector: 'app-page-header',
+  imports: [TextoAnimadoComponent],
   host: { class: 'block' },
   template: `
     <header class="card mb-6 overflow-hidden px-6 py-6 sm:px-7">
@@ -27,7 +29,7 @@ import { Component, input } from '@angular/core';
             </p>
           }
           <h1 class="flex items-center gap-2.5 text-2xl font-semibold text-slate-900 sm:text-[30px] sm:leading-tight">
-            {{ titulo() }}
+            <app-texto-animado [texto]="titulo()" />
             <ng-content select="[titulo-extra]" />
           </h1>
           @if (subtitulo()) {

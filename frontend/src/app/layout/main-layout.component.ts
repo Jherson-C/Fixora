@@ -15,7 +15,7 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
       }
 
       <div
-        class="fixed inset-y-0 left-0 z-50 w-[272px] shrink-0 transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
+        class="vt-menu fixed inset-y-0 left-0 z-50 w-[272px] shrink-0 transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
         [class]="menuAbierto() ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
       >
         <app-sidebar (navegar)="menuAbierto.set(false)" />
@@ -23,7 +23,7 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
 
       <div class="flex min-w-0 flex-1 flex-col">
         <app-topbar (toggleMenu)="alternarMenu()" />
-        <main class="contenido-ruta mx-auto w-full max-w-[1480px] flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-7">
+        <main class="vt-contenido contenido-rutamx-auto w-full max-w-[1480px] flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-7">
           <router-outlet />
         </main>
         <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-300/40 px-4 py-4 text-xs text-slate-400 sm:px-6 lg:px-8">

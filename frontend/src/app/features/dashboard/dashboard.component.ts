@@ -166,7 +166,7 @@ const DIA_MS = 86_400_000;
           <app-sparkline grafico class="h-full" [valores]="serieDuraciones()" color="var(--color-emerald-500)" descripcion="Duración de los últimos mantenimientos completados, en horas" />
           <ng-container pie>
             <span>{{ completadosConFecha() }} {{ completadosConFecha() === 1 ? 'completado' : 'completados' }}</span>
-            <span class="badge badge-sm bg-slate-100 text-slate-600 ring-slate-300/50" title="Suma de cantidad × costo unitario">{{ costoTotal() }} en materiales</span>
+            <span class="badge badge-sm bg-slate-100 text-slate-600 ring-slate-300/50" title="Suma de cantidad × costo unitario"><span [appContar]="costoTotal()"></span> en materiales</span>
           </ng-container>
         </app-kpi-card>
       </section>
@@ -192,7 +192,7 @@ const DIA_MS = 86_400_000;
                         >
                           <span class="size-2 shrink-0 rounded-full" [class]="a.punto"></span>
                           <span class="min-w-0 flex-1 truncate text-[13px] text-slate-600 group-hover:text-slate-900">{{ a.etiqueta }}</span>
-                          <strong class="cifra text-lg leading-none font-semibold" [class]="a.valor ? a.texto : 'text-slate-400'">{{ a.valor }}</strong>
+                          <strong class="cifra text-lg leading-none font-semibold" [class]="a.valor ? a.texto : 'text-slate-400'" [appContar]="a.valor"></strong>
                           <app-icon nombre="derecha" [tamano]="14" class="text-slate-400 transition-transform group-hover:translate-x-0.5" />
                         </a>
                       </li>

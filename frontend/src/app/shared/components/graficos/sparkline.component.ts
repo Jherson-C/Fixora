@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 import { curvaMonotona } from './escala';
 
 /**
@@ -6,6 +7,7 @@ import { curvaMonotona } from './escala';
  * marca para anclar la lectura en "ahora".
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-sparkline',
   host: { class: 'block' },
   template: `

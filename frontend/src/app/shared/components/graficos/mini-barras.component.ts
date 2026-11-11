@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 
 /**
  * Conteos diarios en miniatura. Para datos discretos y dispersos (muchos
@@ -6,13 +7,14 @@ import { Component, computed, input } from '@angular/core';
  * La última barra (hoy) va a color pleno; los días sin datos quedan como base.
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-mini-barras',
   host: { class: 'block' },
   template: `
     <div class="flex h-full items-end gap-[3px]" role="img" [attr.aria-label]="descripcion()">
       @for (b of barras(); track $index; let ultimo = $last; let i = $index) {
         <span
-          class="crecer-y min-h-[3px] flex-1 rounded-t-[2px]"
+          class="crecer-y alto-vivo min-h-[3px] flex-1 rounded-t-[2px]"
           [style.animation-delay.ms]="200 + i * 35"
           [style.height.%]="b"
           [style.background]="color()"

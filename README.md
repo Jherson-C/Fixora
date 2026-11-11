@@ -9,7 +9,7 @@ Sistema web para la **gestión y seguimiento de incidencias y mantenimiento de i
 ```text
 Fixora-Backend/
 ├─ backend/     → API REST (Java 25 + Spring Boot 4 + PostgreSQL/Supabase)
-├─ frontend/    → Aplicación web (Angular 22 + Bootstrap 5)
+├─ frontend/    → Aplicación web (Angular 22 + Tailwind CSS 4)
 ├─ .gitignore
 └─ README.md
 ```
@@ -29,7 +29,7 @@ Angular (frontend)  ──HTTP/REST (JWT)──►  Spring Boot (backend)  ─�
 | Capa | Tecnologías |
 |---|---|
 | Backend | Java, Spring Boot 4, Spring Web MVC, Spring Data JPA, Spring Security, OAuth2 Resource Server (JWT), Maven |
-| Frontend | Angular 22 (standalone), TypeScript, RxJS, Reactive Forms, Bootstrap 5 |
+| Frontend | Angular 22 (standalone, signals), TypeScript, RxJS, Reactive Forms, Tailwind CSS 4 |
 | Base de datos | PostgreSQL (Supabase) |
 | Auth | Supabase Auth (JWT) + roles locales `USER` / `TECNICO` / `ADMIN` |
 | Herramientas | Git, GitHub, Postman, Swagger UI |
@@ -173,21 +173,35 @@ Todos bajo `/api` (requieren JWT), excepto `/api/auth/*`:
 
 ## 🖥️ Módulos de la interfaz web
 
-- **Login / Registro** con validación y manejo de errores.
-- **Dashboard** (Centro de Mando Operativo): KPIs, incidencias en curso, estado de servicios,
-  distribución de incidencias y bitácora de eventos.
-- **Incidencias**: listado, búsqueda y filtro por estado con **query params en
-  la URL** (`/incidencias?estado=ABIERTA`; los enlaces filtrados se pueden
-  compartir) y CRUD con formulario modal.
-- **Infraestructura**: inventario de activos con KPIs, filtros y CRUD.
-- **Mantenimientos**: gestión y CRUD con asignación de técnico e incidencia.
-- **Técnicos** y **Categorías**: CRUD de catálogos restringido a `ADMIN`
-  (guard `adminGuard` en la ruta y `@PreAuthorize` en el backend). **Usuarios**:
-  solo `ADMIN`; el alta crea la credencial en Supabase y luego aplica el rol.
+- **Login / Registro**: una sola pantalla con pestañas, validación en vivo, medidor de
+  fuerza de contraseña y una demo animada del ciclo de vida de una incidencia.
+- **Dashboard** (Centro de Mando): indicadores con mini gráficos, un panel según el rol
+  (atención requerida, mis órdenes o mis incidencias), actividad de los últimos 14 días,
+  incidencias por categoría y por estado, estado de los activos y bitácora reciente.
+- **Incidencias**: listado paginado con pestañas por estado, búsqueda y filtros que viven
+  en la URL (`/incidencias?estado=ABIERTA`, se pueden compartir), detalle con comentarios
+  e historial, y alta/edición en modal.
+- **Infraestructura**: inventario de activos con indicadores, filtros, paginación y CRUD.
+- **Mantenimientos**: órdenes con técnico e incidencia asignados y materiales usados.
+- **Usuarios** y **Técnicos**: solo `ADMIN` (guard `rolGuard('ADMIN')` en la ruta y
+  `@PreAuthorize` en el backend). El alta de usuarios crea la credencial en Supabase y
+  luego aplica el rol.
+- **Configuración**: perfil, apariencia (modo claro/oscuro y densidad de tablas),
+  categorías de infraestructura, catálogo de estados y permisos por rol.
 
-Incluye componentes reutilizables (`app-tabla`, modal accesible, badge de estado, tarjeta
-KPI, diálogo de confirmación, notificaciones/toasts, spinner) y validación de formularios en
-el frontend, incluido un validador cruzado de fechas.
+### Diseño e interacción
+
+- Identidad visual propia: paneles de vidrio esmerilado en índigo/violeta con el verde
+  del "núcleo" como acento, en modo claro y oscuro.
+- Animaciones: transición entre páginas con desenfoque, una píldora en el menú lateral
+  que sigue al cursor, títulos que se escriben letra a letra, cifras con dígitos que
+  ruedan y gráficos que se dibujan al entrar en pantalla.
+- Todas las animaciones se desactivan si el sistema tiene activado **reducir movimiento**.
+
+Incluye componentes reutilizables (`app-tabla`, paginador, modal y drawer accesibles,
+badge de estado, tarjeta KPI, gráficos SVG propios, diálogo de confirmación, toasts,
+estados vacíos) y validación de formularios en el frontend, incluido un validador cruzado
+de fechas.
 
 ---
 

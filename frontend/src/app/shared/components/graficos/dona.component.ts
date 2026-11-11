@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ContarDirective } from '../../directives/contar.directive';
@@ -24,6 +25,7 @@ const HUECO = 2.2;
  * leyenda, el centro muestra su valor; en reposo muestra el total.
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-dona',
   imports: [RouterLink, NgTemplateOutlet, ContarDirective],
   host: { class: 'block' },
@@ -39,9 +41,9 @@ const HUECO = 2.2;
               [attr.r]="radio"
               fill="none"
               [attr.stroke]="s.color"
-              [attr.stroke-dasharray]="s.dash"
-              [attr.stroke-dashoffset]="s.offset"
-              class="cursor-pointer transition-[opacity,stroke-width] duration-200"
+              [style.stroke-dasharray]="s.dash"
+              [style.stroke-dashoffset]="s.offset"
+              class="cursor-pointer transition-[opacity,stroke-width,stroke-dasharray,stroke-dashoffset] duration-700 ease-[cubic-bezier(0.2,0.75,0.2,1)]"
               [attr.stroke-width]="activo() === i ? 15.5 : 13"
               [style.opacity]="activo() === null || activo() === i ? 1 : 0.3"
               (mouseenter)="activo.set(i)"

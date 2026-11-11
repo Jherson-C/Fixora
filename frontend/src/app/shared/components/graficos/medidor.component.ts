@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 import { ContarDirective } from '../../directives/contar.directive';
 
 
@@ -7,6 +8,7 @@ import { ContarDirective } from '../../directives/contar.directive';
  * qué mide el anillo, a su izquierda, para que el % no quede ambiguo.
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-medidor',
   imports: [ContarDirective],
   host: { class: 'inline-flex items-center gap-2.5' },

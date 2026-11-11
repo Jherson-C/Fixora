@@ -1,4 +1,4 @@
-import { Component, Signal, computed, inject, output } from '@angular/core';
+import { Component, ElementRef, Signal, afterRenderEffect, computed, inject, output, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ContadoresService } from '../../../core/services/contadores.service';
@@ -48,19 +48,35 @@ const ROLES: Record<string, string> = {
           <span class="text-[12px] font-semibold text-slate-500">Operaciones</span>
         </div>
 
-        <ul class="lista-viva space-y-1">
+        <div class="relative" #contenedor>
+        <!-- Píldora: sigue al enlace bajo el mouse (o con foco) y vuelve al activo al salir -->
+        <span
+          #pildora
+          class="pildora-menu sin-transicion pointer-events-none absolute inset-x-0 top-0 rounded-xl opacity-0"
+          aria-hidden="true"
+        ></span>
+        <ul class="lista-viva space-y-1" (mouseleave)="sobre.set(null)" (focusout)="sobre.set(null)" (animationend)="remedir.update((n) => n + 1)">
           @for (enlace of enlaces; track enlace.ruta) {
             <li>
               <a
                 [routerLink]="enlace.ruta"
                 routerLinkActive
                 #rla="routerLinkActive"
+                (isActiveChange)="marcarActivo(enlace.ruta, $event)"
+                [attr.data-ruta]="enlace.ruta"
                 [attr.aria-current]="rla.isActive ? 'page' : null"
-                class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors"
-                [class]="rla.isActive ? activo : inactivo"
+                class="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors duration-300"
+                [class]="objetivo() === enlace.ruta ? 'text-white' : rla.isActive ? 'text-slate-100' : 'text-slate-400'"
+                (mouseenter)="sobre.set(enlace.ruta)"
+                (focus)="sobre.set(enlace.ruta)"
                 (click)="navegar.emit()"
               >
-                <app-icon [nombre]="enlace.icono" [tamano]="19" [class]="rla.isActive ? 'text-indigo-300' : 'text-slate-500 group-hover:text-slate-200'" />
+                <app-icon
+                  [nombre]="enlace.icono"
+                  [tamano]="19"
+                  class="transition-colors duration-300"
+                  [class]="objetivo() === enlace.ruta ? 'text-white' : rla.isActive ? 'text-indigo-300' : 'text-slate-500'"
+                />
                 <span class="min-w-0 flex-1 truncate">{{ enlace.etiqueta }}</span>
 
                 @if (enlace.live) {
@@ -76,7 +92,7 @@ const ROLES: Record<string, string> = {
                 } @else if (enlace.contador && enlace.contador() !== null) {
                   <span
                     class="min-w-6 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold tabular-nums ring-1"
-                    [class]="claseContador(enlace, rla.isActive)"
+                    [class]="claseContador(enlace, objetivo() === enlace.ruta)"
                   >
                     {{ formatear(enlace.contador()!) }}
                   </span>
@@ -87,6 +103,7 @@ const ROLES: Record<string, string> = {
             </li>
           }
         </ul>
+        </div>
       </nav>
 
       <!-- Usuario -->
@@ -117,9 +134,103 @@ export class SidebarComponent {
   private readonly contadores = inject(ContadoresService);
   readonly navegar = output<void>();
 
-  readonly activo =
-    'bg-gradient-to-r from-indigo-500/25 via-indigo-500/10 to-transparent text-white ring-1 ring-inset ring-indigo-300/20 before:absolute before:inset-y-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-indigo-400 before:shadow-[0_0_14px_2px_rgb(129_140_248/0.7)]';
-  readonly inactivo = 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100';
+  private readonly contenedor = viewChild.required<ElementRef<HTMLElement>>('contenedor');
+  private readonly pildora = viewChild.required<ElementRef<HTMLElement>>('pildora');
+
+  /** Ruta de la vista actual (la avisa routerLinkActive al terminar de evaluar). */
+  private readonly activa = signal<string | null>(null);
+  /** Enlace bajo el mouse o con foco de teclado. */
+  readonly sobre = signal<string | null>(null);
+  /** A dónde va la píldora: el enlace señalado o, si no hay ninguno, el activo. */
+  readonly objetivo = computed(() => this.sobre() ?? this.activa());
+
+  private ultimoTop: number | null = null;
+  private ultimaActiva: string | null = null;
+
+  /** Se incrementa cuando termina la animación de entrada de las filas, para volver a medir. */
+  readonly remedir = signal(0);
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.remedir();
+      this.moverPildora(this.objetivo(), this.activa());
+    });
+  }
+
+  marcarActivo(ruta: string, activo: boolean): void {
+    if (activo) {
+      this.activa.set(ruta);
+    } else if (this.activa() === ruta) {
+      this.activa.set(null);
+    }
+  }
+
+  private moverPildora(ruta: string | null, activa: string | null): void {
+    const pildora = this.pildora().nativeElement;
+    const destino = ruta
+      ? this.contenedor().nativeElement.querySelector<HTMLElement>(`a[data-ruta="${ruta}"]`)
+      : null;
+    if (!destino) {
+      pildora.style.opacity = '0';
+      return;
+    }
+    pildora.style.opacity = '1';
+    // Posición en pantalla relativa al contenedor. No se usa offsetTop: las filas
+    // tienen animación de transform y Chrome las toma como offsetParent (daría 0).
+    const base = this.contenedor().nativeElement.getBoundingClientRect().top;
+    const caja = destino.getBoundingClientRect();
+    const top = Math.round(caja.top - base);
+    const alto = caja.height;
+    // Con el mouse la píldora solo se desliza (transición CSS: si el mouse corre,
+    // se redirige desde donde esté, sin saltos). El estiramiento queda para los
+    // cambios de vista hechos fuera del menú (enlaces del contenido, atrás/adelante).
+    const estirar = this.sobre() === null && activa !== this.ultimaActiva;
+    if (top !== this.ultimoTop) {
+      pildora.getAnimations().forEach((a) => {
+        if (!(a instanceof CSSTransition)) {
+          a.cancel();
+        }
+      });
+      if (estirar && this.ultimoTop !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pildora.classList.add('sin-transicion');
+        // Estiramiento tipo gota: el borde delantero sale primero y la píldora
+        // cubre origen y destino a la vez; después el borde trasero la alcanza.
+        // Parte de donde esté ahora (por si una animación anterior sigue en curso).
+        const ahora = pildora.getBoundingClientRect();
+        const desde = ahora.top - base;
+        const altoDesde = ahora.height || alto;
+        const arriba = Math.min(desde, top);
+        const abajo = Math.max(desde + altoDesde, top + alto);
+        pildora.animate(
+          [
+            { transform: `translateY(${desde}px)`, height: `${altoDesde}px` },
+            { transform: `translateY(${arriba}px)`, height: `${abajo - arriba}px`, offset: 0.42 },
+            { transform: `translateY(${top}px)`, height: `${alto}px` },
+          ],
+          { duration: 560, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' },
+        ).finished.then(
+          () => pildora.classList.remove('sin-transicion'),
+          () => pildora.classList.remove('sin-transicion'),
+        );
+      }
+      pildora.style.transform = `translateY(${top}px)`;
+      pildora.style.height = `${alto}px`;
+      if (this.ultimoTop === null) {
+        requestAnimationFrame(() => pildora.classList.remove('sin-transicion'));
+      }
+      this.ultimoTop = top;
+    }
+
+    // Destello solo al cambiar de vista (clic), no al pasar el mouse.
+    if (activa !== this.ultimaActiva) {
+      if (this.ultimaActiva !== null && activa !== null) {
+        pildora.classList.remove('llegando');
+        void pildora.offsetWidth; // reinicia la animación
+        pildora.classList.add('llegando');
+      }
+      this.ultimaActiva = activa;
+    }
+  }
 
   readonly inicialesUsuario = computed(() => iniciales(this.auth.usuario()?.nombre || 'Usuario'));
   readonly rolLegible = computed(() => ROLES[this.auth.rol() ?? 'USER'] ?? 'Usuario');
@@ -152,7 +263,7 @@ export class SidebarComponent {
 
   claseContador(enlace: Enlace, activo: boolean): string {
     if (activo) {
-      return 'bg-indigo-400/15 text-indigo-200 ring-indigo-300/30';
+      return 'bg-indigo-400/20 text-white ring-indigo-300/40';
     }
     if (enlace.alerta && (enlace.contador?.() ?? 0) > 0) {
       return 'bg-red-500 text-white ring-red-400';

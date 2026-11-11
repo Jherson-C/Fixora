@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 import { escalaRedonda } from './escala';
 
 export interface SerieBarras {
@@ -18,6 +19,7 @@ export interface GrupoBarras {
  * Cada columna completa es zona de hover/foco y abre un tooltip con el desglose.
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-barras',
   host: { class: 'block' },
   template: `
@@ -60,7 +62,7 @@ export interface GrupoBarras {
               (blur)="activa.set(null)"
             >
               <div
-                class="crecer-y flex w-full max-w-12 flex-col-reverse gap-[2px] overflow-hidden rounded-t-[5px] transition-[filter,opacity] duration-150"
+                class="crecer-y alto-vivo flex w-full max-w-12 flex-col-reverse gap-[2px] overflow-hidden rounded-t-[5px]"
                 [style.animation-delay.ms]="200 + i * 70"
                 [style.height.%]="g.alto"
                 [style.opacity]="activa() === null || activa() === i ? 1 : 0.45"

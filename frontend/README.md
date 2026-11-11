@@ -1,7 +1,7 @@
 # 🛠️ FIXORA Frontend (Angular)
 
 Interfaz web de **FIXORA**, desarrollada con **Angular 22** (componentes *standalone*) y
-**Bootstrap 5**, que consume la API REST del backend Spring Boot.
+**Tailwind CSS 4**, que consume la API REST del backend Spring Boot.
 
 > Parte del monorepo `Fixora-Backend`. El backend está en `../backend`.
 
@@ -12,9 +12,10 @@ Interfaz web de **FIXORA**, desarrollada con **Angular 22** (componentes *standa
 - **Angular 22** (standalone components, signals, control flow `@if` / `@for`)
 - **TypeScript** + **RxJS**
 - **Reactive Forms** con validaciones
-- **HttpClient** + interceptores funcionales (JWT y manejo de errores)
-- **Bootstrap 5** (estilos y componentes)
-- **Routing** con *lazy loading* y guards
+- **HttpClient** + interceptores funcionales (JWT, errores y caché)
+- **Tailwind CSS 4** con tokens propios (vidrio, modo claro/oscuro) en `src/styles.css`
+- **Routing** con *lazy loading*, guards y View Transitions
+- **Vitest** para pruebas unitarias
 
 ---
 
@@ -22,40 +23,61 @@ Interfaz web de **FIXORA**, desarrollada con **Angular 22** (componentes *standa
 
 ```text
 frontend/src/
+├─ styles.css                     # Tokens de diseño, componentes base y animaciones
 ├─ environments/
 │  ├─ environment.ts              # desarrollo: apiBaseUrl = http://localhost:8080/api
 │  └─ environment.prod.ts         # producción: apiBaseUrl = /api (mismo origen)
 └─ app/
    ├─ core/
-   │  ├─ models/                  # Interfaces de las 9 entidades
-   │  ├─ services/                # AuthService + un service CRUD por entidad
-   │  ├─ interceptors/            # auth.interceptor, error.interceptor
-   │  ├─ guards/                  # authGuard, guestGuard, adminGuard
-   │  └─ util/                    # Manejo de errores y catálogos de estados
-   ├─ shared/components/          # Componentes reutilizables
-   │  ├─ modal/                   # Modal genérico (accesible, cierra con Esc)
-   │  ├─ confirm-dialog/          # Confirmación de eliminación
-   │  ├─ tabla/                   # Listado reutilizable: buscador, contador y tabla
-   │  ├─ estado-badge/            # Badge de estado con colores
-   │  ├─ kpi-card/                # Tarjeta de indicador
-   │  ├─ page-header/             # Encabezado de página
-   │  ├─ sidebar/ · topbar/       # Navegación y barra superior
-   │  ├─ spinner/                 # Indicador de carga
-   │  └─ toast-container/         # Notificaciones
+   │  ├─ models/                  # Interfaces de las entidades
+   │  ├─ services/                # AuthService, TemaService, contadores y un service CRUD por entidad
+   │  ├─ interceptors/            # auth (JWT + refresh), error (avisos), cache (GET en memoria)
+   │  ├─ guards/                  # authGuard, guestGuard, rolGuard / adminGuard
+   │  └─ util/                    # Errores, fechas, correo y catálogos de estados
+   ├─ shared/
+   │  ├─ components/
+   │  │  ├─ graficos/             # Área, barras, dona, medidor, ranking, sparkline (SVG propio)
+   │  │  ├─ tabla/ · paginador/   # Listados con buscador y paginación
+   │  │  ├─ modal/ · drawer/      # Ventanas accesibles (cierran con Esc)
+   │  │  ├─ confirm-dialog/       # Confirmación de eliminación
+   │  │  ├─ estado-badge/ · kpi-card/ · empty-state/
+   │  │  ├─ page-header/          # Encabezado de cada vista
+   │  │  ├─ texto-animado/        # Texto que se escribe letra a letra
+   │  │  ├─ sidebar/ · topbar/    # Navegación (píldora deslizante) y barra superior
+   │  │  ├─ icon/ · logo/ · spinner/ · toast-container/
+   │  └─ directives/
+   │     ├─ contar.directive.ts   # Cifras con dígitos que ruedan
+   │     └─ al-ver.directive.ts   # Anima los gráficos al entrar en pantalla
    ├─ layout/main-layout.component.ts
    ├─ features/
    │  ├─ auth/login/              # Login + registro
-   │  ├─ dashboard/               # Centro de Mando Operativo
-   │  ├─ incidencias/             # CRUD de incidencias
+   │  ├─ dashboard/               # Centro de Mando
+   │  ├─ incidencias/             # CRUD, comentarios e historial
    │  ├─ infraestructura/         # CRUD de activos
-   │  ├─ mantenimientos/          # CRUD de mantenimientos
-   │  ├─ tecnicos/                # CRUD de técnicos
-   │  ├─ categorias/              # CRUD de categorías
-   │  └─ usuarios/                # CRUD de usuarios (ADMIN)
-   ├─ app.config.ts               # HttpClient + interceptores + router
+   │  ├─ mantenimientos/          # Órdenes y materiales usados
+   │  ├─ tecnicos/ · usuarios/    # Catálogos de personas (ADMIN)
+   │  ├─ configuracion/           # Perfil, apariencia, categorías, estados y permisos
+   │  └─ acceso-denegado/
+   ├─ app.config.ts               # HttpClient + interceptores + router (View Transitions)
    ├─ app.routes.ts               # Rutas con guards y lazy loading
    └─ app.ts / app.html
 ```
+
+---
+
+## 🎞️ Animaciones
+
+| Animación | Dónde vive |
+|---|---|
+| Cambio de página con desenfoque | `withViewTransitions` en `app.config.ts` + `::view-transition-*` en `styles.css` |
+| Píldora del menú que sigue al cursor y se estira al cambiar de vista | `sidebar.component.ts` |
+| Títulos escritos letra a letra con cursor | `texto-animado.component.ts` |
+| Cifras con dígitos que ruedan | `contar.directive.ts` (`[appContar]`) |
+| Gráficos que se dibujan al verse | `al-ver.directive.ts` + clases `.crecer-*`, `.revelar-x`, `.barrido` |
+| Entrada escalonada de bloques y filas | `.contenido-ruta`, `.escalonar`, `.lista-viva` en `styles.css` |
+
+Todas respetan `prefers-reduced-motion`: con "reducir movimiento" activado en el sistema,
+el contenido aparece directamente.
 
 ---
 
@@ -113,14 +135,14 @@ npm run build      # genera dist/fixora-frontend
 |---|---|
 | Estructura en componentes/servicios/modelos | `core/`, `shared/`, `features/` |
 | Navegación con Routing | `app.routes.ts` + sidebar, con lazy loading y guards |
-| Framework visual | Bootstrap 5 |
+| Framework visual | Tailwind CSS 4 con sistema de diseño propio (vidrio, modo claro/oscuro) |
 | Formularios de registro/edición | Reactive Forms en todos los módulos |
 | Consumo REST con HttpClient | `provideHttpClient` + servicios por entidad |
 | Integración con ≥3 entidades | 7 entidades integradas |
-| Operaciones CRUD | Incidencias, Infraestructura, Mantenimientos, Técnicos, Categorías, Usuarios |
+| Operaciones CRUD | Incidencias, Infraestructura, Mantenimientos, Técnicos, Usuarios y Categorías (en Configuración) |
 | Validación en el frontend | Validators espejo de las reglas del backend + validador cruzado de fechas |
 | Mensajes de error / feedback | Interceptor de errores (único responsable del aviso) + toasts + spinners + estados vacíos |
-| Componentes reutilizables | `app-tabla`, modal, confirm-dialog, badge, KPI, spinner, toast, header |
+| Componentes reutilizables | `app-tabla`, paginador, modal, drawer, confirm-dialog, badge, KPI, gráficos, texto animado, spinner, toast, header |
 | Tipo estricto | `strict` y `strictTemplates` activos en `tsconfig.json` |
 | Entornos | `environment.ts` (dev) y `environment.prod.ts` con `fileReplacements` |
-| Pruebas | `npm run test:ci` (Vitest): utilidades, servicio REST y rutas/guards |
+| Pruebas | `npm run test:ci` (Vitest): utilidades, servicios REST, paginador, directiva de cifras y rutas/guards |

@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 import { curvaMonotona, escalaRedonda } from './escala';
 
 export interface PuntoArea {
@@ -15,6 +16,7 @@ export interface PuntoArea {
  * fallan con <base href> en algunos navegadores).
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-area',
   host: { class: 'block' },
   template: `
@@ -41,21 +43,33 @@ export interface PuntoArea {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <path [attr.d]="trazo().area" [attr.fill]="color()" fill-opacity="0.32" />
+          <path class="trazo-vivo" [attr.d]="trazo().area" [style.d]="trazo().cssArea" [attr.fill]="color()" fill-opacity="0.32" />
         </svg>
         <!-- Línea -->
         <svg class="revelar-x absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path
             [attr.d]="trazo().linea"
+            [style.d]="trazo().cssLinea"
             fill="none"
             [attr.stroke]="color()"
             stroke-width="2.25"
             stroke-linecap="round"
             stroke-linejoin="round"
             vector-effect="non-scaling-stroke"
-            class="drop-shadow-[0_4px_10px_rgb(99_102_241/0.45)]"
+            class="trazo-vivo drop-shadow-[0_4px_10px_rgb(99_102_241/0.45)]"
           />
         </svg>
+
+        <!-- Punto de "hoy": aparece cuando la línea termina de dibujarse -->
+        @if (trazo().puntos.length > 1) {
+          @let u = trazo().puntos[trazo().puntos.length - 1];
+          <span
+            class="pointer-events-none absolute size-2.5 -translate-x-1/2 translate-y-1/2 transition-[bottom,opacity] duration-700"
+            [style.opacity]="activo() === null ? 1 : 0"
+            [style.left.%]="u.x"
+            [style.bottom.%]="100 - u.y"
+          ><span class="punto-final block size-full rounded-full ring-2 ring-[var(--color-superficie)]" [style.background]="color()"></span></span>
+        }
 
         @if (activo() !== null) {
           @let p = trazo().puntos[activo()!];
@@ -117,7 +131,9 @@ export class AreaComponent {
     }));
     const linea = curvaMonotona(puntos.map((p) => [p.x, p.y]));
     const area = puntos.length ? `${linea} L100,100 L0,100 Z` : '';
-    return { puntos, linea, area };
+    // La propiedad CSS `d` permite que la curva se transforme al cambiar los datos
+    // (mismo número de puntos); donde no existe, manda el atributo.
+    return { puntos, linea, area, cssLinea: `path("${linea}")`, cssArea: `path("${area}")` };
   });
 
   /** ~5 etiquetas repartidas en el eje X; la primera y la última se alinean al borde. */

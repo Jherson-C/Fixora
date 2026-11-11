@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { AlVerDirective } from '../../directives/al-ver.directive';
 import { ContarDirective } from '../../directives/contar.directive';
 import { GrupoBarras, SerieBarras } from './barras.component';
 
@@ -8,6 +9,7 @@ import { GrupoBarras, SerieBarras } from './barras.component';
  * (o el foco con teclado) abre el desglose por serie.
  */
 @Component({
+  hostDirectives: [AlVerDirective],
   selector: 'app-ranking-barras',
   imports: [ContarDirective],
   host: { class: 'block' },
