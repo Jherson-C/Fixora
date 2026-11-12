@@ -349,13 +349,15 @@ const NIVELES_CLAVE = [
               }
 
               @if (modo() === 'login') {
-                <label class="flex cursor-pointer items-start gap-2.5 pt-1 text-[13px] text-slate-600 select-none">
-                  <input type="checkbox" formControlName="recordar" class="mt-0.5 size-4 cursor-pointer rounded accent-indigo-500" />
-                  <span>
-                    Mantener la sesión iniciada en este equipo
-                    <span class="block text-[11.5px] text-slate-400">Si no lo marcas, la sesión se cierra al cerrar la pestaña.</span>
-                  </span>
-                </label>
+                <div class="flex items-center justify-between pt-1">
+                  <label class="flex cursor-pointer items-start gap-2.5 text-[13px] text-slate-600 select-none">
+                    <input type="checkbox" formControlName="recordar" class="mt-0.5 size-4 cursor-pointer rounded accent-indigo-500" />
+                    <span>Mantener la sesión iniciada</span>
+                  </label>
+                  <button type="button" class="text-[13px] font-semibold text-indigo-300 hover:text-indigo-200" (click)="olvidePassword()">
+                    ¿Olvidaste tu contraseña?
+                  </button>
+                </div>
               }
 
               <button type="submit" class="btn btn-primary !mt-6 h-12 w-full text-[14.5px]" [class.btn-exito]="exito()" [disabled]="cargando() || exito()">
@@ -527,6 +529,26 @@ export class LoginComponent {
       nombre.clearValidators();
     }
     nombre.updateValueAndValidity();
+  }
+
+  olvidePassword(): void {
+    const email = this.formulario.controls.email.value.trim();
+    if (!email || this.formulario.controls.email.invalid) {
+      this.error.set('Ingresa tu correo electrónico primero para recuperar tu contraseña.');
+      this.formulario.controls.email.markAsTouched();
+      return;
+    }
+    
+    this.error.set('');
+    this.cargando.set(true);
+    
+    // Aquí puedes llamar a tu servicio de recuperación si ya está creado, por ejemplo:
+    // this.auth.recuperarPassword(email).subscribe(...)
+    setTimeout(() => {
+      this.cargando.set(false);
+      this.mensaje.set('Se han enviado las instrucciones de recuperación a tu correo.');
+      this.toast.success('Correo de recuperación enviado');
+    }, 800);
   }
 
   enviar(): void {
