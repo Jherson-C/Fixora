@@ -14,4 +14,7 @@ public interface MantenimientoRepository extends JpaRepository<Mantenimiento, Lo
     List<Mantenimiento> findAll();
 
     long countByTecnicoIdAndEstadoIn(Long tecnicoId, Collection<String> estados);
+
+    // 👉 Agrega esta línea para poder consultar los mantenimientos de una incidencia:
+    List<Mantenimiento> findByIncidenciaId(Long incidenciaId);
 }

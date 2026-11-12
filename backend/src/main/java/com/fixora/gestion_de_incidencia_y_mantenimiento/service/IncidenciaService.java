@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional; // 👈 Importante para la atomicidad
 
 import java.util.List;
 import java.util.Objects;
@@ -53,6 +54,7 @@ public class IncidenciaService {
     }
 
     /** Regla: toda incidencia nueva nace ABIERTA, sin importar lo que envíe el cliente. */
+    @Transactional // 👈 Garantiza transaccionalidad al guardar
     public Incidencia guardarIncidencia(Incidencia incidencia) {
         // Red de seguridad: el controlador siempre lo asigna desde el JWT.
         if (incidencia.getUsuario() == null) {
@@ -62,6 +64,7 @@ public class IncidenciaService {
         return incidenciaRepository.save(incidencia);
     }
 
+    @Transactional // 👈 REQUISITO 18: Garantiza atomicidad (si ocurre un fallo, se revierte el cambio de estado)
     public Incidencia actualizarIncidencia(Long id, Incidencia incidencia) {
 
         Incidencia incidenciaExistente =
@@ -72,6 +75,8 @@ public class IncidenciaService {
         String nuevoEstado = Estados.normalizar(incidencia.getEstado());
         if (!nuevoEstado.equals(Estados.normalizar(incidenciaExistente.getEstado()))) {
             nuevoEstado = Estados.validar(nuevoEstado, Estados.INCIDENCIA, "incidencia");
+            // Nota: Si tu proyecto registra el historial en otra tabla/repositorio, 
+            // inyecta su repositorio aquí y guárdalo en esta misma sección para que comparta la transacción.
         }
 
         incidenciaExistente.setTitulo(incidencia.getTitulo());
@@ -82,6 +87,7 @@ public class IncidenciaService {
         return incidenciaRepository.save(incidenciaExistente);
     }
 
+    @Transactional
     public void eliminarIncidencia(Long id) {
         if (!incidenciaRepository.existsById(id)) {
             throw new ResourceNotFoundException("Incidencia no encontrada con ID: " + id);

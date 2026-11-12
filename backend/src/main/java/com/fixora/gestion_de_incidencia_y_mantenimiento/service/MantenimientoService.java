@@ -44,6 +44,22 @@ public class MantenimientoService {
             throw new ReglaNegocioException("La incidencia INC-" + incidencia.getId()
                     + " ya está resuelta o cerrada; no se le pueden programar mantenimientos.");
         }
+
+        // 👉 REQUISITO 17: No permitir dos mantenimientos abiertos para la misma incidencia
+        boolean tieneMantenimientoAbierto = mantenimientoRepository
+                .findByIncidenciaId(incidencia.getId())
+                .stream()
+                .anyMatch(m -> {
+                    String estadoNorm = Estados.normalizar(m.getEstado());
+                    return !"COMPLETADO".equals(estadoNorm) && 
+                           !"TERMINADO".equals(estadoNorm) && 
+                           !"CANCELADO".equals(estadoNorm);
+                });
+
+        if (tieneMantenimientoAbierto) {
+            throw new ReglaNegocioException("Ya existe un mantenimiento abierto o en curso para esta incidencia.");
+        }
+
         mantenimiento.setIncidencia(incidencia);
         mantenimiento.setTecnico(resolverTecnico(mantenimiento));
         mantenimiento.setEstado(Estados.validar(mantenimiento.getEstado(), Estados.MANTENIMIENTO, "mantenimiento"));

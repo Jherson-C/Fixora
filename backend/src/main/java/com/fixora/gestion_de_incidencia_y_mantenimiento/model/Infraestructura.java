@@ -29,6 +29,7 @@ public class Infraestructura {
     private Long id;
 
     @NotBlank(message = "El nombre de la infraestructura es obligatorio")
+    @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     @Column(name = "nombre", length = 150, nullable = false)
     private String nombre;
 
@@ -38,6 +39,7 @@ public class Infraestructura {
     private CategoriaInfraestructura categoria;
 
     @NotBlank(message = "La ubicación es obligatoria")
+    @Size(max = 150, message = "La ubicación no puede superar los 150 caracteres")
     @Column(name = "ubicacion", length = 150, nullable = false)
     private String ubicacion;
 

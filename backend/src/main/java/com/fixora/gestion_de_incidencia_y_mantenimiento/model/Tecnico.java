@@ -26,10 +26,12 @@ public class Tecnico {
     private Long id;
 
     @NotBlank(message = "El nombre del técnico es obligatorio")
+    @Size(max = 100, message = "El nombre no puede superar los 100 caracteres") // 👈 Agregado
     @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
     @NotBlank(message = "El apellido del técnico es obligatorio")
+    @Size(max = 100, message = "El apellido no puede superar los 100 caracteres") // 👈 Agregado
     @Column(name = "apellido", length = 100, nullable = false)
     private String apellido;
 
