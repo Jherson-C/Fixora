@@ -130,6 +130,20 @@ El login se realiza vía `POST /api/auth/login` (Supabase Auth). El par
 adjunta el access token a cada petición y, ante un `401`, renueva la sesión con
 `POST /api/auth/refresh` y reintenta la petición una sola vez.
 
+### Recuperación de contraseña
+
+1. El usuario pulsa **¿Olvidaste tu contraseña?** en el login. El frontend llama a
+   `POST /api/auth/recover`, que pide a Supabase el correo de recuperación.
+2. Supabase redirige al enlace configurado en `app.password-recovery-url`
+   (`http://localhost:4200/restablecer` por defecto) con el `access_token` en el
+   fragmento de la URL.
+3. La página `/restablecer` envía el token y la nueva contraseña a
+   `POST /api/auth/reset-password`, que actualiza la cuenta en Supabase.
+
+> La URL de redirección debe estar autorizada en **Supabase Dashboard →
+> Authentication → URL Configuration → Redirect URLs**. En producción define
+> `APP_PASSWORD_RECOVERY_URL` con la URL real del frontend.
+
 | Rol | Permisos principales |
 |---|---|
 | `USER` | Crear incidencias y comentarios; editar solo lo suyo (sin cambiar estado). Lectura general. |
@@ -158,7 +172,7 @@ Todos bajo `/api` (requieren JWT), excepto `/api/auth/*`:
 
 | Módulo | Ruta | Escritura |
 |---|---|---|
-| Auth | `/api/auth/register`, `/api/auth/login`, `/api/auth/refresh`, `/api/auth/me` | público / autenticado (`me`) |
+| Auth | `/api/auth/register`, `/api/auth/login`, `/api/auth/refresh`, `/api/auth/recover`, `/api/auth/reset-password`, `/api/auth/me` | público / autenticado (`me`, `logout`) |
 | Usuarios | `/api/usuarios` | `ADMIN` |
 | Técnicos | `/api/tecnicos` | `ADMIN` |
 | Infraestructuras | `/api/infraestructuras` | `ADMIN` |

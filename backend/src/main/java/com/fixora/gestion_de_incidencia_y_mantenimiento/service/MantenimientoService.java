@@ -44,6 +44,14 @@ public class MantenimientoService {
             throw new ReglaNegocioException("La incidencia INC-" + incidencia.getId()
                     + " ya está resuelta o cerrada; no se le pueden programar mantenimientos.");
         }
+
+        // Regla: una incidencia solo puede tener un mantenimiento activo a la vez.
+        if (mantenimientoRepository.existsByIncidenciaIdAndEstadoIn(
+                incidencia.getId(), Estados.MANTENIMIENTO_ACTIVOS)) {
+            throw new ReglaNegocioException(
+                    "Ya existe un mantenimiento abierto o en curso para esta incidencia.");
+        }
+
         mantenimiento.setIncidencia(incidencia);
         mantenimiento.setTecnico(resolverTecnico(mantenimiento));
         mantenimiento.setEstado(Estados.validar(mantenimiento.getEstado(), Estados.MANTENIMIENTO, "mantenimiento"));

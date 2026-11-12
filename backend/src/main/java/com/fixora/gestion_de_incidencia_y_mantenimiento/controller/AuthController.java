@@ -5,8 +5,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.ActualizarPerfilRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.LoginRequest;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RecoverPasswordRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RefreshTokenRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.RegisterRequest;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.dto.ResetPasswordRequest;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Usuario;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.AuthService;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.service.UsuarioActualService;
@@ -88,5 +90,39 @@ public class AuthController {
             @Valid @RequestBody ActualizarPerfilRequest datos) {
         Usuario actual = usuarioActualService.desdeJwt(jwt);
         return ResponseEntity.ok(usuarioService.actualizarPerfil(actual, datos.nombre()));
+    }
+
+    @Operation(summary = "Enviar el correo de recuperación de contraseña",
+            description = "Público, no requiere token. Responde igual exista o no la cuenta.")
+    @SecurityRequirements
+    @PostMapping("/recover")
+    public ResponseEntity<Map<String, String>> recoverPassword(
+            @Valid @RequestBody RecoverPasswordRequest recoverPasswordRequest) {
+
+        authService.recoverPassword(recoverPasswordRequest);
+        return ResponseEntity.ok(Map.of(
+                "message", "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."));
+    }
+
+    @Operation(summary = "Restablecer la contraseña con el token de recuperación",
+            description = "Público, no requiere token: el token viene del enlace enviado por correo.")
+    @SecurityRequirements
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, String>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest resetPasswordRequest) {
+
+        authService.resetPassword(resetPasswordRequest);
+        return ResponseEntity.ok(Map.of("message", "Contraseña actualizada correctamente."));
+    }
+
+    /**
+     * Cierra la sesión en el cliente. Como los JWT de Supabase son stateless,
+     * el backend no puede revocarlos: solo confirma la operación para que el
+     * frontend elimine los tokens locales.
+     */
+    @Operation(summary = "Confirmar el cierre de sesión", description = "Requiere un JWT válido.")
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout() {
+        return ResponseEntity.ok(Map.of("message", "Sesión cerrada correctamente."));
     }
 }

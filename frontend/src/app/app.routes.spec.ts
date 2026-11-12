@@ -43,6 +43,14 @@ describe('rutas de la aplicación', () => {
     expect(harness.routeNativeElement?.querySelector('form')).toBeTruthy();
   });
 
+  it('renderiza la página de restablecimiento sin sesión', async () => {
+    const harness = await RouterTestingHarness.create('/restablecer');
+    const texto = harness.routeNativeElement?.textContent ?? '';
+
+    expect(texto).toContain('Nueva contraseña');
+    expect(texto).toContain('Volver al inicio de sesión');
+  });
+
   it('redirige rutas desconocidas al dashboard', async () => {
     // El guard valida el claim exp: hace falta un JWT vigente.
     sessionStorage.setItem('fixora.token', jwtVigente(3600));

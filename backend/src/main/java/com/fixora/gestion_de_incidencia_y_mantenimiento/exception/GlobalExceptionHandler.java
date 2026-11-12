@@ -105,6 +105,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
+    /** Fallo del proveedor de autenticación al enviar o aplicar la recuperación. */
+    @ExceptionHandler(PasswordRecoveryException.class)
+    public ResponseEntity<Object> handlePasswordRecoveryException(PasswordRecoveryException ex) {
+        return cuerpo(HttpStatus.BAD_GATEWAY, "Bad Gateway", ex.getMessage());
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleIllegalArgumentException(IllegalArgumentException ex) {
         Map<String, Object> response = new LinkedHashMap<>();

@@ -11,6 +11,14 @@ export const routes: Routes = [
       import('./features/auth/login/login.component').then((m) => m.LoginComponent),
   },
   {
+    path: 'restablecer',
+    title: 'Restablecer contraseña · FIXORA',
+    loadComponent: () =>
+      import('./features/auth/restablecer/restablecer-password.component').then(
+        (m) => m.RestablecerPasswordComponent,
+      ),
+  },
+  {
     path: '',
     component: MainLayoutComponent,
     canActivate: [authGuard],

@@ -3,7 +3,13 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, finalize, of, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
+import {
+  AuthResponse,
+  LoginRequest,
+  RecoverPasswordRequest,
+  RegisterRequest,
+  ResetPasswordRequest,
+} from '../models/auth.model';
 import { Usuario } from '../models/usuario.model';
 import { CacheHttpService } from '../interceptors/cache.interceptor';
 import { normalizarCorreo } from '../util/correo.util';
@@ -58,6 +64,24 @@ export class AuthService {
       ...datos,
       email: normalizarCorreo(datos.email),
     });
+  }
+
+  /**
+   * Pide al backend que envíe el correo de recuperación (POST /auth/recover).
+   * La respuesta es siempre la misma exista o no la cuenta.
+   */
+  recuperarPassword(email: string): Observable<void> {
+    const datos: RecoverPasswordRequest = { email: normalizarCorreo(email) };
+    return this.http.post<void>(`${this.base}/recover`, datos);
+  }
+
+  /**
+   * Cambia la contraseña con el access token del enlace de recuperación
+   * (POST /auth/reset-password). El token viaja en el fragmento de la URL.
+   */
+  restablecerPassword(accessToken: string, password: string): Observable<void> {
+    const datos: ResetPasswordRequest = { accessToken, password };
+    return this.http.post<void>(`${this.base}/reset-password`, datos);
   }
 
   /**
@@ -132,6 +156,11 @@ export class AuthService {
    */
   logout(motivo: MotivoSalida = 'manual'): void {
     const destino = this.router.url;
+
+    // Avisa al servidor antes de limpiar la sesión local. El backend no revoca
+    // el JWT (Supabase es stateless); solo confirma el cierre.
+    this.http.post(`${this.base}/logout`, {}).subscribe({ error: () => undefined });
+
     this.limpiarSesion();
     const queryParams =
       motivo === 'manual' || destino.startsWith('/login') ? {} : { motivo, returnUrl: destino };
