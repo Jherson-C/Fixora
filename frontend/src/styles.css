@@ -1,0 +1,802 @@
+/* =====================================================================
+   FIXORA · Tailwind CSS v4 — Identidad "Núcleo operativo en vidrio"
+   Indigo/violeta del cubo + verde del núcleo sobre navy profundo.
+   Las superficies son paneles de vidrio esmerilado que flotan sobre un
+   fondo con resplandores de marca.
+
+   Modo oscuro: la clase `dark` en <html> (o `.tema-oscuro` en una zona,
+   como el login) redefine los tokens de color. Las plantillas no necesitan
+   variantes `dark:`; el sidebar usa `.tema-fijo` para conservar su escala.
+   ===================================================================== */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, .tema-oscuro, .tema-oscuro *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Navy de marca */
+  --color-navy-950: #050914;
+  --color-navy-900: #0b1220;
+  --color-navy-800: #111a2e;
+  --color-navy-700: #1a2540;
+
+  /* Superficies semánticas (cambian en modo oscuro) */
+  --color-superficie: #ffffff;
+  --color-fondo: #eceffa;
+
+  /* Marca fija (no se invierte): botones y estados activos */
+  --color-marca: #4f46e5;
+  --color-marca-oscuro: #4338ca;
+  --color-nucleo: #22c55e;
+
+  /* Series de gráficos (validadas para daltonismo en claro y oscuro) */
+  --color-serie-1: #6366f1;
+  --color-serie-2: #16a34a;
+
+  --animate-fade-in: fade-in 0.15s ease-out;
+  --animate-pop: pop 0.18s ease-out;
+  --animate-slide-in: slide-in 0.22s ease-out;
+  --animate-toast: toast-in 0.2s ease-out;
+  --animate-aparecer: aparecer 0.35s ease-out both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Tokens de vidrio (modo claro)
+   --------------------------------------------------------------------- */
+:root {
+  --vidrio-fondo: rgb(255 255 255 / 0.62);
+  --vidrio-fondo-fuerte: rgb(255 255 255 / 0.86);
+  --vidrio-brillo: rgb(255 255 255 / 0.65);
+  --vidrio-borde: rgb(255 255 255 / 0.8);
+  --vidrio-contorno: rgb(30 41 82 / 0.07);
+  --vidrio-sombra: 0 1px 2px rgb(30 41 82 / 0.04), 0 18px 40px -22px rgb(49 46 129 / 0.28);
+  --vidrio-blur: 18px;
+}
+
+/* ---------------------------------------------------------------------
+   Modo oscuro: redefinición de tokens
+   --------------------------------------------------------------------- */
+html.dark,
+.tema-oscuro {
+  color-scheme: dark;
+  --color-superficie: #0d1427;
+  --color-fondo: #050914;
+
+  --vidrio-fondo: rgb(17 25 48 / 0.5);
+  --vidrio-fondo-fuerte: rgb(13 20 39 / 0.88);
+  --vidrio-brillo: rgb(255 255 255 / 0.045);
+  --vidrio-borde: rgb(148 163 214 / 0.13);
+  --vidrio-contorno: rgb(0 0 0 / 0.25);
+  --vidrio-sombra: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 60px -28px rgb(0 0 0 / 0.9);
+
+  /* Escala slate invertida: fondos oscuros, textos claros */
+  --color-slate-50: #0b1324;
+  --color-slate-100: #131d33;
+  --color-slate-200: #1f2a44;
+  --color-slate-300: #2e3b5a;
+  --color-slate-400: #7b89a6;
+  --color-slate-500: #94a3bd;
+  --color-slate-600: #b3bfd2;
+  --color-slate-700: #cdd5e3;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #f8fafc;
+
+  /* Tintes de estado: fondos translúcidos y textos más claros */
+  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 14%, transparent);
+  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 22%, transparent);
+  --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 36%, transparent);
+  --color-indigo-600: var(--color-indigo-400);
+  --color-indigo-700: var(--color-indigo-300);
+
+  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 14%, transparent);
+  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, transparent);
+  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 36%, transparent);
+  --color-violet-600: var(--color-violet-400);
+  --color-violet-700: var(--color-violet-300);
+
+  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 13%, transparent);
+  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 20%, transparent);
+  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 34%, transparent);
+  --color-emerald-600: var(--color-emerald-400);
+  --color-emerald-700: var(--color-emerald-300);
+
+  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 13%, transparent);
+  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 20%, transparent);
+  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 34%, transparent);
+  --color-amber-600: var(--color-amber-400);
+  --color-amber-700: var(--color-amber-300);
+  --color-amber-800: var(--color-amber-300);
+
+  --color-red-50: color-mix(in oklab, var(--color-red-500) 14%, transparent);
+  --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, transparent);
+  --color-red-200: color-mix(in oklab, var(--color-red-500) 36%, transparent);
+  --color-red-600: var(--color-red-400);
+  --color-red-700: var(--color-red-300);
+
+  --color-cyan-50: color-mix(in oklab, var(--color-cyan-500) 13%, transparent);
+  --color-cyan-100: color-mix(in oklab, var(--color-cyan-500) 20%, transparent);
+  --color-cyan-200: color-mix(in oklab, var(--color-cyan-500) 34%, transparent);
+  --color-cyan-600: var(--color-cyan-400);
+  --color-cyan-700: var(--color-cyan-300);
+}
+
+/* Zonas siempre oscuras (sidebar): conservan la escala original */
+.tema-fijo {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+}
+
+@layer base {
+  html {
+    @apply bg-fondo text-slate-900 antialiased;
+  }
+
+  body {
+    @apply font-sans text-sm;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  /* El preflight de v4 deja cursor: default en botones */
+  button:not(:disabled),
+  [role="button"],
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-500;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.28);
+  }
+
+  /* Barras de desplazamiento discretas */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-300) transparent;
+  }
+}
+
+@layer components {
+  /* ---------- Fondo de la aplicación ----------
+     Resplandores de marca: es lo que el vidrio deja ver a través. */
+  .fondo-app {
+    background-color: var(--color-fondo);
+    background-image:
+      radial-gradient(1000px 520px at 88% -10%, rgb(99 102 241 / 0.2), transparent 62%),
+      radial-gradient(760px 460px at 8% 18%, rgb(139 92 246 / 0.13), transparent 60%),
+      radial-gradient(820px 420px at 60% 105%, rgb(56 189 248 / 0.1), transparent 62%),
+      radial-gradient(520px 320px at 30% 70%, rgb(34 197 94 / 0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+  :where(.dark, .tema-oscuro) .fondo-app,
+  .fondo-app:where(.tema-oscuro) {
+    background-image:
+      radial-gradient(1100px 560px at 85% -12%, rgb(79 70 229 / 0.34), transparent 62%),
+      radial-gradient(800px 520px at 0% 30%, rgb(37 99 235 / 0.2), transparent 62%),
+      radial-gradient(900px 480px at 55% 110%, rgb(124 58 237 / 0.18), transparent 62%),
+      radial-gradient(500px 300px at 35% 60%, rgb(34 197 94 / 0.05), transparent 60%);
+  }
+
+  /* Retícula decorativa para cabeceras y paneles */
+  .reticula {
+    background-image:
+      linear-gradient(rgb(99 102 241 / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(99 102 241 / 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(90deg, transparent, #000 40%, #000 70%, transparent);
+  }
+
+  /* ---------- Vidrio ----------
+     El desenfoque vive en un pseudo-elemento: así la tarjeta no se convierte
+     en bloque contenedor de elementos `fixed` (modales, menús) anidados. */
+  .card {
+    @apply relative isolate min-w-0 rounded-[1.25rem];
+    border: 1px solid var(--vidrio-borde);
+    box-shadow: 0 0 0 1px var(--vidrio-contorno), var(--vidrio-sombra);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      linear-gradient(180deg, var(--vidrio-brillo), transparent 38%),
+      var(--vidrio-fondo);
+    -webkit-backdrop-filter: blur(var(--vidrio-blur)) saturate(160%);
+    backdrop-filter: blur(var(--vidrio-blur)) saturate(160%);
+  }
+
+  /* Paneles flotantes (modales, drawer, topbar): vidrio más opaco */
+  .panel-vidrio {
+    background-color: var(--vidrio-fondo-fuerte);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+  }
+
+  /* Sidebar: navy casi opaco en claro; vidrio sobre los resplandores en oscuro */
+  .sidebar-vidrio {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 30%),
+      rgb(9 15 30 / 0.97);
+  }
+  :where(.dark) .sidebar-vidrio {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 30%),
+      rgb(7 11 24 / 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  /* Cifras grandes */
+  .cifra {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  /* ---------- Botones ---------- */
+  .btn {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-3.5 text-[13px] font-semibold whitespace-nowrap ring-1 ring-inset transition-all disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply text-white ring-white/15;
+    background-image: linear-gradient(180deg, #6d70f5 0%, #4f46e5 100%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.22) inset, 0 8px 20px -8px rgb(79 70 229 / 0.75);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.22) inset, 0 12px 28px -10px rgb(99 102 241 / 0.9);
+  }
+  .btn-secondary {
+    @apply text-slate-700 ring-slate-300/70 hover:text-slate-900;
+    background-color: color-mix(in oklab, var(--color-superficie) 72%, transparent);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-superficie);
+  }
+  .btn-ghost {
+    @apply text-slate-600 ring-transparent hover:bg-slate-500/10 hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white shadow-sm ring-red-600 hover:bg-red-700 hover:ring-red-700;
+  }
+  :where(.dark, .tema-oscuro) .btn-danger {
+    background-color: #dc2626;
+    --tw-ring-color: #dc2626;
+  }
+  .btn-sm {
+    @apply h-8 rounded-lg px-2.5 text-xs;
+  }
+  .btn-icon {
+    @apply inline-grid size-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-500/10 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-icon-danger {
+    @apply hover:bg-red-50 hover:text-red-600;
+  }
+  .spinner {
+    @apply inline-block size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent;
+  }
+
+  /* ---------- Formularios ---------- */
+  .field-label {
+    @apply mb-1.5 flex items-center gap-1 text-[13px] font-semibold text-slate-700;
+  }
+  .req {
+    @apply text-red-500;
+  }
+  .input {
+    @apply block h-10 w-full rounded-xl px-3 text-sm text-slate-900 ring-1 ring-slate-300/80 outline-none ring-inset transition-shadow placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:text-slate-500;
+    background-color: color-mix(in oklab, var(--color-superficie) 78%, transparent);
+  }
+  .input:focus {
+    background-color: var(--color-superficie);
+    box-shadow: 0 0 0 4px rgb(99 102 241 / 0.14);
+  }
+  .input:disabled {
+    background-color: var(--color-slate-100);
+  }
+  textarea.input {
+    @apply h-auto resize-y py-2.5 leading-relaxed;
+  }
+  select.input {
+    @apply cursor-pointer appearance-none pr-9;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+    background-position: right 0.65rem center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+  }
+  .input.ng-touched.ng-invalid {
+    @apply ring-red-400 focus:ring-red-500;
+  }
+  .error-text {
+    @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600;
+  }
+  .hint-text {
+    @apply mt-1.5 text-xs text-slate-500;
+  }
+  .section-title {
+    @apply mb-3 flex items-center gap-2 text-[13px] font-semibold text-slate-600;
+  }
+
+  /* ---------- Etiquetas ---------- */
+  .badge {
+    @apply inline-flex h-6 items-center gap-1.5 rounded-full px-2 text-xs font-semibold whitespace-nowrap ring-1 ring-inset;
+  }
+  .badge-sm {
+    @apply h-5 px-1.5 text-[11px];
+  }
+  .code {
+    @apply inline-flex h-6 items-center rounded-md bg-indigo-50 px-2 font-mono text-[11.5px] font-semibold whitespace-nowrap text-indigo-700 ring-1 ring-indigo-100 ring-inset;
+  }
+  .eyebrow {
+    @apply text-[12.5px] font-semibold;
+  }
+
+  /* ---------- Tablas ---------- */
+  .th {
+    @apply border-b border-slate-200/80 px-4 py-3 text-left text-[12.5px] font-semibold whitespace-nowrap text-slate-500 first:pl-5 last:pr-5;
+    background-color: color-mix(in oklab, var(--color-slate-100) 55%, transparent);
+  }
+  .td {
+    @apply border-b border-slate-200/50 px-4 py-3.5 align-middle text-slate-600 transition-[padding] first:pl-5 last:pr-5;
+  }
+  tbody tr:hover > .td {
+    background-color: rgb(99 102 241 / 0.06);
+  }
+
+  /* ---------- Pestañas ---------- */
+  .tabs {
+    @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl p-1 ring-1 ring-slate-300/50 ring-inset;
+    background-color: color-mix(in oklab, var(--color-slate-100) 70%, transparent);
+  }
+  .tab {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap text-slate-500 transition-colors hover:text-slate-900;
+  }
+  .tab[aria-selected="true"] {
+    @apply text-slate-900 shadow-sm ring-1 ring-slate-300/50;
+    background-color: color-mix(in oklab, var(--color-superficie) 82%, transparent);
+  }
+  .tab-count {
+    @apply min-w-5 rounded-full bg-slate-200 px-1.5 text-center text-[11px] font-bold text-slate-600 tabular-nums;
+  }
+  .tab[aria-selected="true"] .tab-count {
+    @apply bg-indigo-100 text-indigo-700;
+  }
+
+  /* ---------- Gráficos ---------- */
+  .tooltip-grafico {
+    @apply pointer-events-none absolute z-20 min-w-36 rounded-xl px-3 py-2 text-xs text-slate-600 shadow-xl ring-1 ring-slate-300/60;
+    background-color: var(--vidrio-fondo-fuerte);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+/* =====================================================================
+   Movimiento
+   Curva única para toda la app: arranque rápido, frenado suave.
+   Todo se desactiva con prefers-reduced-motion (ver final del archivo).
+   ===================================================================== */
+:root {
+  --curva: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@property --barrido {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); filter: blur(12px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes entrar-fila {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes barrer {
+  from { --barrido: 0deg; }
+  to { --barrido: 360deg; }
+}
+@keyframes revelar-x {
+  from { clip-path: inset(-20% 100% -20% 0); }
+  to { clip-path: inset(-20% 0 -20% 0); }
+}
+@keyframes crecer-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes crecer-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes deriva {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5%, -4%, 0) scale(1.12); }
+  100% { transform: translate3d(-4%, 5%, 0) scale(1); }
+}
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(-2deg); }
+}
+@keyframes girar-entrada {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aparecer-punto {
+  0%, 70% { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Fondo vivo: dos resplandores que derivan muy despacio detrás del vidrio */
+.fondo-app {
+  position: relative;
+  isolation: isolate;
+}
+.fondo-app::before {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 22% 28%, rgb(99 102 241 / 0.13), transparent 70%),
+    radial-gradient(34% 30% at 78% 72%, rgb(139 92 246 / 0.11), transparent 70%),
+    radial-gradient(26% 24% at 60% 20%, rgb(56 189 248 / 0.07), transparent 70%);
+  animation: deriva 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Entrada escalonada de una vista: cada bloque de primer nivel entra en cadena */
+.contenido-ruta > * > :not(app-modal, app-drawer, app-confirm-dialog, app-spinner),
+.escalonar > * {
+  animation: entrar 0.75s var(--curva) both;
+}
+.contenido-ruta > * > :nth-child(2), .escalonar > :nth-child(2) { animation-delay: 110ms; }
+.contenido-ruta > * > :nth-child(3), .escalonar > :nth-child(3) { animation-delay: 220ms; }
+.contenido-ruta > * > :nth-child(4), .escalonar > :nth-child(4) { animation-delay: 330ms; }
+.contenido-ruta > * > :nth-child(5), .escalonar > :nth-child(5) { animation-delay: 440ms; }
+.contenido-ruta > * > :nth-child(6), .escalonar > :nth-child(6) { animation-delay: 550ms; }
+.contenido-ruta > * > :nth-child(n + 7), .escalonar > :nth-child(n + 7) { animation-delay: 660ms; }
+
+/* Filas de tablas y listas: entran en cascada al cargar o cambiar de página */
+tbody > tr,
+.lista-viva > li {
+  animation: entrar-fila 0.4s var(--curva) both;
+}
+tbody > tr:nth-child(2), .lista-viva > li:nth-child(2) { animation-delay: 35ms; }
+tbody > tr:nth-child(3), .lista-viva > li:nth-child(3) { animation-delay: 70ms; }
+tbody > tr:nth-child(4), .lista-viva > li:nth-child(4) { animation-delay: 105ms; }
+tbody > tr:nth-child(5), .lista-viva > li:nth-child(5) { animation-delay: 140ms; }
+tbody > tr:nth-child(6), .lista-viva > li:nth-child(6) { animation-delay: 175ms; }
+tbody > tr:nth-child(7), .lista-viva > li:nth-child(7) { animation-delay: 210ms; }
+tbody > tr:nth-child(8), .lista-viva > li:nth-child(8) { animation-delay: 245ms; }
+tbody > tr:nth-child(n + 9), .lista-viva > li:nth-child(n + 9) { animation-delay: 280ms; }
+
+/* Gráficos */
+.barrido {
+  -webkit-mask-image: conic-gradient(#000 var(--barrido), transparent 0);
+  mask-image: conic-gradient(#000 var(--barrido), transparent 0);
+  animation: barrer 1.5s var(--curva) 0.3s both;
+}
+.revelar-x {
+  animation: revelar-x 1.8s cubic-bezier(0.45, 0.05, 0.25, 1) 0.25s both;
+}
+.crecer-x {
+  transform-origin: left;
+  animation: crecer-x 1.1s cubic-bezier(0.34, 1.25, 0.64, 1) both;
+}
+.crecer-y {
+  transform-origin: bottom;
+  animation: crecer-y 1s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+}
+.punto-final {
+  animation: aparecer-punto 2s var(--curva) both;
+}
+/* Hasta que el gráfico entra en pantalla (AlVerDirective) su dibujo queda en pausa */
+[data-al-ver]:not([data-visible]) :is(.crecer-y, .crecer-x, .revelar-x, .barrido, .punto-final),
+[data-al-ver]:not([data-visible]):is(.crecer-y, .crecer-x, .revelar-x, .barrido, .punto-final) {
+  animation-play-state: paused;
+}
+
+/* Contador de rodillos (ContarDirective): cada dígito es una cinta 0–9 que gira */
+.odometro {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.odo-col {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0 -0.2em);
+}
+.odo-fantasma {
+  visibility: hidden;
+}
+.odo-cinta {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform var(--odo-dur, 1.4s) cubic-bezier(0.16, 0.84, 0.24, 1);
+  transition-delay: calc(var(--k, 0) * 45ms);
+}
+.odo-cinta > span {
+  display: block;
+  height: 1lh;
+}
+@keyframes odo-desenfoque {
+  0% { filter: blur(0); }
+  12% { filter: blur(2.2px); opacity: 0.85; }
+  55% { filter: blur(0.8px); }
+  100% { filter: blur(0); opacity: 1; }
+}
+.odometro.rodando .odo-cinta {
+  animation: odo-desenfoque var(--odo-dur, 1.4s) ease-out both;
+  animation-delay: calc(var(--k, 0) * 45ms);
+}
+
+.flotar {
+  animation: flotar 9s ease-in-out infinite;
+}
+.girar-entrada {
+  animation: girar-entrada 0.45s var(--curva) both;
+}
+
+/* Tarjetas interactivas: leve elevación y un destello que cruza el vidrio */
+.card-viva {
+  transition: transform 0.35s var(--curva), box-shadow 0.35s var(--curva);
+}
+.card-viva::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.14) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  transition: background-position 0.9s var(--curva);
+}
+.card-viva:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px var(--vidrio-contorno), 0 26px 50px -24px rgb(79 70 229 / 0.45);
+}
+.card-viva:hover::after {
+  background-position: -30% 0;
+}
+
+/* Botones: respuesta al clic y destello en el principal */
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 140% 0;
+  transition: background-position 0.8s var(--curva);
+}
+.btn-primary:hover:not(:disabled)::after {
+  background-position: -40% 0;
+}
+
+/* ---------------------------------------------------------------------
+   Cambio de vista (View Transitions, ver app.config.ts)
+   La vista saliente se desenfoca y se desvanece; la entrante pasa de
+   borrosa a nítida. El menú lateral queda fuera: su píldora se desliza.
+   --------------------------------------------------------------------- */
+@keyframes vista-salir {
+  to { opacity: 0; filter: blur(26px) saturate(140%); transform: scale(0.975); }
+}
+@keyframes vista-entrar {
+  from { opacity: 0; filter: blur(30px) saturate(140%); transform: scale(1.025); }
+  55% { opacity: 1; }
+  to { opacity: 1; filter: none; transform: none; }
+}
+/* Los nombres solo existen durante la transición: un view-transition-name
+   permanente cortaría el backdrop-filter del vidrio que hay dentro. */
+.navegando .vt-contenido {
+  view-transition-name: contenido;
+}
+.navegando .vt-menu {
+  view-transition-name: menu;
+}
+::view-transition-old(contenido) {
+  animation: vista-salir 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(contenido) {
+  animation: vista-entrar 0.75s var(--curva) 0.1s both;
+}
+::view-transition-group(contenido) {
+  animation-duration: 0.85s;
+}
+::view-transition-old(menu) {
+  display: none;
+}
+::view-transition-new(menu) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+/* Título de la vista: se escribe letra a letra con un cursor que avanza */
+@keyframes letra-escribir {
+  from { opacity: 0; filter: blur(6px); transform: translateY(0.12em); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+@keyframes cursor-paso {
+  from, to { opacity: 1; }
+}
+@keyframes cursor-final {
+  0%, 24% { opacity: 1; }
+  25%, 49% { opacity: 0; }
+  50%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+.titulo-animado {
+  --paso: 55ms;
+  --inicio: 280ms;
+}
+.titulo-animado .palabra {
+  display: inline-block;
+  white-space: nowrap;
+}
+.titulo-animado .letra {
+  position: relative;
+  display: inline-block;
+  animation: letra-escribir 0.22s ease-out both;
+  animation-delay: calc(var(--inicio) + var(--i) * var(--paso));
+}
+.titulo-animado .letra::after {
+  content: "";
+  position: absolute;
+  top: 0.14em;
+  right: -0.09em;
+  bottom: 0.06em;
+  width: 0.08em;
+  border-radius: 1px;
+  background: #818cf8;
+  box-shadow: 0 0 10px rgb(129 140 248 / 0.8);
+  opacity: 0;
+  animation: cursor-paso var(--paso) steps(1) 1;
+  animation-delay: calc(var(--inicio) + var(--i) * var(--paso));
+}
+.titulo-animado.sin-cursor .letra::after {
+  display: none;
+}
+.titulo-animado .letra.ultima::after {
+  animation: cursor-final 1.6s steps(1) forwards;
+  animation-delay: calc(var(--inicio) + var(--i) * var(--paso));
+}
+
+/* Elemento activo del menú: píldora sólida que se estira al viajar entre enlaces
+   (la animación de estiramiento la hace el componente con la Web Animations API) */
+.pildora-menu {
+  background-image: linear-gradient(180deg, #6d70f5 0%, #4f46e5 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.25) inset,
+    0 10px 26px -10px rgb(99 102 241 / 0.9);
+  transition:
+    transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1),
+    height 0.38s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.25s ease;
+  will-change: transform;
+}
+.pildora-menu.sin-transicion {
+  transition: none;
+}
+@keyframes pildora-brillo {
+  0% { box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 0 0 0 rgb(129 140 248 / 0.7); }
+  50% { box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 0 0 7px rgb(129 140 248 / 0); }
+  100% { box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 10px 26px -10px rgb(99 102 241 / 0.9); }
+}
+.pildora-menu.llegando {
+  animation: pildora-brillo 0.7s ease-out;
+}
+
+/* Gráficos que cambian de datos (filtros, periodos): transicionan, no saltan */
+.trazo-vivo {
+  transition: d 0.7s var(--curva);
+}
+.alto-vivo {
+  transition: height 0.7s var(--curva), opacity 0.15s ease;
+}
+
+/* Cambio de tema suave (TemaService añade la clase durante la transición) */
+html.cambiando-tema,
+html.cambiando-tema *,
+html.cambiando-tema *::before {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.3s ease,
+    box-shadow 0.4s ease !important;
+}
+
+/* ---------------------------------------------------------------------
+   Densidad compacta (Configuración → Apariencia)
+   --------------------------------------------------------------------- */
+.densidad-compacta .td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.densidad-compacta .th {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .card-viva:hover {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
