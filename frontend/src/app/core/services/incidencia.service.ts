@@ -10,7 +10,7 @@ export class IncidenciaService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/incidencias`;
 
-  /** Lista completa (métricas y selectores). Para tablas usar `listarPaginado`. */
+  /** Lista completa optimizada (para métricas del Dashboard y selectores). */
   listar(): Observable<Incidencia[]> {
     return this.http.get<Incidencia[]>(this.base);
   }
@@ -35,6 +35,7 @@ export class IncidenciaService {
     return this.http.get<Pagina<Incidencia>>(`${this.base}/paginado`, { params });
   }
 
+  /** Obtiene una incidencia específica por ID para la vista de Detalle, evitando descargar toda la lista. */
   obtener(id: number): Observable<Incidencia> {
     return this.http.get<Incidencia>(`${this.base}/${id}`);
   }

@@ -5,7 +5,11 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 
 export const esRutaAuthPublica = (url: string): boolean =>
-  url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/refresh');
+  url.includes('/auth/login') ||
+  url.includes('/auth/register') ||
+  url.includes('/auth/refresh') ||
+  url.includes('/auth/recover') ||
+  url.includes('/auth/reset-password');
 
 /**
  * Adjunta el JWT (Supabase) a las peticiones hacia nuestra API; nunca se envía

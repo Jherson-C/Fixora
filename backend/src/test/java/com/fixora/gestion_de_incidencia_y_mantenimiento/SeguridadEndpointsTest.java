@@ -159,6 +159,23 @@ class SeguridadEndpointsTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void authRecover_sinToken_noResponde401() throws Exception {
+        // Público: un body vacío falla la validación (400) antes de llamar a Supabase.
+        mockMvc.perform(post("/api/auth/recover")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void authResetPassword_sinToken_noResponde401() throws Exception {
+        mockMvc.perform(post("/api/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
     // --- Incidencias: propiedad + estado ---
 
     @Test

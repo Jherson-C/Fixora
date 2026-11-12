@@ -54,6 +54,9 @@ public class SecurityConfig {
                 // La renovación es pública: se usa cuando el access token ya expiró
                 .requestMatchers("/api/auth/refresh").permitAll()
 
+                // Recuperación de contraseña: pública, la usa quien no puede iniciar sesión
+                .requestMatchers("/api/auth/recover", "/api/auth/reset-password").permitAll()
+
                 // Documentacion Swagger UI (solo lectura, sin datos)
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 

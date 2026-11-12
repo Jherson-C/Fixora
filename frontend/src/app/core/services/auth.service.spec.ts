@@ -88,7 +88,7 @@ describe('AuthService', () => {
     expect(sessionStorage.getItem('fixora.refresh')).toBe('refresh-2');
   });
 
-  it('elimina los tokens y el usuario al cerrar sesión', () => {
+  it('notifica al servidor y elimina los tokens al cerrar sesión', () => {
     servicio.login({ email: 'juan@empresa.com', password: 'secreta' }).subscribe();
     http
       .expectOne(`${environment.apiBaseUrl}/auth/login`)
@@ -96,8 +96,33 @@ describe('AuthService', () => {
 
     servicio.logout();
 
+    http
+      .expectOne(`${environment.apiBaseUrl}/auth/logout`)
+      .flush({ message: 'Sesión cerrada correctamente.' });
+
     expect(sessionStorage.getItem('fixora.token')).toBeNull();
     expect(sessionStorage.getItem('fixora.refresh')).toBeNull();
     expect(servicio.autenticado()).toBe(false);
+  });
+
+  it('envía el correo normalizado al solicitar la recuperación', () => {
+    servicio.recuperarPassword('  Juan@Empresa.COM ').subscribe();
+
+    const peticion = http.expectOne(`${environment.apiBaseUrl}/auth/recover`);
+    expect(peticion.request.method).toBe('POST');
+    expect(peticion.request.body).toEqual({ email: 'juan@empresa.com' });
+    peticion.flush(null);
+  });
+
+  it('envía el token y la nueva contraseña al restablecer', () => {
+    servicio.restablecerPassword('token-recuperacion', 'nueva-clave').subscribe();
+
+    const peticion = http.expectOne(`${environment.apiBaseUrl}/auth/reset-password`);
+    expect(peticion.request.method).toBe('POST');
+    expect(peticion.request.body).toEqual({
+      accessToken: 'token-recuperacion',
+      password: 'nueva-clave',
+    });
+    peticion.flush(null);
   });
 });
