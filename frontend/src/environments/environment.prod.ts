@@ -1,12 +1,11 @@
 /**
  * Configuración de producción.
  *
- * `apiBaseUrl` es relativa porque se asume que el frontend y la API se publican
- * bajo el mismo origen (por ejemplo, con un proxy inverso que redirige `/api`
- * hacia Spring Boot). Si el backend se despliega en otro dominio, cambia este
- * valor por la URL absoluta correspondiente.
+ * El frontend se publica en Netlify y la API en Render (dominios distintos),
+ * por eso `apiBaseUrl` es absoluta. El origen de Netlify debe estar permitido
+ * en el backend con APP_CORS_ALLOWED_ORIGINS.
  */
 export const environment = {
   production: true,
-  apiBaseUrl: '/api',
+  apiBaseUrl: 'https://fixora-api-y5ln.onrender.com/api',
 };

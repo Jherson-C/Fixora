@@ -1,0 +1,14 @@
+# Despliegue del frontend en Netlify (Base directory: frontend).
+[build]
+  command = "npm run build"
+  publish = "dist/fixora-frontend/browser"
+
+[build.environment]
+  # package.json exige Node ^22.22.3 || ^24.15.0
+  NODE_VERSION = "24"
+
+# SPA: cualquier ruta (/incidencias, /usuarios...) carga index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
