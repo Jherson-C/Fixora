@@ -85,8 +85,8 @@ export const routes: Routes = [
             (m) => m.AccesoDenegadoComponent,
           ),
       },
-      // Las categorías ahora viven en Configuración.
-      { path: 'categorias', redirectTo: 'configuracion' },
+      // Las categorías viven en Configuración: se abre directamente su pestaña.
+      { path: 'categorias', redirectTo: () => '/configuracion?tab=categorias' },
       {
         path: 'usuarios',
         title: 'Usuarios · FIXORA',

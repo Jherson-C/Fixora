@@ -61,7 +61,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
       titulo="Inventario de Activos Tecnológicos"
       subtitulo="Infraestructura registrada, su categoría, ubicación física y estado operativo."
     >
-      <a routerLink="/configuracion" class="btn btn-secondary">
+      <a routerLink="/configuracion" [queryParams]="{ tab: 'categorias' }" class="btn btn-secondary">
         <app-icon nombre="capas" [tamano]="16" /> Categorías
       </a>
       <button
@@ -383,7 +383,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
                 @if (invalido('categoriaId')) {
                   <p class="error-text"><app-icon nombre="alerta" [tamano]="13" /> Selecciona la categoría.</p>
                 } @else if (!categoriasOpciones().length) {
-                  <p class="hint-text">No hay categorías activas. <a routerLink="/configuracion" class="font-semibold text-indigo-600 hover:underline" (click)="cerrarModal()">Crear una en Configuración</a>.</p>
+                  <p class="hint-text">No hay categorías activas. <a routerLink="/configuracion" [queryParams]="{ tab: 'categorias' }" class="font-semibold text-indigo-600 hover:underline" (click)="cerrarModal()">Crear una en Categorías</a>.</p>
                 } @else if (categoriaSeleccionada(); as c) {
                   <p class="hint-text">{{ c.descripcion || 'Sin descripción' }} · {{ activosEnCategoria(c.id) }} activos registrados en esta categoría.</p>
                 }

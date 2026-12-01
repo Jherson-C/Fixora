@@ -206,6 +206,7 @@ const DIA_MS = 86_400_000;
                       Tienes <strong class="text-slate-900">{{ misOrdenes().length }}</strong> {{ misOrdenes().length === 1 ? 'orden activa' : 'órdenes activas' }}.
                     } @else {
                       No tienes órdenes activas en este momento.
+                      <span class="mt-1 block text-xs">Las órdenes se vinculan por tu correo: si nunca te llegan, pide al administrador que registre tu ficha de técnico.</span>
                     }
                   </p>
                   <a routerLink="/mantenimientos" [queryParams]="{ mias: 1 }" class="btn btn-primary btn-sm mt-4">
@@ -670,7 +671,8 @@ export class DashboardComponent implements OnInit {
     const mapa = new Map<number, Mantenimiento>();
     for (const m of this.mantenimientos()) {
       const id = m.incidencia?.id;
-      if (id == null) {
+      // Una orden cancelada no deja a la incidencia con técnico asignado.
+      if (id == null || (m.estado || '').toUpperCase() === 'CANCELADO') {
         continue;
       }
       const previo = mapa.get(id);

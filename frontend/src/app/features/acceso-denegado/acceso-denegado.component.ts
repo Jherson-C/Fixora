@@ -33,7 +33,7 @@ const ROLES: Record<string, string> = {
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-2">
           <a routerLink="/dashboard" class="btn btn-primary"><app-icon nombre="dashboard" [tamano]="16" /> Ir al dashboard</a>
-          <a routerLink="/configuracion" [queryParams]="{ tab: 'cuenta' }" class="btn btn-secondary">Ver mis permisos</a>
+          <a routerLink="/configuracion" [queryParams]="{ tab: 'permisos' }" class="btn btn-secondary">Ver mis permisos</a>
         </div>
       </div>
     </div>

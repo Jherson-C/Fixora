@@ -61,6 +61,11 @@ public class Incidencia {
     @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ComentarioIncidencia> comentarios = new ArrayList<>();
 
+    // Sin esta relación, borrar una incidencia con órdenes fallaba por la FK de mantenimientos.
+    @JsonIgnore
+    @OneToMany(mappedBy = "incidencia", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Mantenimiento> mantenimientos = new ArrayList<>();
+
     public Incidencia() {
     }
 

@@ -9,6 +9,7 @@ import { HistorialEstado } from '../../core/models/historial-estado.model';
 import { Incidencia } from '../../core/models/incidencia.model';
 import { Infraestructura } from '../../core/models/infraestructura.model';
 import { Mantenimiento } from '../../core/models/mantenimiento.model';
+import { Tecnico } from '../../core/models/tecnico.model';
 import { FiltrosIncidencia } from '../../core/models/pagina.model';
 import { Usuario } from '../../core/models/usuario.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -18,17 +19,19 @@ import { HistorialEstadoService } from '../../core/services/historial-estado.ser
 import { IncidenciaService } from '../../core/services/incidencia.service';
 import { InfraestructuraService } from '../../core/services/infraestructura.service';
 import { MantenimientoService } from '../../core/services/mantenimiento.service';
+import { TecnicoService } from '../../core/services/tecnico.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   ESTADOS_INCIDENCIA,
   codigo,
   incidenciaActiva,
   iniciales,
+  mantenimientoActivo,
   metaEstado,
   tono,
   tonoAvatar,
 } from '../../core/util/constantes';
-import { aFecha, ahoraLocalIso, haceCuanto } from '../../core/util/fechas';
+import { aApiDatetime, aFecha, aInputDatetime, ahoraLocalIso, haceCuanto } from '../../core/util/fechas';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DrawerComponent, TITULO_SECCION } from '../../shared/components/drawer/drawer.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -174,6 +177,10 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
                     <td class="td whitespace-nowrap">
                       @if (responsable(inc); as m) {
                         {{ m.tecnico.nombre }} {{ m.tecnico.apellido }}
+                      } @else if (activa(inc) && auth.esAdmin()) {
+                        <button type="button" class="badge badge-sm cursor-pointer bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100" title="Asignar un técnico a esta incidencia" (click)="$event.stopPropagation(); abrirAsignar(inc)">
+                          <app-icon nombre="mas" [tamano]="12" /> Asignar técnico
+                        </button>
                       } @else if (activa(inc)) {
                         <span class="badge badge-sm bg-amber-50 text-amber-700 ring-amber-200">Sin asignar</span>
                       } @else {
@@ -371,6 +378,11 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
               } @else {
                 <span class="badge badge-sm bg-amber-50 text-amber-700 ring-amber-200">Sin asignar</span>
               }
+              @if (puedeAsignar(inc)) {
+                <button type="button" class="btn btn-primary btn-sm mt-2" (click)="abrirAsignar(inc)">
+                  <app-icon nombre="usuario" [tamano]="14" /> {{ responsable(inc) ? 'Asignar otro técnico' : 'Asignar técnico' }}
+                </button>
+              }
             </dd>
           </div>
         </dl>
@@ -407,8 +419,8 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
           } @empty {
             <p class="text-[13px] text-slate-500">
               Ningún mantenimiento vinculado.
-              @if (auth.esAdmin() && activa(inc)) {
-                <a class="font-semibold text-indigo-600 hover:underline" [routerLink]="['/mantenimientos']" [queryParams]="{ nuevo: inc.id }">Programar uno</a>
+              @if (puedeAsignar(inc)) {
+                <button type="button" class="font-semibold text-indigo-600 hover:underline" (click)="abrirAsignar(inc)">Asignar técnico</button>
               }
             </p>
           }
@@ -503,12 +515,66 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
       </ng-container>
     </app-drawer>
 
+    <!-- ============ Asignar técnico ============ -->
+    <app-modal
+      [abierto]="!!asignando()"
+      titulo="Asignar técnico"
+      [codigo]="codigo('INC', asignando()?.id)"
+      [subtitulo]="'Se creará una orden de mantenimiento programada para: ' + (asignando()?.titulo || '')"
+      icono="usuario"
+      tono="ambar"
+      (cerrar)="asignando.set(null)"
+    >
+      <form [formGroup]="formAsignar" (ngSubmit)="asignar()" novalidate>
+        <label class="field-label" for="asig-tecnico">Técnico <span class="req">*</span></label>
+        <select id="asig-tecnico" class="input" formControlName="tecnicoId">
+          <option [ngValue]="null" disabled>Selecciona un técnico…</option>
+          @for (t of tecnicos(); track t.id) {
+            <option [ngValue]="t.id">{{ t.nombre }} {{ t.apellido }} — {{ t.especialidad }} · {{ cargaDe(t) }} activos</option>
+          }
+        </select>
+        @if (formAsignar.controls.tecnicoId.invalid && formAsignar.controls.tecnicoId.touched) {
+          <p class="error-text"><app-icon nombre="alerta" [tamano]="13" /> Selecciona un técnico.</p>
+        }
+        @if (!tecnicos().length) {
+          <p class="hint-text">No hay técnicos registrados. Créalos primero en la sección Técnicos.</p>
+        }
+
+        <label class="field-label mt-4" for="asig-fecha">Fecha de inicio <span class="req">*</span></label>
+        <input id="asig-fecha" type="datetime-local" class="input" formControlName="fechaInicio" />
+        @if (formAsignar.controls.fechaInicio.invalid && formAsignar.controls.fechaInicio.touched) {
+          <p class="error-text"><app-icon nombre="alerta" [tamano]="13" /> Indica la fecha de inicio.</p>
+        }
+
+        <label class="field-label mt-4" for="asig-desc">Trabajo a realizar <span class="req">*</span></label>
+        <textarea id="asig-desc" class="input" rows="3" maxlength="1000" formControlName="descripcion"></textarea>
+        @if (formAsignar.controls.descripcion.invalid && formAsignar.controls.descripcion.touched) {
+          <p class="error-text"><app-icon nombre="alerta" [tamano]="13" /> Describe el trabajo a realizar.</p>
+        }
+        @if ((asignando()?.estado || '').toUpperCase() === 'ABIERTA') {
+          <p class="hint-text">La incidencia pasará de Abierta a En progreso y quedará en el historial.</p>
+        }
+
+        <footer [class]="pie">
+          <div class="ml-auto flex gap-2">
+            <button type="button" class="btn btn-secondary" (click)="asignando.set(null)">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+              @if (guardando()) {
+                <span class="spinner"></span>
+              }
+              Asignar
+            </button>
+          </div>
+        </footer>
+      </form>
+    </app-modal>
+
     <app-confirm-dialog
       [abierto]="confirmarAbierto()"
       [procesando]="eliminando()"
       titulo="Eliminar incidencia"
       [mensaje]="'Se eliminará ' + codigo('INC', seleccionada()?.id) + ' · ' + (seleccionada()?.titulo || '') + '.'"
-      detalle="También se borrarán su historial de estados y sus comentarios. Esta acción no se puede deshacer."
+      detalle="También se borrarán su historial de estados, sus comentarios y sus órdenes de mantenimiento. Esta acción no se puede deshacer."
       (confirmar)="eliminar()"
       (cancelar)="confirmarAbierto.set(false)"
     />
@@ -519,6 +585,7 @@ export class IncidenciasComponent implements OnInit {
   private readonly incidenciaService = inject(IncidenciaService);
   private readonly infraestructuraService = inject(InfraestructuraService);
   private readonly mantenimientoService = inject(MantenimientoService);
+  private readonly tecnicoService = inject(TecnicoService);
   private readonly historialService = inject(HistorialEstadoService);
   private readonly comentarioService = inject(ComentarioIncidenciaService);
   private readonly contadores = inject(ContadoresService);
@@ -547,6 +614,9 @@ export class IncidenciasComponent implements OnInit {
   readonly mantenimientos = signal<Mantenimiento[]>([]);
   readonly historial = signal<HistorialEstado[]>([]);
   readonly comentarios = signal<ComentarioIncidencia[]>([]);
+  readonly tecnicos = signal<Tecnico[]>([]);
+  /** Incidencia a la que se está asignando técnico (modal abierto). */
+  readonly asignando = signal<Incidencia | null>(null);
 
   readonly filtro = signal('');
   readonly filtroCategoria = signal('');
@@ -565,6 +635,12 @@ export class IncidenciasComponent implements OnInit {
     titulo: ['', [Validators.required, Validators.maxLength(150)]],
     infraestructuraId: [null as number | null, [Validators.required]],
     estado: ['ABIERTA', [Validators.required]],
+    descripcion: ['', [Validators.required, Validators.maxLength(1000)]],
+  });
+
+  readonly formAsignar = this.fb.nonNullable.group({
+    tecnicoId: [null as number | null, [Validators.required]],
+    fechaInicio: ['', [Validators.required]],
     descripcion: ['', [Validators.required, Validators.maxLength(1000)]],
   });
 
@@ -588,11 +664,14 @@ export class IncidenciasComponent implements OnInit {
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   });
 
-  /** Mantenimiento más reciente por incidencia. */
+  /** Mantenimiento más reciente (no cancelado) por incidencia. */
   private readonly ultimoMantenimiento = computed(() => {
     const mapa = new Map<number, Mantenimiento>();
     for (const m of this.mantenimientos()) {
       const id = m.incidencia?.id;
+      if ((m.estado || '').toUpperCase() === 'CANCELADO') {
+        continue;
+      }
       if (id != null && (!mapa.has(id) || (m.id ?? 0) > (mapa.get(id)!.id ?? 0))) {
         mapa.set(id, m);
       }
@@ -747,6 +826,58 @@ export class IncidenciasComponent implements OnInit {
 
   responsable(inc: Incidencia): Mantenimiento | null {
     return this.ultimoMantenimiento().get(inc.id ?? -1) ?? null;
+  }
+
+  /** Solo ADMIN crea órdenes, y el backend admite una sola orden activa por incidencia. */
+  puedeAsignar(inc: Incidencia): boolean {
+    return (
+      this.auth.esAdmin() &&
+      this.activa(inc) &&
+      !this.mantenimientos().some((m) => m.incidencia?.id === inc.id && mantenimientoActivo(m.estado))
+    );
+  }
+
+  cargaDe(t: Tecnico): number {
+    return this.mantenimientos().filter((m) => m.tecnico?.id === t.id && mantenimientoActivo(m.estado)).length;
+  }
+
+  abrirAsignar(inc: Incidencia): void {
+    this.formAsignar.reset({
+      tecnicoId: null,
+      fechaInicio: aInputDatetime(ahoraLocalIso()),
+      descripcion: `Atender ${codigo('INC', inc.id)}: ${inc.titulo}`.slice(0, 1000),
+    });
+    this.asignando.set(inc);
+  }
+
+  asignar(): void {
+    const inc = this.asignando();
+    if (!inc?.id || this.formAsignar.invalid) {
+      this.formAsignar.markAllAsTouched();
+      return;
+    }
+    const v = this.formAsignar.getRawValue();
+    this.guardando.set(true);
+    this.mantenimientoService
+      .crear({
+        descripcion: v.descripcion.trim(),
+        fechaInicio: aApiDatetime(v.fechaInicio),
+        fechaFin: null,
+        estado: 'PROGRAMADO',
+        observaciones: null,
+        incidencia: { id: inc.id } as Incidencia,
+        tecnico: { id: v.tecnicoId! } as Tecnico,
+      })
+      .subscribe({
+        next: () => {
+          this.guardando.set(false);
+          this.asignando.set(null);
+          const t = this.tecnicos().find((x) => x.id === v.tecnicoId);
+          this.toast.success(`Técnico asignado${t ? ': ' + t.nombre + ' ' + t.apellido : ''}`);
+          this.cargar(false);
+        },
+        error: () => this.guardando.set(false),
+      });
   }
 
   mantenimientosDe(inc: Incidencia): Mantenimiento[] {
@@ -983,6 +1114,7 @@ export class IncidenciasComponent implements OnInit {
       mantenimientos: this.mantenimientoService.listar().pipe(vacio),
       historial: this.historialService.listar().pipe(vacio),
       comentarios: this.comentarioService.listar().pipe(vacio),
+      tecnicos: this.tecnicoService.listar().pipe(vacio),
     }).subscribe({
       next: (d) => {
         this.incidencias.set(d.incidencias);
@@ -990,6 +1122,7 @@ export class IncidenciasComponent implements OnInit {
         this.mantenimientos.set(d.mantenimientos as Mantenimiento[]);
         this.historial.set(d.historial as HistorialEstado[]);
         this.comentarios.set(d.comentarios as ComentarioIncidencia[]);
+        this.tecnicos.set(d.tecnicos as Tecnico[]);
         this.cargando.set(false);
         this.contadores.refrescar();
         if (this.datosCargados) {

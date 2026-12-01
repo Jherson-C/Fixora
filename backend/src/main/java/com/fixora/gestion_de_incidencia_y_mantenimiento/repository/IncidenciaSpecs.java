@@ -79,7 +79,7 @@ public final class IncidenciaSpecs {
         return (root, query, cb) -> cb.equal(root.get("usuario").get("id"), usuarioId);
     }
 
-    /** "con": tiene al menos un mantenimiento; "sin": no tiene ninguno. */
+    /** "con": tiene al menos un mantenimiento no cancelado; "sin": no tiene ninguno. */
     public static Specification<Incidencia> asignacion(String asignacion) {
         if (asignacion == null || asignacion.isBlank()) {
             return null;
@@ -88,7 +88,9 @@ public final class IncidenciaSpecs {
         return (root, query, cb) -> {
             Subquery<Long> sub = query.subquery(Long.class);
             var m = sub.from(Mantenimiento.class);
-            sub.select(m.get("id")).where(cb.equal(m.get("incidencia"), root));
+            // Una orden CANCELADA no cuenta como técnico asignado.
+            sub.select(m.get("id")).where(cb.equal(m.get("incidencia"), root),
+                    cb.notEqual(cb.upper(m.<String>get("estado")), "CANCELADO"));
             return conTecnico ? cb.exists(sub) : cb.not(cb.exists(sub));
         };
     }

@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
@@ -402,6 +403,10 @@ export class ConfiguracionComponent {
   });
 
   constructor() {
+    // Un enlace con otra ?tab= mientras la vista ya está abierta (p. ej. el botón
+    // Categorías) también debe cambiar de pestaña, no solo la primera carga.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => this.pestana.set(this.leerPestana(p.get('tab'))));
+
     // Rellena el formulario cuando el perfil está disponible (sin pisar lo que se edita).
     effect(() => {
       const usuario = this.auth.usuario();
@@ -436,8 +441,7 @@ export class ConfiguracionComponent {
     });
   }
 
-  private leerPestana(): Pestana {
-    const tab = this.route.snapshot.queryParamMap.get('tab');
+  private leerPestana(tab = this.route.snapshot.queryParamMap.get('tab')): Pestana {
     // Compatibilidad con enlaces anteriores (?tab=cuenta).
     const valor = tab === 'cuenta' ? 'perfil' : tab;
     return valor && ['perfil', 'apariencia', 'categorias', 'estados', 'permisos'].includes(valor)

@@ -86,6 +86,20 @@ public class IncidenciaService {
         return incidenciaRepository.save(incidenciaExistente);
     }
 
+    /**
+     * Al asignar un técnico, una incidencia ABIERTA pasa a EN_PROGRESO.
+     * Devuelve true si cambió el estado (el llamador registra el historial).
+     */
+    @Transactional
+    public boolean iniciarAtencion(Incidencia incidencia) {
+        if (incidencia == null || !"ABIERTA".equals(Estados.normalizar(incidencia.getEstado()))) {
+            return false;
+        }
+        incidencia.setEstado("EN_PROGRESO");
+        incidenciaRepository.save(incidencia);
+        return true;
+    }
+
     @Transactional
     public void eliminarIncidencia(Long id) {
         if (!incidenciaRepository.existsById(id)) {

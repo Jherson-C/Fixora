@@ -9,6 +9,8 @@ import { Tecnico } from '../../core/models/tecnico.model';
 import { AuthService } from '../../core/services/auth.service';
 import { MantenimientoService } from '../../core/services/mantenimiento.service';
 import { TecnicoService } from '../../core/services/tecnico.service';
+import { UsuarioService } from '../../core/services/usuario.service';
+import { Usuario } from '../../core/models/usuario.model';
 import { ToastService } from '../../core/services/toast.service';
 import { Tono, codigo, iniciales, mantenimientoActivo, tono, tonoAvatar } from '../../core/util/constantes';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -58,6 +60,24 @@ const CARGA_MAXIMA = 4;
     <app-spinner [cargando]="cargando()" />
 
     @if (!cargando()) {
+      @if (sinFicha().length) {
+        <section class="mb-5 flex flex-wrap items-start gap-3 rounded-2xl bg-amber-50 p-4 text-[13px] text-slate-700 ring-1 ring-amber-200">
+          <app-icon nombre="alerta" [tamano]="17" class="mt-0.5 text-amber-600" />
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-slate-900">
+              {{ sinFicha().length === 1 ? 'Hay 1 usuario con rol Técnico sin ficha' : 'Hay ' + sinFicha().length + ' usuarios con rol Técnico sin ficha' }}
+            </p>
+            <p class="mt-0.5 text-slate-600">No se les puede asignar órdenes hasta registrar su ficha (se vinculan por el correo).</p>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              @for (u of sinFicha(); track u.id) {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="crearFichaDe(u)">
+                  <app-icon nombre="mas" [tamano]="13" /> {{ u.nombre }} · {{ u.correo }}
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      }
       <section class="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <app-kpi-card etiqueta="Técnicos registrados" [valor]="tecnicos().length" icono="tecnico" tono="azul">
           <ng-container pie><span>En el directorio del equipo</span></ng-container>
@@ -339,6 +359,7 @@ export class TecnicosComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly tecnicoService = inject(TecnicoService);
   private readonly mantenimientoService = inject(MantenimientoService);
+  private readonly usuarioService = inject(UsuarioService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
 
@@ -355,6 +376,7 @@ export class TecnicosComponent implements OnInit {
   readonly eliminando = signal(false);
   readonly tecnicos = signal<Tecnico[]>([]);
   readonly mantenimientos = signal<Mantenimiento[]>([]);
+  readonly usuarios = signal<Usuario[]>([]);
   readonly filtro = signal('');
   readonly filtroEspecialidad = signal('');
   readonly filtroCarga = signal('');
@@ -370,6 +392,12 @@ export class TecnicosComponent implements OnInit {
     especialidad: ['', [Validators.required, Validators.maxLength(100)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(150), (c: AbstractControl) => this.correoDuplicado(c)]],
     telefono: ['', [Validators.required, Validators.pattern(/^\d{9}$/)]],
+  });
+
+  /** Cuentas con rol TECNICO que aún no tienen ficha (la ficha se vincula por correo). */
+  readonly sinFicha = computed(() => {
+    const correos = new Set(this.tecnicos().map((t) => t.correo?.toLowerCase()));
+    return this.usuarios().filter((u) => u.rol === 'TECNICO' && !correos.has(u.correo?.toLowerCase()));
   });
 
   readonly detalle = computed(() => this.tecnicos().find((t) => t.id === this.detalleId()) ?? null);
@@ -495,6 +523,13 @@ export class TecnicosComponent implements OnInit {
     this.modalAbierto.set(true);
   }
 
+  /** Abre el alta con los datos de la cuenta; faltan especialidad y teléfono. */
+  crearFichaDe(u: Usuario): void {
+    const [nombre, ...resto] = (u.nombre || '').trim().split(/\s+/);
+    this.abrirCrear();
+    this.formulario.patchValue({ nombre: nombre ?? '', apellido: resto.join(' '), correo: u.correo });
+  }
+
   abrirEditar(t: Tecnico): void {
     this.editando.set(t);
     this.formulario.reset({
@@ -587,10 +622,12 @@ export class TecnicosComponent implements OnInit {
     forkJoin({
       tecnicos: this.tecnicoService.listar(),
       mantenimientos: this.mantenimientoService.listar().pipe(catchError(() => of([] as Mantenimiento[]))),
+      usuarios: this.usuarioService.listar().pipe(catchError(() => of([] as Usuario[]))),
     }).subscribe({
       next: (d) => {
         this.tecnicos.set(d.tecnicos);
         this.mantenimientos.set(d.mantenimientos);
+        this.usuarios.set(d.usuarios);
         this.cargando.set(false);
       },
       error: () => this.cargando.set(false),

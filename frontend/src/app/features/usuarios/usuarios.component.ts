@@ -453,6 +453,10 @@ export class UsuariosComponent implements OnInit {
       next: () => {
         this.guardando.set(false);
         this.toast.success(original ? 'Usuario actualizado' : 'Cuenta creada');
+        // Sin ficha en Técnicos (misma dirección de correo) no se le pueden asignar órdenes.
+        if (payload.rol === 'TECNICO' && (original?.rol ?? 'USER') !== 'TECNICO') {
+          this.toast.info('Registra su ficha en Técnicos con el mismo correo para poder asignarle órdenes.');
+        }
         this.cerrarModal();
         this.cargar();
       },
