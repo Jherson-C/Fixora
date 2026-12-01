@@ -15,4 +15,6 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 # Render asigna el puerto en $PORT; en local se usa 8080.
 # MaxRAMPercentage evita pasarse de la memoria del plan gratis (512 MB).
-CMD ["sh", "-c", "java -XX:MaxRAMPercentage=75 -Dserver.port=${PORT:-8080} -jar app.jar"]
+# TieredStopAtLevel=1, SerialGC y urandom aligeran el arranque en la CPU mínima
+# del plan gratis: si no, el handshake SSL con Supabase tarda tanto que el pooler corta.
+CMD ["sh", "-c", "java -XX:MaxRAMPercentage=75 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Djava.security.egd=file:/dev/urandom -Dserver.port=${PORT:-8080} -jar app.jar"]
