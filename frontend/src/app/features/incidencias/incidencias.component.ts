@@ -128,7 +128,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
           <select class="input w-auto min-w-44 flex-1 sm:flex-none" aria-label="Filtrar por categoría" [value]="filtroCategoria()" (change)="filtroCategoria.set($any($event.target).value); pag.reiniciar()">
             <option value="">Categoría: todas</option>
             @for (c of categorias(); track c.id) {
-              <option [value]="c.id">{{ c.nombre }}</option>
+              <option [value]="c.id" [selected]="filtroCategoria() === '' + c.id">{{ c.nombre }}</option>
             }
           </select>
           <select class="input w-auto min-w-44 flex-1 sm:flex-none" aria-label="Filtrar por asignación" [value]="filtroAsignacion()" (change)="filtroAsignacion.set($any($event.target).value); pag.reiniciar()">
@@ -393,9 +393,10 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
         @if (auth.esGestor()) {
           <h3 [class]="tsec"><app-icon nombre="actividad" [tamano]="16" class="text-slate-400" /> Cambio rápido de estado</h3>
           <div class="flex gap-2">
-            <select class="input" #nuevoEstado [value]="inc.estado" aria-label="Nuevo estado">
+            <select class="input" #nuevoEstado aria-label="Nuevo estado">
+              <!-- [selected] por opción: un [value] en el select se aplica antes de que existan las opciones y deja "Abierta". -->
               @for (e of estados; track e.valor) {
-                <option [value]="e.valor">{{ e.etiqueta }}</option>
+                <option [value]="e.valor" [selected]="e.valor === (inc.estado || '').toUpperCase()">{{ e.etiqueta }}</option>
               }
             </select>
             <button type="button" class="btn btn-primary h-10" [disabled]="guardando()" (click)="cambiarEstadoRapido(inc, nuevoEstado.value)">Aplicar</button>
@@ -530,7 +531,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
         <select id="asig-tecnico" class="input" formControlName="tecnicoId">
           <option [ngValue]="null" disabled>Selecciona un técnico…</option>
           @for (t of tecnicos(); track t.id) {
-            <option [ngValue]="t.id">{{ t.nombre }} {{ t.apellido }} — {{ t.especialidad }} · {{ cargaDe(t) }} activos</option>
+            <option [ngValue]="t.id">{{ t.nombre }} {{ t.apellido }} — {{ t.especialidad }} · {{ cargaDe(t) }} {{ cargaDe(t) === 1 ? 'orden activa' : 'órdenes activas' }}</option>
           }
         </select>
         @if (formAsignar.controls.tecnicoId.invalid && formAsignar.controls.tecnicoId.touched) {

@@ -23,7 +23,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (esRutaAuthPublica(req.url)) {
+      // El logout ya limpió la sesión local: si el aviso al servidor falla, no importa.
+      if (esRutaAuthPublica(req.url) || req.url.includes('/auth/logout')) {
         return throwError(() => error);
       }
 

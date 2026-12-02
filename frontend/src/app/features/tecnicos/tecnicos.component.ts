@@ -112,7 +112,7 @@ const CARGA_MAXIMA = 4;
           <select class="input w-auto min-w-44 flex-1 sm:flex-none" aria-label="Especialidad" [value]="filtroEspecialidad()" (change)="filtroEspecialidad.set($any($event.target).value); pag.reiniciar()">
             <option value="">Especialidad: todas</option>
             @for (e of especialidades(); track e) {
-              <option [value]="e">{{ e }}</option>
+              <option [value]="e" [selected]="filtroEspecialidad() === e">{{ e }}</option>
             }
           </select>
           <select class="input w-auto min-w-44 flex-1 sm:flex-none" aria-label="Disponibilidad" [value]="filtroCarga()" (change)="filtroCarga.set($any($event.target).value); pag.reiniciar()">

@@ -2,6 +2,7 @@ package com.fixora.gestion_de_incidencia_y_mantenimiento.service;
 
 import com.fixora.gestion_de_incidencia_y_mantenimiento.exception.ResourceNotFoundException;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Incidencia;
+import com.fixora.gestion_de_incidencia_y_mantenimiento.model.Mantenimiento;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.IncidenciaRepository;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.repository.IncidenciaSpecs;
 import com.fixora.gestion_de_incidencia_y_mantenimiento.util.Estados;
@@ -11,6 +12,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -83,7 +85,33 @@ public class IncidenciaService {
         incidenciaExistente.setEstado(nuevoEstado);
         incidenciaExistente.setInfraestructura(incidencia.getInfraestructura());
 
+        if (Estados.INCIDENCIA_CERRADOS.contains(nuevoEstado)) {
+            cerrarOrdenesActivas(incidenciaExistente);
+        }
+
         return incidenciaRepository.save(incidenciaExistente);
+    }
+
+    /**
+     * Una incidencia resuelta o cerrada no deja órdenes abiertas que sigan ocupando al técnico:
+     * las programadas se cancelan y las que estaban en ejecución se dan por completadas.
+     */
+    private void cerrarOrdenesActivas(Incidencia incidencia) {
+        LocalDateTime ahora = LocalDateTime.now();
+        for (Mantenimiento m : incidencia.getMantenimientos()) {
+            String estado = Estados.normalizar(m.getEstado());
+            if (!Estados.MANTENIMIENTO_ACTIVOS.contains(estado)) {
+                continue;
+            }
+            if ("PROGRAMADO".equals(estado)) {
+                m.setEstado("CANCELADO");
+            } else {
+                m.setEstado("COMPLETADO");
+                if (m.getFechaFin() == null) {
+                    m.setFechaFin(m.getFechaInicio() != null && m.getFechaInicio().isAfter(ahora) ? m.getFechaInicio() : ahora);
+                }
+            }
+        }
     }
 
     /**

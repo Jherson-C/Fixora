@@ -100,5 +100,6 @@ public class Incidencia {
     public void setHistoriales(List<HistorialEstado> historiales) { this.historiales = historiales; }
 
     public List<ComentarioIncidencia> getComentarios() { return comentarios; }
+    public List<Mantenimiento> getMantenimientos() { return mantenimientos; }
     public void setComentarios(List<ComentarioIncidencia> comentarios) { this.comentarios = comentarios; }
 }

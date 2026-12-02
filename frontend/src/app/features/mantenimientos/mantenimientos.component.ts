@@ -282,7 +282,7 @@ function validarFechas(grupo: AbstractControl): ValidationErrors | null {
                   <select id="tecnico" class="input pl-9" formControlName="tecnicoId">
                     <option [ngValue]="null" disabled>Selecciona un técnico…</option>
                     @for (t of tecnicos(); track t.id) {
-                      <option [ngValue]="t.id">{{ t.nombre }} {{ t.apellido }} — {{ t.especialidad }} · {{ carga(t) }} activos</option>
+                      <option [ngValue]="t.id">{{ t.nombre }} {{ t.apellido }} — {{ t.especialidad }} · {{ carga(t) }} {{ carga(t) === 1 ? 'orden activa' : 'órdenes activas' }}</option>
                     }
                   </select>
                 </div>
@@ -600,11 +600,21 @@ export class MantenimientosComponent implements OnInit {
     return mapa;
   });
 
-  readonly pestanas = computed(() => [
-    { valor: 'ACTIVOS', etiqueta: 'Activos', cantidad: this.mantenimientos().filter((m) => mantenimientoActivo(m.estado)).length },
-    ...ESTADOS_MANTENIMIENTO.map((e) => ({ valor: e.valor, etiqueta: e.etiqueta, cantidad: this.contar(e.valor) })),
-    { valor: 'TODOS', etiqueta: 'Todos', cantidad: this.mantenimientos().length },
-  ]);
+  /** Los contadores de las pestañas respetan el filtro de técnico (si no, "Activos 6" con 1 fila visible). */
+  readonly pestanas = computed(() => {
+    const tecnico = Number(this.filtroTecnico()) || null;
+    const base = tecnico ? this.mantenimientos().filter((m) => m.tecnico?.id === tecnico) : this.mantenimientos();
+    const de = (valor: string) =>
+      base.filter((m) => {
+        const e = (m.estado || '').toUpperCase();
+        return valor === 'EN_EJECUCION' ? e === 'EN_EJECUCION' || e === 'EN_PROGRESO' : e === valor;
+      }).length;
+    return [
+      { valor: 'ACTIVOS', etiqueta: 'Activos', cantidad: base.filter((m) => mantenimientoActivo(m.estado)).length },
+      ...ESTADOS_MANTENIMIENTO.map((e) => ({ valor: e.valor, etiqueta: e.etiqueta, cantidad: de(e.valor) })),
+      { valor: 'TODOS', etiqueta: 'Todos', cantidad: base.length },
+    ];
+  });
 
   readonly filtrados = computed(() => {
     const texto = this.filtro().trim().toLowerCase();

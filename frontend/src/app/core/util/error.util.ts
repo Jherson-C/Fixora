@@ -6,6 +6,10 @@ import { HttpErrorResponse } from '@angular/common/http';
  */
 export function extraerMensajeError(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
+    // Sin respuesta (servidor caído o despertando): el cuerpo es el TypeError del navegador ("Failed to fetch").
+    if (error.status === 0) {
+      return 'No se pudo conectar con el servidor. Verifica que el backend esté en ejecución.';
+    }
     const cuerpo = error.error;
 
     if (cuerpo && typeof cuerpo === 'object') {
@@ -30,8 +34,6 @@ export function extraerMensajeError(error: unknown): string {
     }
 
     switch (error.status) {
-      case 0:
-        return 'No se pudo conectar con el servidor. Verifica que el backend esté en ejecución.';
       case 400:
         return 'Datos inválidos en la solicitud.';
       case 401:

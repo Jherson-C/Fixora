@@ -86,7 +86,7 @@ interface Resumen {
                 <span class="grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset" [class]="tono(tonoCat(r.categoria.id)).tile"><app-icon nombre="capas" [tamano]="20" /></span>
                 <div class="min-w-0 flex-1">
                   <span class="code bg-slate-500/5 text-slate-600 ring-slate-300/50">{{ codigo('CAT', r.categoria.id) }}</span>
-                  <h3 class="mt-1 truncate text-[15px] font-semibold text-slate-900">{{ r.categoria.nombre }}</h3>
+                  <h3 [title]="r.categoria.nombre" class="mt-1 line-clamp-2 text-[15px] leading-snug font-semibold text-slate-900">{{ r.categoria.nombre }}</h3>
                 </div>
                 <span class="badge badge-sm" [class]="r.categoria.estadoActivo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-100 text-slate-500 ring-slate-300/50'">
                   <span class="size-1.5 rounded-full" [class]="r.categoria.estadoActivo ? 'bg-emerald-500' : 'bg-slate-400'"></span>{{ r.categoria.estadoActivo ? 'Activa' : 'Inactiva' }}

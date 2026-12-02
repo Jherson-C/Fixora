@@ -124,7 +124,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
           <select class="input w-auto min-w-40 flex-1 sm:flex-none" aria-label="Categoría" [value]="filtroCategoria()" (change)="filtroCategoria.set($any($event.target).value); pag.reiniciar()">
             <option value="">Categoría: todas</option>
             @for (c of categorias(); track c.id) {
-              <option [value]="c.id">{{ c.nombre }}</option>
+              <option [value]="c.id" [selected]="filtroCategoria() === '' + c.id">{{ c.nombre }}</option>
             }
           </select>
           <select class="input w-auto min-w-40 flex-1 sm:flex-none" aria-label="Estado" [value]="filtroEstado()" (change)="filtroEstado.set($any($event.target).value); pag.reiniciar()">
@@ -136,7 +136,7 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
           <select class="input w-auto min-w-40 flex-1 sm:flex-none" aria-label="Ubicación" [value]="filtroUbicacion()" (change)="filtroUbicacion.set($any($event.target).value); pag.reiniciar()">
             <option value="">Ubicación: todas</option>
             @for (u of ubicaciones(); track u) {
-              <option [value]="u">{{ u }}</option>
+              <option [value]="u" [selected]="filtroUbicacion() === u">{{ u }}</option>
             }
           </select>
           <div class="tabs ml-auto" role="tablist" aria-label="Vista">
