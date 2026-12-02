@@ -1,6 +1,7 @@
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
+  inject,
 } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
@@ -8,12 +9,15 @@ import {
   ViewTransitionInfo,
   provideRouter,
   withInMemoryScrolling,
+  withNavigationErrorHandler,
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { cacheInterceptor } from './core/interceptors/cache.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { ToastService } from './core/services/toast.service';
+import { esFalloDeCarga, recargarSiFaltaVista } from './core/util/version-nueva.util';
 
 function rutaFinal(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
   let actual = snapshot;
@@ -55,6 +59,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withNavigationErrorHandler(({ error, url }) => {
+        if (!recargarSiFaltaVista(error, url) && esFalloDeCarga(error)) {
+          inject(ToastService).error('No se pudo cargar la página. Revisa tu conexión y recarga.');
+        }
+      }),
       withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: alCrearTransicion }),
     ),
     // Orden: el de errores envuelve al de autenticación, para que este pueda

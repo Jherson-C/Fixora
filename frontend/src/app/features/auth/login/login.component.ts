@@ -621,7 +621,10 @@ export class LoginComponent {
     // Un instante para ver la confirmación antes de la transición a la app.
     setTimeout(() => {
       this.toast.success('Bienvenido al Centro de Mando');
-      this.router.navigateByUrl(this.destinoSeguro());
+      this.router
+        .navigateByUrl(this.destinoSeguro())
+        // Si la vista no carga, el botón vuelve a estar disponible.
+        .catch(() => this.exito.set(false));
     }, 550);
   }
 
