@@ -92,7 +92,7 @@ const DIA_MS = 86_400_000;
             <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
           </span>
-          Datos al {{ actualizado() }}
+          Última actualización: {{ actualizado() }}
         </span>
       }
       <button type="button" class="btn btn-secondary" (click)="cargar(true)" [disabled]="cargando()">
@@ -887,7 +887,7 @@ export class DashboardComponent implements OnInit {
       this.historial.set(d.historial as HistorialEstado[]);
       this.comentarios.set(d.comentarios as ComentarioIncidencia[]);
       this.materiales.set(d.materiales as MaterialUsado[]);
-      this.actualizado.set(new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }));
+      this.actualizado.set(new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: true }));
       this.cargando.set(false);
     });
   }
