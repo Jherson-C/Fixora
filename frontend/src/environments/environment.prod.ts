@@ -1,3 +1,5 @@
+import { HttpInterceptorFn } from '@angular/common/http';
+
 /**
  * Configuración de producción.
  *
@@ -7,5 +9,7 @@
  */
 export const environment = {
   production: true,
+  demo: false,
   apiBaseUrl: 'https://fixora-api-y5ln.onrender.com/api',
+  interceptores: [] as HttpInterceptorFn[],
 };

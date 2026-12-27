@@ -1,13 +1,15 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { environment } from '../../environments/environment';
 import { AuthService } from '../core/services/auth.service';
 import { ContadoresService } from '../core/services/contadores.service';
+import { DemoAvisoComponent } from '../demo/demo-aviso.component';
 import { SidebarComponent } from '../shared/components/sidebar/sidebar.component';
 import { TopbarComponent } from '../shared/components/topbar/topbar.component';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, SidebarComponent, TopbarComponent],
+  imports: [RouterOutlet, DemoAvisoComponent, SidebarComponent, TopbarComponent],
   template: `
     <div class="fondo-app flex min-h-dvh">
       @if (menuAbierto()) {
@@ -22,6 +24,9 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col">
+        @if (esDemo) {
+          <app-demo-aviso />
+        }
         <app-topbar (toggleMenu)="alternarMenu()" />
         <main class="vt-contenido contenido-rutamx-auto w-full max-w-[1480px] flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-7">
           <router-outlet />
@@ -37,6 +42,7 @@ import { TopbarComponent } from '../shared/components/topbar/topbar.component';
 export class MainLayoutComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly contadores = inject(ContadoresService);
+  readonly esDemo = environment.demo;
   readonly menuAbierto = signal(false);
 
   ngOnInit(): void {

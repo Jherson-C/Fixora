@@ -111,7 +111,7 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
                           <app-icon nombre="candado" [tamano]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
                           <input class="input pl-9" [value]="auth.usuario()?.correo || ''" disabled aria-label="Correo de acceso" />
                         </div>
-                        <p class="hint-text">Vinculado a tu cuenta de acceso (Supabase); no se cambia aquí.</p>
+                        <p class="hint-text">{{ esDemo ? 'Es tu cuenta de la demo; no se cambia aquí.' : 'Vinculado a tu cuenta de acceso (Supabase); no se cambia aquí.' }}</p>
                       </div>
                       <div>
                         <span class="field-label">Rol</span>
@@ -144,7 +144,7 @@ const ROLES: Record<string, { etiqueta: string; corto: string; clases: string; d
                   <h3 class="section-title"><app-icon nombre="escudo" [tamano]="14" class="text-indigo-600" /> Sesión</h3>
                   <dl class="space-y-3 text-[13px]">
                     <div class="flex justify-between gap-4"><dt class="text-slate-500">ID de usuario</dt><dd class="font-mono font-semibold text-slate-900">{{ auth.usuario()?.id ?? '—' }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-slate-500">Autenticación</dt><dd class="font-semibold text-slate-900">Supabase · JWT</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-slate-500">Autenticación</dt><dd class="font-semibold text-slate-900">{{ esDemo ? 'Simulada en el navegador' : 'Supabase · JWT' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-slate-500">Token válido hasta</dt><dd class="font-semibold text-slate-900">{{ expiracion() }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-slate-500">API</dt><dd class="truncate font-mono text-[12px] text-slate-700">{{ api }}</dd></div>
                   </dl>
@@ -347,6 +347,7 @@ export class ConfiguracionComponent {
   private readonly fb = inject(FormBuilder);
 
   readonly tono = tono;
+  readonly esDemo = environment.demo;
   readonly api = environment.apiBaseUrl;
   readonly permisos = PERMISOS;
   readonly roles = ROLES;

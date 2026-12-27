@@ -53,6 +53,25 @@ Angular (frontend)  ──HTTP/REST (JWT)──►  Spring Boot (backend)  ─�
 
 ---
 
+## 🎮 Demo sin servidor
+
+La demo funciona solo en el navegador: no necesita backend, base de datos ni Supabase.
+
+```bash
+cd frontend
+npm install
+npm run start:demo   # http://localhost:4200
+npm run build:demo   # genera dist/fixora-frontend/browser
+```
+
+- Se entra con un clic como **Admin**, **Técnico** o **Usuario**.
+- `frontend/src/app/demo` simula la API con los permisos y reglas de negocio del backend, sobre los
+  datos de ejemplo de `backend/scripts/seed-demo.sql`.
+- Los cambios se guardan en el navegador de cada visitante; **Reiniciar demo** los borra.
+- Al publicarla como sitio estático, cualquier ruta debe devolver `index.html`.
+
+---
+
 ## ▶️ Cómo ejecutar
 
 > Necesitas **dos terminales**: una para el backend y otra para el frontend.

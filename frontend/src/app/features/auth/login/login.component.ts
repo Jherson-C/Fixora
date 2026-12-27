@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { extraerMensajeError } from '../../../core/util/error.util';
@@ -244,6 +245,20 @@ const NIVELES_CLAVE = [
               >Registrarse</button>
             </div>
 
+            @if (esDemo) {
+              <div class="mb-5">
+                <p class="mb-2.5 text-[13px] text-slate-600">
+                  {{ modo() === 'login' ? 'Es una demo: entra con un clic y prueba cada rol.' : 'Es una demo: la cuenta queda solo en este navegador y la contraseña no se guarda.' }}
+                </p>
+                @if (modo() === 'login') {
+                  <div class="grid grid-cols-3 gap-2">
+                    @for (c of cuentasDemo; track c.correo) {
+                      <button type="button" class="btn btn-secondary" [disabled]="cargando() || exito()" (click)="entrarDemo(c.correo)">{{ c.rol }}</button>
+                    }
+                  </div>
+                }
+              </div>
+            }
             @if (aviso(); as a) {
               <div class="mb-4 flex items-start gap-2.5 rounded-xl bg-amber-50 p-3.5 text-[13px] text-amber-800 ring-1 ring-amber-200" role="status">
                 <app-icon nombre="reloj" [tamano]="16" class="mt-px shrink-0" />
@@ -400,6 +415,13 @@ export class LoginComponent {
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
 
+  readonly esDemo = environment.demo;
+  readonly cuentasDemo = [
+    { rol: 'Admin', correo: 'rquispe@fixora.edu.pe' },
+    { rol: 'Técnico', correo: 'rsalinas@fixora.edu.pe' },
+    { rol: 'Usuario', correo: 'jluna@fixora.edu.pe' },
+  ];
+
   readonly anio = new Date().getFullYear();
   readonly modo = signal<Modo>('login');
   readonly cargando = signal(false);
@@ -535,6 +557,12 @@ export class LoginComponent {
     nombre.updateValueAndValidity();
   }
 
+  /** La demo no comprueba contraseñas; el formulario exige una de 6 caracteres. */
+  entrarDemo(correo: string): void {
+    this.formulario.patchValue({ email: correo, password: 'demo-fixora' });
+    this.enviar();
+  }
+
   olvidePassword(): void {
     const email = this.formulario.controls.email.value.trim();
     if (!email || this.formulario.controls.email.invalid) {
@@ -550,6 +578,11 @@ export class LoginComponent {
     this.auth.recuperarPassword(email).subscribe({
       next: () => {
         this.cargando.set(false);
+        if (this.esDemo) {
+          // No hay correo que enviar: se abre la página a la que llevaría el enlace.
+          this.router.navigate(['/restablecer'], { fragment: 'access_token=demo' });
+          return;
+        }
         this.mensaje.set(
           'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.',
         );

@@ -12,6 +12,7 @@ import {
   withNavigationErrorHandler,
   withViewTransitions,
 } from '@angular/router';
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { cacheInterceptor } from './core/interceptors/cache.interceptor';
@@ -68,6 +69,6 @@ export const appConfig: ApplicationConfig = {
     ),
     // Orden: el de errores envuelve al de autenticación, para que este pueda
     // renovar el token antes de que un 401 cierre la sesión; la caché va al final.
-    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, cacheInterceptor])),
+    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, cacheInterceptor, ...environment.interceptores])),
   ],
 };
