@@ -64,16 +64,12 @@ const TONOS_CATEGORIA: Tono[] = ['azul', 'cian', 'violeta', 'ambar', 'verde', 'r
       <a routerLink="/configuracion" [queryParams]="{ tab: 'categorias' }" class="btn btn-secondary">
         <app-icon nombre="capas" [tamano]="16" /> Categorías
       </a>
-      <button
-        type="button"
-        class="btn btn-primary"
-        [class.opacity-60]="!auth.esAdmin()"
-        [title]="auth.esAdmin() ? 'Registrar un nuevo activo en el inventario' : 'Solo los administradores pueden registrar activos'"
-        (click)="abrirCrear()"
-      >
-        <app-icon [nombre]="auth.esAdmin() ? 'mas' : 'candado'" [tamano]="16" />
-        Registrar activo tecnológico
-      </button>
+      @if (auth.esAdmin()) {
+        <button type="button" class="btn btn-primary" title="Registrar un nuevo activo en el inventario" (click)="abrirCrear()">
+          <app-icon nombre="mas" [tamano]="16" />
+          Registrar activo tecnológico
+        </button>
+      }
     </app-page-header>
 
     <app-spinner [cargando]="cargando()" />

@@ -294,20 +294,16 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
             }
           </section>
 
-          @if (editando()) {
+          @if (editando() && auth.esGestor()) {
             <section>
               <h3 class="section-title">
                 <app-icon nombre="actividad" [tamano]="15" class="text-indigo-600" /> Estado
-                @if (!auth.esGestor()) {
-                  <span class="ml-auto font-medium tracking-normal normal-case">Solo técnicos o administradores pueden cambiarlo</span>
-                }
               </h3>
               <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                 @for (e of estadosOpciones(); track e.valor) {
                   <label
                     class="relative flex flex-col gap-1 rounded-xl p-3 ring-1 transition"
                     [class]="formulario.controls.estado.value === e.valor ? tono(e.tono).selected : 'bg-slate-500/5 ring-slate-300/60 hover:ring-slate-400/70'"
-                    [class.opacity-50]="!auth.esGestor()"
                   >
                     <input type="radio" class="sr-only" formControlName="estado" [value]="e.valor" />
                     <span class="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900"><span class="size-1.5 rounded-full" [class]="tono(e.tono).dot"></span>{{ e.etiqueta }}</span>
@@ -319,7 +315,7 @@ type Pestana = 'TODAS' | 'ACTIVAS' | string;
                 <p class="hint-text flex items-center gap-1"><app-icon nombre="historial" [tamano]="13" /> El cambio quedará registrado en el historial de estados.</p>
               }
             </section>
-          } @else {
+          } @else if (!editando()) {
             <section>
               <div class="flex items-start gap-3 rounded-xl bg-indigo-50 p-3.5 text-[13px] text-slate-600 ring-1 ring-indigo-100">
                 <app-icon nombre="escudo" [tamano]="16" class="mt-0.5 text-indigo-600" />

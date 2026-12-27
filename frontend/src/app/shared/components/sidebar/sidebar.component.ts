@@ -16,7 +16,7 @@ interface Enlace {
   alerta?: boolean;
   /** Muestra la pastilla "LIVE". */
   live?: boolean;
-  /** Visible para todos, pero restringido a administradores. */
+  /** Solo aparece en el menú de los administradores. */
   soloAdmin?: boolean;
 }
 
@@ -56,7 +56,7 @@ const ROLES: Record<string, string> = {
           aria-hidden="true"
         ></span>
         <ul class="lista-viva space-y-1" (mouseleave)="sobre.set(null)" (focusout)="sobre.set(null)" (animationend)="remedir.update((n) => n + 1)">
-          @for (enlace of enlaces; track enlace.ruta) {
+          @for (enlace of enlaces(); track enlace.ruta) {
             <li>
               <a
                 [routerLink]="enlace.ruta"
@@ -96,8 +96,6 @@ const ROLES: Record<string, string> = {
                   >
                     {{ formatear(enlace.contador()!) }}
                   </span>
-                } @else if (enlace.soloAdmin && !auth.esAdmin()) {
-                  <app-icon nombre="candado" [tamano]="14" class="text-slate-500" />
                 }
               </a>
             </li>
@@ -235,7 +233,7 @@ export class SidebarComponent {
   readonly inicialesUsuario = computed(() => iniciales(this.auth.usuario()?.nombre || 'Usuario'));
   readonly rolLegible = computed(() => ROLES[this.auth.rol() ?? 'USER'] ?? 'Usuario');
 
-  readonly enlaces: Enlace[] = [
+  private readonly todosLosEnlaces: Enlace[] = [
     { ruta: '/dashboard', etiqueta: 'Dashboard', icono: 'dashboard' },
     {
       ruta: '/infraestructura',
@@ -260,6 +258,7 @@ export class SidebarComponent {
     { ruta: '/tecnicos', etiqueta: 'Técnicos', icono: 'tecnico', soloAdmin: true },
     { ruta: '/configuracion', etiqueta: 'Configuración', icono: 'engranaje' },
   ];
+  readonly enlaces = computed(() => this.todosLosEnlaces.filter((e) => !e.soloAdmin || this.auth.esAdmin()));
 
   claseContador(enlace: Enlace, activo: boolean): string {
     if (activo) {
