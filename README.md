@@ -80,5 +80,3 @@ Proyecto académico del curso Soluciones Web, UPN, 2026-2.
 | Rodrigo Amoroto | Base del proyecto, primeras entidades y API CRUD |
 | Clever Rojas | Categorías, comentarios, historial y materiales; diseño visual de la interfaz |
 | Daniel Perez | Paginación, validaciones y recuperación de contraseña |
-
-Este repositorio es la copia de Jherson. El original es [RodrigoAC24/Fixora](https://github.com/RodrigoAC24/Fixora).
