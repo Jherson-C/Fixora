@@ -47,7 +47,7 @@ El proyecto está pensado como una solución completa para la gestión de manten
 
 - Angular 22
 - TypeScript
-- Bootstrap 5
+- Tailwind CSS 4
 - HTML / CSS
 
 ### Herramientas
@@ -106,7 +106,7 @@ Database
 ## 📁 Estructura del proyecto
 
 ```text
-Fixora-Backend/
+Fixora/
 ├─ backend/                  ← este proyecto (API REST)
 │  ├─ src/
 │  │  ├─ main/
@@ -129,7 +129,7 @@ Fixora-Backend/
 │  ├─ .env.example
 │  ├─ .gitignore
 │  └─ .gitattributes
-└─ frontend/                 ← aplicación Angular (T2)
+└─ frontend/                 ← aplicación Angular
 ```
 
 ---

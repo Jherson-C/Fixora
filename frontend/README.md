@@ -26,7 +26,7 @@ frontend/src/
 ├─ styles.css                     # Tokens de diseño, componentes base y animaciones
 ├─ environments/
 │  ├─ environment.ts              # desarrollo: apiBaseUrl = http://localhost:8080/api
-│  └─ environment.prod.ts         # producción: apiBaseUrl = /api (mismo origen)
+│  └─ environment.prod.ts         # producción: apiBaseUrl = URL pública de la API
 └─ app/
    ├─ core/
    │  ├─ models/                  # Interfaces de las entidades
